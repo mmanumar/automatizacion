@@ -1,0 +1,191 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Volley Duo Junior · Personajes realistas</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#34236d,#0d102a 76%);color:#fff;font:15px system-ui,Segoe UI,sans-serif}.wrap{max-width:1230px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-size:clamp(23px,3.5vw,36px);font-weight:950;letter-spacing:-1px}.brand span{color:#c7a6ff}.sub{color:#bdb5dd;font-size:13px}.score{display:flex;align-items:center;gap:13px;background:#20184a;border:1px solid #7760bc;border-radius:16px;padding:9px 16px;font-weight:800}.score strong{font-size:31px}.score small{opacity:.6}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,select{font:inherit;color:white;background:#453078;border:1px solid #9176d2;border-radius:11px;padding:10px 14px;cursor:pointer}button:hover{background:#62449e}.board{position:relative;margin-top:17px;overflow:hidden;border:2px solid #9271df;border-radius:18px;box-shadow:0 24px 70px #0008}canvas{display:block;width:100%;height:auto;aspect-ratio:1100/610}.overlay{position:absolute;inset:0;background:#0c0b2cbd;display:grid;place-items:center;padding:20px}.overlay.hidden{display:none}.modal{max-width:490px;text-align:center;background:#251b4e;border:1px solid #b292fa;border-radius:22px;padding:28px;box-shadow:0 20px 80px #0009}.modal h2{font-size:29px;margin:0 0 10px}.modal p{line-height:1.6;color:#e1d5fa}.primary{background:#905be5;font-size:17px;font-weight:800}.notice{text-align:center;margin-top:12px;background:#251c4a;padding:12px;border-radius:12px}.help{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.help>div{background:#231b49;border:1px solid #594886;border-radius:14px;padding:14px}.help b{display:block;margin-bottom:7px}.help p{margin:0;color:#d4c8ed;line-height:1.8;font-size:14px}kbd{display:inline-block;background:#e9ddff;color:#4c287b;border-radius:5px;padding:2px 7px;font-weight:800}.hint{font-size:13px;line-height:1.5;color:#bfb5db;margin-top:13px}.touch{display:none;justify-content:space-between;gap:8px;margin-top:10px}.touch section{display:flex;flex-wrap:wrap;gap:5px}.touch button{touch-action:none;min-width:43px}@media(max-width:720px){.wrap{padding:9px}.score{padding:6px 10px}.score strong{font-size:23px}.help{grid-template-columns:1fr}.touch{display:flex}}
+</style></head><body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a><main class="wrap"><header class="top"><div><div class="brand">🏐 VOLLEY <span>DUO JUNIOR</span> 2v2 · MIXTO</div><div class="sub">Personajes semirrealistas · controles fluidos y CPU más accesible · 1 persona contra CPU</div></div><div class="score"><span>🟣 TÚ + CPU</span><strong id="ls">0</strong><small>—</small><strong id="rs">0</strong><span>CPU AJUSTADA 🔴</span><small>· A 7</small></div><div class="controls"><label for="diff">Nivel</label><select id="diff"><option value="easy" selected>Fácil</option><option value="normal">Medio</option><option value="hard">Difícil</option></select><button id="pause">Pausar</button><button id="reset">Reiniciar</button></div></header><div class="board"><canvas id="game" width="1100" height="610" aria-label="Videojuego lateral de voleibol 2 contra 2"></canvas><div class="overlay" id="overlay"><div class="modal"><h2 id="mt">🏐 ¡Volley Duo Junior 3D!</h2><p id="md">Tú controlas únicamente a la jugadora número 13 con las flechas izquierda, derecha y arriba. Tu compañero número 15 lo controla el ordenador, igual que los dos rivales competitivos. Un mismo personaje puede volver a golpear tras recuperar el balón, hasta un máximo de tres toques por equipo. La red es más baja y los personajes son niños y niñas. El golpe de cabeza es automático. Partido a 7 puntos. Antes de comenzar verás una cuenta atrás: 3, 2, 1... ¡YA!</p><button class="primary" id="start">Comenzar partido</button></div></div></div><div class="notice" id="status">Preparado para jugar</div><div class="help"><div><b>🟣 Compañero 15 · CPU aliada</b><p>Se mueve, salta, recibe y remata automáticamente.</p></div><div><b>🔵 Tú · jugadora 13</b><p><kbd>←</kbd> izquierda · <kbd>→</kbd> derecha · <kbd>↑</kbd> saltar</p></div></div><div class="touch"><section><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowUp">↑</button></section></div><div class="hint">Solo controlas a la jugadora número 13 con las flechas; tu compañero y los dos rivales son automáticos. Puedes golpear repetidas veces con el mismo personaje cuando el balón vuelva a su cabeza, hasta tres toques seguidos por equipo. El contacto es automático también en el aire. No hace falta pulsar ninguna tecla para golpear: el contacto de cabeza es automático. Primer toque: recepción; segundo: colocación; tercero: remate con una sola mano. Dos niñas y dos niños con proporciones y detalles semirrealistas sobre una pista lateral 2D; no necesita instalar bibliotecas.</div></main><script>
+(()=>{'use strict';const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=s=>document.querySelector(s);const W=1100,H=610,FLOOR=536,NET=550,NETTOP=357,R=17,GRAV=1020;let countdown=0,keys=new Set(),state='menu',phase='ready',timer=0,clock=0,last=0,score=[0,0],server=0,ball,particles=[],touches=[0,0],lastTeam=-1,lastPlayer=-1,contactLock=-1,flash=0;const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),difficulty=()=>({easy:.7,normal:1,hard:1.28}[$('#diff').value]);const players=[{x:170,y:FLOOR,vx:0,vy:0,team:0,jersey:'#f1f1ff',trim:'#2f60ad',number:15,keys:[]},{x:363,y:FLOOR,vx:0,vy:0,team:0,jersey:'#9e4bd5',trim:'#6c2aa7',number:13,girl:true,keys:['ArrowLeft','ArrowRight','ArrowUp']},{x:740,y:FLOOR,vx:0,vy:0,team:1,jersey:'#e94466',trim:'#b82145',number:13,girl:true},{x:920,y:FLOOR,vx:0,vy:0,team:1,jersey:'#f6f7fc',trim:'#d44860',number:15}];
+function msg(t){$('#status').textContent=t}function resetRally(){players.forEach((p,i)=>Object.assign(p,{x:[170,363,740,920][i],y:FLOOR,vx:0,vy:0,cool:0,duck:false,swing:0,spike:false,step:0}));ball={x:server?916:180,y:340,vx:0,vy:0,angle:0,trail:[]};phase='ready';timer=1.15;touches=[0,0];lastTeam=-1;lastPlayer=-1;contactLock=-1;msg((server?'La CPU':'Tu equipo')+' prepara el saque')}function startMatch(){keys.clear();score=[0,0];server=0;$('#ls').textContent='0';$('#rs').textContent='0';resetRally();state='countdown';countdown=4.05;$('#overlay').classList.add('hidden');$('#pause').textContent='Pausar';msg('¡Prepárate! El partido comienza en 3… 2… 1… ¡YA!')}function modal(title,desc,button){$('#mt').textContent=title;$('#md').textContent=desc;$('#start').textContent=button;$('#overlay').classList.remove('hidden')}function togglePause(){keys.clear();if(state==='play'){state='pause';modal('⏸️ Pausa','El partido está detenido.','Continuar');$('#pause').textContent='Continuar'}else if(state==='pause'){state='play';$('#overlay').classList.add('hidden');$('#pause').textContent='Pausar'}}function point(winner,reason){if(state!=='play'||phase==='point')return;score[winner]++;server=winner;$('#ls').textContent=score[0];$('#rs').textContent=score[1];phase='point';timer=1.65;flash=.24;msg((winner===0?'🟣 ¡Punto para tu equipo!':'🔴 Punto para la CPU')+' · '+reason);if(score[winner]>=7&&score[winner]-score[1-winner]>=2){state='end';modal(winner===0?'🏆 ¡Has ganado!':'🏐 Gana la CPU',`Marcador final: ${score[0]} - ${score[1]}. ¡Vuelve a intentarlo!`,'Jugar otra vez')}}
+function emit(x,y){for(let i=0;i<10;i++)particles.push({x,y,vx:rand(-140,140),vy:rand(-150,100),life:rand(.18,.38)})}
+function hit(p,index,automatic=false){if(phase!=='rally'||p.cool>0)return false;const dir=p.team===0?1:-1;if(lastTeam===p.team&&touches[p.team]>=3){point(1-p.team,'Cuatro toques');return false}if(lastTeam===p.team&&lastPlayer===index&&p.cool>0){return false}if(lastTeam!==p.team){touches=[0,0]}touches[p.team]++;lastTeam=p.team;lastPlayer=index;contactLock=index;let n=touches[p.team];p.spike=n===3;const mate=players[p.team===0?(index===0?1:0):(index===2?3:2)];if(n===1){ // Recepción alta y controlada hacia la compañera
+ const tx=clamp(mate.x+(p.team===0?10:-10),p.team===0?85:NET+65,p.team===0?NET-65:W-85);
+ ball.vx=clamp((tx-ball.x)*1.08,-320,320);ball.vy=-510;
+}else if(n===2){ // Colocación cerca de la red, con altura para el ataque
+ const tx=p.team===0?NET-100:NET+100;ball.vx=clamp((tx-ball.x)*.85,-270,270);ball.vy=-560;
+ }else{ // Tercer toque: remate con UNA mano, hacia el campo contrario.
+  const d=difficulty();
+  const targetX=p.team===0?rand(730,1010):rand(100,370);
+  // Un remate despega con fuerza, supera la red y desciende hacia el suelo rival.
+  // Los rivales conservan el ajuste de dificultad seleccionado.
+  const power=p.team===0?650:(d<.9?390:d<1.1?490:580);
+  ball.vx=dir*power;
+  const distanceToNet=Math.abs(NET-ball.x);
+  const timeToNet=distanceToNet/power;
+  const neededRise=Math.max(0,NETTOP-30-ball.y);
+  // Subir lo justo para superar la cinta; después la gravedad crea la caída.
+  const safeVy=(neededRise-.5*GRAV*.81*timeToNet*timeToNet)/Math.max(.12,timeToNet);
+  const targetTime=Math.max(.35,Math.abs(targetX-ball.x)/power);
+  const landingVy=(FLOOR-30-ball.y-.5*GRAV*.81*targetTime*targetTime)/targetTime;
+  ball.vy=clamp(Math.min(landingVy,safeVy),-680,-80);
+  if(p.team===1&&d<.9)ball.vy=Math.min(ball.vy,-300);
+}ball.x+=dir*8;ball.y-=9;p.cool=.42;p.swing=n===3?.52:.24;emit(ball.x,ball.y);msg((p.team===0?'Tu equipo':'CPU')+' · '+['recepción','colocación','remate'][n-1]+' automático ('+n+'/3)');return true}
+function movePlayers(dt){players.forEach((p,i)=>{p.cool=Math.max(0,p.cool-dt);p.swing=Math.max(0,p.swing-dt);if(i===1){const k=p.keys;const axis=Number(keys.has(k[1]))-Number(keys.has(k[0]));p.vx=axis*345;p.duck=false;if(keys.has(k[2])&&p.y>=FLOOR-.3){p.vy=-600;p.y-=1}}else{
+ // IA para el compañero propio y los dos rivales: predicción y cobertura.
+ const d=difficulty(),side=p.team,sideMin=side===0?35:NET+35,sideMax=side===0?NET-35:W-35;
+ const mate=players[side===0?1:(i===2?3:2)];
+ const onSide=side===0?ball.x<NET:ball.x>NET;
+ const timeToHead=Math.max(.03,Math.min(.75,(-ball.vy+Math.sqrt(Math.max(0,ball.vy*ball.vy+2*GRAV*.81*Math.max(0,FLOOR-85-ball.y))))/(GRAV*.81)));
+ const reactionError=side===1?(d<.9?115:d<1.1?65:20)*Math.sin(clock*1.45+i*3.1):0;const landing=clamp(ball.x+ball.vx*Math.min(timeToHead,.48)+reactionError,sideMin,sideMax);
+ const receiver=Math.abs(landing-p.x)<=Math.abs(landing-mate.x)+ (side===0?20:8);
+ let target=side===0?NET-155:(i===2?NET+160:W-150);
+ if(phase==='rally'){
+  if(onSide){
+   if(lastTeam===side&&lastPlayer===i)target=side===0?NET-115:(i===2?NET+125:W-145);
+   else if(receiver||lastTeam===side&&lastPlayer===players.indexOf(mate))target=landing;
+   else target=side===0?clamp(landing-125,sideMin,sideMax):clamp(landing+(i===2?-135:135),sideMin,sideMax);
+  }else if(Math.abs(ball.x-NET)<115&&(side===0?ball.vx<0:ball.vx>0))target=side===0?NET-85:NET+85;
+ }
+ const maxSpeed=side===0?480:(d<.9?235:d<1.1?310:470);
+ p.vx=clamp((target-p.x)*(side===1?(d<.9?3.5:d<1.1?5.5:9):12),-maxSpeed,maxSpeed);
+ p.duck=false;
+ const soon=Math.abs(ball.x-p.x)<(side===1?(d<.9?72:d<1.1?95:125):130)&&ball.y<455&&ball.y>225;
+ if(onSide&&phase==='rally'&&soon&&ball.vy>0&&p.y>=FLOOR-.5&&p.cool<=0&&(side===0||Math.abs(ball.x-p.x)<(d<1.1?95:120))){p.vy=side===1&&d<.9?-490:-600;p.y-=1}
+ }
+ p.x=clamp(p.x+p.vx*dt,p.team===0?35:NET+35,p.team===0?NET-35:W-35);p.step+=Math.abs(p.vx)*dt*.065;p.vy+=GRAV*dt;p.y+=p.vy*dt;if(p.y>=FLOOR){p.y=FLOOR;p.vy=0}})}
+function headContact(){// Contacto circular de la pelota con cabeza, hombros y zona superior del cuerpo.
+ if(phase!=='rally')return;let options=[];players.forEach((p,i)=>{const hx=p.x,hy=p.y-(p.duck?62:85),headR=16;const dx=ball.x-hx,dy=ball.y-hy;const dist=Math.hypot(dx,dy);const head=dist<R+headR+(i>=2&&difficulty()<.9?-5:4);const shoulder=Math.abs(dx)<(i>=2&&difficulty()<.9?20:29)+R&&Math.abs(ball.y-(p.y-62))<(i>=2&&difficulty()<.9?9:16)+R;if((head||shoulder||(i>=2&&difficulty()>1.1&&ball.x>NET&&Math.abs(dx)<40&&Math.abs(ball.y-(p.y-80))<45))&&p.cool<=0){options.push({p,i,dist,head})}});options.sort((a,b)=>Number(b.head)-Number(a.head)||a.dist-b.dist);if(options.length){const o=options[0];hit(o.p,o.i,true)}}
+function update(dt){clock+=dt;flash=Math.max(0,flash-dt);particles=particles.filter(p=>(p.life-=dt)>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt});if(phase==='point'){timer-=dt;if(timer<=0)resetRally();return}if(phase==='ready'){timer-=dt;if(timer<=0){phase='rally';ball.vx=server===0?385:-385;ball.vy=-410;msg('¡Balón en juego! · El contacto de cabeza es automático')}return}movePlayers(dt);ball.trail.push({x:ball.x,y:ball.y});if(ball.trail.length>9)ball.trail.shift();const ox=ball.x,oy=ball.y;ball.vy+=GRAV*.81*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.angle+=(ball.vx*.007+2)*dt;
+ if(ball.y<R+42){ball.y=R+42;ball.vy=Math.abs(ball.vy)*.55}
+ // Red: colisión con la cinta y el plano vertical.
+ if(ball.x+R>NET-7&&ball.x-R<NET+7&&ball.y+R>NETTOP&&ball.y-R<FLOOR){if(oy+R<=NETTOP&&ball.vy>0){ball.y=NETTOP-R;ball.vy=-Math.abs(ball.vy)*.33;ball.vx*=.7}else if(ox<NET){ball.x=NET-7-R;ball.vx=-Math.max(85,Math.abs(ball.vx)*.48)}else{ball.x=NET+7+R;ball.vx=Math.max(85,Math.abs(ball.vx)*.48)}}
+ headContact();
+ // Defensa de élite: si el balón cae muy cerca del suelo en su campo,
+ // la CPU se lanza a salvarlo y devuelve un toque controlado.
+ if(difficulty()>1.1&&phase==='rally'&&ball.x>NET+35&&ball.x<W-20&&ball.y>FLOOR-60&&ball.vy>0&&lastTeam!==1){
+  const defender=players[2].x===players[3].x?players[2]:[players[2],players[3]].sort((a,b)=>Math.abs(a.x-ball.x)-Math.abs(b.x-ball.x))[0];
+  if(Math.abs(defender.x-ball.x)<(difficulty()<.9?28:difficulty()<1.1?38:55)&&defender.cool<=0&&Math.abs(ball.vx)<650){
+   defender.x=clamp(ball.x,NET+40,W-40);
+   hit(defender,players.indexOf(defender),true);
+  }
+ }
+ if(ball.x<-R||ball.x>W+R){point(ball.x<0?1:0,'Balón fuera de pista');return}
+ if(ball.y+R>=FLOOR){point(ball.x<NET?1:0,'Balón al suelo');return} // Quien deja caer en su lado pierde.
+}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}function ell(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,Math.max(1,rx),Math.max(1,ry),0,0,Math.PI*2);ctx.fill()}
+function background(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#11163d');g.addColorStop(.55,'#4d347c');g.addColorStop(1,'#1a6f9e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<11;i++){let x=i*113;const light=ctx.createRadialGradient(x,35,3,x,35,110);light.addColorStop(0,'#f4e6ff5c');light.addColorStop(1,'#f4e6ff00');ctx.fillStyle=light;ctx.fillRect(x-115,0,230,180);ell(x,35,8,4,'#fff7db')}ctx.fillStyle='#24224e';ctx.fillRect(0,180,W,170);for(let row=0;row<5;row++)for(let j=0;j<72;j++){const x=12+j*15+((row%2)*6),y=193+row*26;ell(x,y,5.5,6,['#70628f','#8c78a5','#493e75','#b09aaa'][((j*7+row*11)%4)])}ctx.fillStyle='#3d286c';ctx.fillRect(0,340,W,90);ctx.globalAlpha=.17;ctx.fillStyle='#ded3ff';ctx.font='900 52px system-ui';ctx.textAlign='center';ctx.fillText('VOLLEY DUO 2 VS 2',W/2,401);ctx.globalAlpha=1;const floor=ctx.createLinearGradient(0,430,0,610);floor.addColorStop(0,'#efb38c');floor.addColorStop(.55,'#ed846c');floor.addColorStop(.56,'#2cb4d5');floor.addColorStop(1,'#08789c');ctx.fillStyle=floor;ctx.fillRect(0,430,W,180);ctx.strokeStyle='#fff6e8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,FLOOR);ctx.lineTo(W,FLOOR);ctx.moveTo(75,FLOOR);ctx.lineTo(190,437);ctx.moveTo(W-75,FLOOR);ctx.lineTo(W-190,437);ctx.moveTo(NET,FLOOR);ctx.lineTo(NET,438);ctx.stroke();const shade=ctx.createLinearGradient(0,0,W,0);shade.addColorStop(0,'#100b2940');shade.addColorStop(.5,'#ffffff00');shade.addColorStop(1,'#100b2940');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H)}
+function net(){ctx.fillStyle='#372354';rounded(NET-12,NETTOP-10,13,FLOOR-NETTOP+17,5);ctx.fill();ctx.fillStyle='#e8dcff';ctx.fillRect(NET-3,NETTOP,6,FLOOR-NETTOP);ctx.strokeStyle='#f3e9ffbb';ctx.lineWidth=1;for(let y=NETTOP+10;y<FLOOR;y+=13){ctx.beginPath();ctx.moveTo(NET-20,y);ctx.lineTo(NET+20,y);ctx.stroke()}for(let x=NET-20;x<=NET+20;x+=10){ctx.beginPath();ctx.moveTo(x,NETTOP);ctx.lineTo(x,FLOOR);ctx.stroke()}ctx.fillStyle='#fff';rounded(NET-22,NETTOP-5,44,7,2);ctx.fill()}
+function limb(ax,ay,bx,by,width,color,highlight){ctx.lineCap='round';ctx.strokeStyle='#482b32aa';ctx.lineWidth=width+3;ctx.beginPath();ctx.moveTo(ax+1,ay+2);ctx.lineTo(bx+1,by+2);ctx.stroke();const g=ctx.createLinearGradient(ax-width,ay,bx+width,by);g.addColorStop(0,highlight);g.addColorStop(.55,color);g.addColorStop(1,'#a66553');ctx.strokeStyle=g;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke()}
+function player(p,i){
+ // Personajes juveniles semirrealistas, dibujados en Canvas sin recursos externos.
+ const x=p.x,y=p.y,jump=FLOOR-y,face=i<2?1:-1,girl=!!p.girl;
+ const stride=Math.sin(p.step)*Math.min(7,Math.abs(p.vx)*.03);
+ const crouch=p.duck?13:0,headY=y-105+crouch;
+ ctx.save();ctx.translate(x,y);ctx.scale(.91,.91);ctx.translate(-x,-y);
+ ell(x,FLOOR+3,Math.max(10,23-jump*.035),5,'#100f2777');
+ const skinColor=i===0?'#c98e6d':i===1?'#e4ac8d':i===2?'#c78c71':'#d8a27e';
+ const lightSkin=i===0?'#f1bf9e':i===1?'#ffddbc':i===2?'#e9b699':'#f8cfaa';
+ const darkSkin=i===0?'#8b5a47':i===1?'#b77b67':i===2?'#8b5a4a':'#a96f53';
+ const hair=i===0?'#28232a':i===1?'#50302b':i===2?'#30262c':'#65442e';
+ const shirt=p.jersey,trim=p.trim;
+ function path(points,fill,stroke,lw=1){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let j=1;j<points.length;j++)ctx.lineTo(points[j][0],points[j][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+ function gradient(x0,y0,x1,y1,stops){const g=ctx.createLinearGradient(x0,y0,x1,y1);for(const [t,c] of stops)g.addColorStop(t,c);return g}
+ function joint(ax,ay,bx,by,w){limb(ax,ay,bx,by,w,skinColor,lightSkin);ell(bx,by,w*.48,w*.48,skinColor)}
+ // Piernas de dos segmentos, articuladas y con movimiento natural.
+ for(const side of [-1,1]){
+   const hip=x+side*10, kneeX=x+side*11+stride*side*.55, kneeY=y-28+Math.abs(stride)*.15;
+   const ankleX=x+side*12+stride*side,ankleY=y-9-Math.max(0,-stride*side)*.4;
+   joint(hip,y-43,kneeX,kneeY,11);joint(kneeX,kneeY,ankleX,ankleY,9);
+   const sock=gradient(ankleX-8,0,ankleX+8,0,[[0,'#b3b7ca'],[.3,'#fff'],[.75,'#e9eaf5'],[1,'#9fa6c0']]);
+   ctx.fillStyle=sock;rounded(ankleX-6,ankleY-8,12,13,4);ctx.fill();
+   const shoe=gradient(ankleX-12,0,ankleX+13,0,[[0,'#5c617f'],[.32,'#ffffff'],[.7,i<2?'#c8baff':'#ffb2c4'],[1,'#59566b']]);
+   ctx.fillStyle=shoe;rounded(ankleX-10,ankleY+2,24,9,4);ctx.fill();ctx.fillStyle='#e6e8ef';ctx.fillRect(ankleX-9,ankleY+8,23,2);
+ }
+ // Pantalón deportivo, costuras y pliegues.
+ const shorts=gradient(x-22,y-55,x+24,y-27,[[0,trim],[.25,shirt],[.68,trim],[1,'#28203f']]);
+ path([[x-20,y-55],[x+20,y-55],[x+22,y-30],[x+2,y-31],[x,y-38],[x-3,y-31],[x-22,y-30]],shorts);
+ ctx.strokeStyle='#ffffff66';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-14,y-51);ctx.lineTo(x-16,y-35);ctx.moveTo(x+15,y-51);ctx.lineTo(x+16,y-35);ctx.stroke();
+ // Tronco con cintura, hombros y tejido sombreado.
+ const top=headY+20,bot=y-51;
+ const jersey=gradient(x-27,0,x+28,0,[[0,'#28213c'],[.13,trim],[.37,shirt],[.72,shirt],[.93,trim],[1,'#27223a']]);
+ path([[x-13,top],[x-25,top+9],[x-22,top+25],[x-18,bot],[x+17,bot],[x+22,top+25],[x+25,top+9],[x+12,top]],jersey,'#191b3266',1);
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-16,top+12);ctx.lineTo(x-14,bot-5);ctx.moveTo(x+17,top+12);ctx.lineTo(x+15,bot-5);ctx.stroke();
+ // Animación del tercer toque: el brazo dominante pasa de ARRIBA a ABAJO.
+ // Se dibuja por fases y no queda bloqueado arriba al terminar el remate.
+ const isSpiking=p.swing>0&&p.spike;
+ const raised=p.swing>0||jump>30;
+ const smooth=t=>t*t*(3-2*t);
+ for(const side of [-1,1]){
+   const hittingArm=side===face;
+   const shoulderX=x+side*23,shoulderY=top+13;
+   let elbowX,elbowY,handX,handY;
+   if(isSpiking&&hittingArm){
+     // 0-20%: preparación arriba; 20-70%: golpe hacia delante y abajo;
+     // 70-100%: brazo termina bajo y vuelve a su postura natural.
+     const progress=1-p.swing/.52;
+     const t=smooth(Math.max(0,Math.min(1,(progress-.16)/.57)));
+     const rest=smooth(Math.max(0,Math.min(1,(progress-.73)/.27)));
+     const upElbowX=x+side*29,upElbowY=headY-12;
+     const upHandX=x+side*20,upHandY=headY-47;
+     const downElbowX=x+side*40,downElbowY=headY+42;
+     const downHandX=x+side*48,downHandY=headY+76;
+     const neutralElbowX=x+side*29,neutralElbowY=headY+48;
+     const neutralHandX=x+side*30,neutralHandY=headY+68;
+     elbowX=(upElbowX*(1-t)+downElbowX*t)*(1-rest)+neutralElbowX*rest;
+     elbowY=(upElbowY*(1-t)+downElbowY*t)*(1-rest)+neutralElbowY*rest;
+     handX=(upHandX*(1-t)+downHandX*t)*(1-rest)+neutralHandX*rest;
+     handY=(upHandY*(1-t)+downHandY*t)*(1-rest)+neutralHandY*rest;
+   }else{
+     // Durante el remate el brazo contrario permanece abajo.
+     const armUp=isSpiking?false:raised;
+     elbowX=x+side*(armUp?31:29);elbowY=headY+(armUp?-9:48);
+     handX=x+side*(armUp?24:30);handY=headY+(armUp?-34:68);
+   }
+   joint(shoulderX,shoulderY,elbowX,elbowY,9.5);
+   joint(elbowX,elbowY,handX,handY,8);
+   ell(handX,handY,5.5,7,lightSkin);
+ }
+ // Cuello y rostro ovalado, oreja, nariz, ojos y expresión.
+ ctx.fillStyle=skinColor;rounded(x-7,headY+13,14,15,4);ctx.fill();
+ const faceG=ctx.createRadialGradient(x-7,headY-8,2,x+4,headY+3,25);
+ faceG.addColorStop(0,lightSkin);faceG.addColorStop(.65,skinColor);faceG.addColorStop(1,darkSkin);
+ ctx.fillStyle=faceG;ctx.beginPath();ctx.ellipse(x,headY,16,22,0,0,Math.PI*2);ctx.fill();
+ ell(x+face*15,headY+2,3.6,6,skinColor);
+ // Peinados: coleta en las jugadoras, cabello corto texturizado en los chicos.
+ if(girl){
+   ell(x-face*18,headY-3,9,15,hair);ell(x-face*22,headY+10,8,13,hair);
+   ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,headY-13,17,11,-.1,Math.PI,Math.PI*2);ctx.fill();
+   path([[x-15,headY-14],[x-5,headY-22],[x+13,headY-15],[x+10,headY-7],[x-7,headY-11]],hair);
+   ell(x-face*17,headY-10,3,4,i===1?'#d4a2ef':'#f9c7d1');
+ }else{
+   ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,headY-15,17,10,0,Math.PI,Math.PI*2);ctx.fill();
+   for(let k=0;k<5;k++)path([[x-15+k*7,headY-18],[x-12+k*7,headY-26-(k%2)*3],[x-5+k*7,headY-17]],hair);
+ }
+ const eyeX=x+face*7;
+ ell(eyeX,headY-2,2.3,1.8,'#2e2630');
+ ctx.strokeStyle='#5b3736';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+face*10,headY+4);ctx.lineTo(x+face*12,headY+6);ctx.stroke();
+ ctx.strokeStyle='#874c51';ctx.beginPath();ctx.arc(x+face*3,headY+9,4,.1,Math.PI-.1);ctx.stroke();
+ // Número y pequeños detalles de la camiseta.
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 16px system-ui';ctx.fillText(String(p.number),x,top+35);
+ ctx.fillStyle='#ffffffb0';ctx.fillRect(x-7,top+39,14,1);
+ if(i===1){ctx.fillStyle='#f6edff';rounded(x-21,headY-44,42,18,8);ctx.fill();ctx.fillStyle='#6e36b5';ctx.font='bold 11px system-ui';ctx.fillText('TÚ',x,headY-31)}
+ ctx.restore();
+}
+function volleyball(){ball.trail.forEach((t,i)=>{ctx.globalAlpha=(i+1)/55;ell(t.x,t.y,R*(.35+i*.07),R*(.35+i*.07),'#fce9a4')});ctx.globalAlpha=1;ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.angle);ctx.shadowColor='#1a1b50a0';ctx.shadowBlur=13;ctx.shadowOffsetY=5;const base=ctx.createRadialGradient(-6,-8,1,1,2,R+2);base.addColorStop(0,'#ffffff');base.addColorStop(.56,'#fffbe8');base.addColorStop(1,'#b5bac8');ctx.fillStyle=base;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.save();ctx.beginPath();ctx.arc(0,0,R-.6,0,Math.PI*2);ctx.clip();ctx.lineWidth=8;ctx.strokeStyle='#2369c8';ctx.beginPath();ctx.arc(-5,1,17,-2.0,.5);ctx.stroke();ctx.beginPath();ctx.arc(9,0,17,1.2,3.65);ctx.stroke();ctx.strokeStyle='#f7c92e';ctx.lineWidth=7;ctx.beginPath();ctx.arc(1,-9,16,.3,2.65);ctx.stroke();ctx.beginPath();ctx.arc(-1,10,17,3.4,5.9);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,12,1.4,3.5);ctx.stroke();const gl=ctx.createRadialGradient(-8,-10,0,-5,-8,19);gl.addColorStop(0,'#ffffffbd');gl.addColorStop(.48,'#ffffff25');gl.addColorStop(1,'#15224c48');ctx.fillStyle=gl;ctx.fillRect(-20,-20,40,40);ctx.restore();ctx.strokeStyle='#cdd4e6';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function draw(){background();net();players.forEach(player);volleyball();particles.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*3);ell(p.x,p.y,3.5,3.5,'#ffefac')});ctx.globalAlpha=1;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.fillText('TU EQUIPO',255,55);ctx.fillText('CPU',835,55);if(phase==='ready'&&state==='play'){ctx.font='bold 34px system-ui';ctx.fillText('¡PREPÁRATE!',W/2,133)}if(state==='countdown'){const label=countdown>3?'3':countdown>2?'2':countdown>1?'1':'¡YA!';ctx.fillStyle='#0e1034b8';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.shadowColor='#ba89ff';ctx.shadowBlur=35;ctx.fillStyle='#ffffff';ctx.font='900 145px system-ui';ctx.fillText(label,W/2,H/2+45);ctx.shadowBlur=0;ctx.font='bold 26px system-ui';ctx.fillText('¡PREPÁRATE PARA JUGAR!',W/2,H/2+105)}if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.5})`;ctx.fillRect(0,0,W,H)}}function frame(t){const dt=Math.min((t-last)/1000||0,.033);last=t;if(state==='countdown'){keys.clear();countdown-=dt;if(countdown<=0){state='play';phase='ready';timer=.15;msg('¡YA! ¡A jugar!')}}if(state==='play'){const steps=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<steps;i++)update(dt/steps)}draw();requestAnimationFrame(frame)}
+// Control seguro: evita teclas o botones tactiles que queden pulsados al perder foco.
+const movementCodes=new Set(['ArrowLeft','ArrowRight','ArrowUp']);
+const touchHeld=new Map();
+function clearControls(){keys.clear();touchHeld.clear()}
+function keyDown(e){if(movementCodes.has(e.code)){e.preventDefault();if(state==='play')keys.add(e.code)}}
+function keyUp(e){if(movementCodes.has(e.code)){e.preventDefault();keys.delete(e.code)}}
+window.addEventListener('keydown',keyDown,{capture:true,passive:false});
+window.addEventListener('keyup',keyUp,{capture:true,passive:false});
+window.addEventListener('blur',clearControls);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls()});
+window.addEventListener('pagehide',clearControls);
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play')return;touchHeld.set(e.pointerId,k);keys.add(k);try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ const release=e=>{const held=touchHeld.get(e.pointerId);touchHeld.delete(e.pointerId);if(held&&!Array.from(touchHeld.values()).includes(held))keys.delete(held)};
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,release);
+});
+$('#start').addEventListener('click',()=>state==='pause'?togglePause():startMatch());$('#pause').addEventListener('click',togglePause);$('#reset').addEventListener('click',startMatch);resetRally();requestAnimationFrame(frame);
+})();
+</script></body></html>
