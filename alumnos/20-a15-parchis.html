@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060d21">
+<meta name="description" content="De Siete a Rey: concurso interactivo de Parchís para aprender las reglas oficiales del Pique.">
+<title>DE SIETE A REY · El Parchís del Pique</title>
+<style>:root{--ink:#f9f6e9;--muted:#bac7dc;--gold:#f6c95e;--navy:#060d21;--panel:#101d37;--line:rgba(212,226,255,.19);--red:#ed4e5b;--blue:#4b9bec;--green:#3bd693;--yellow:#eeb940;--ease:cubic-bezier(.17,.84,.23,1)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}button,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,select:focus-visible{outline:3px solid #ffe087;outline-offset:3px}button{touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 15% 7%,#1d506c5e,transparent 34%),radial-gradient(ellipse at 90% 82%,#3b1e6b65,transparent 38%),linear-gradient(130deg,#050b1d 10%,#10213d 55%,#060f22);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.16;background:repeating-linear-gradient(90deg,transparent 0 90px,#accaff18 91px 92px),repeating-linear-gradient(0deg,transparent 0 90px,#accaff10 91px 92px)}
+#app{height:100dvh;position:relative;z-index:1;overflow:hidden}#app:before,#app:after{content:"";position:absolute;top:-30%;height:130vh;width:14vw;pointer-events:none;filter:blur(28px);opacity:.18;background:#7bdfff;transform:rotate(18deg);z-index:-1;left:22vw}#app:after{left:auto;right:12vw;transform:rotate(-20deg);background:#ffe276;opacity:.12}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:auto;scrollbar-width:thin}.screen.active{display:flex;animation:sceneIn .46s var(--ease) both}@keyframes sceneIn{from{opacity:.18;transform:scale(1.022)}to{opacity:1;transform:scale(1)}}
+.stage-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px clamp(20px,3.3vw,56px);min-height:82px;flex-shrink:0;background:linear-gradient(180deg,#091125e8,#09112599 90%,transparent);border-bottom:1px solid #ffffff10}.brand{display:flex;align-items:center;gap:14px}.brand-emblem{width:48px;height:48px;display:grid;place-items:center;font-size:27px;border:2px solid #ffe296a1;background:radial-gradient(circle at 30% 20%,#f4d581,#795618 85%);border-radius:14px;box-shadow:0 0 23px #eac05838}.brand-title{font-weight:1000;line-height:1;letter-spacing:.02em;font-size:clamp(19px,2vw,31px)}.brand-title b{color:var(--gold)}.brand-caption{font-size:11px;letter-spacing:.16em;color:#a6bed9;font-weight:900;margin-top:6px}.header-right{display:flex;align-items:center;gap:14px}.tag{border:1px solid #ffffff27;background:#ffffff0d;border-radius:100px;padding:9px 16px;color:#d7e0ef;font-size:12px;font-weight:850;letter-spacing:.1em;white-space:nowrap}.tiny-button{border:1px solid #ffffff3b;border-radius:10px;background:#1a2d4b;color:white;padding:10px 14px;font-weight:850}.tiny-button:hover{background:#2a456b}
+.btn{border:1px solid #ffffff32;border-radius:14px;padding:13px 19px;font-weight:950;letter-spacing:.02em;color:#fff;background:linear-gradient(155deg,#273b5a,#182b46);box-shadow:inset 0 1px #ffffff3b,0 8px 20px #0004;transition:transform .18s var(--ease),filter .15s,background .15s}.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}.btn:active:not(:disabled){transform:translateY(1px)}.btn.gold{background:linear-gradient(165deg,#ffe8a0,#edb950 70%,#b87728);border-color:#ffeebb;color:#23191d;box-shadow:0 10px 28px #e4ad4837,inset 0 1px #fff7dc}.btn.red{background:linear-gradient(160deg,#fe616e,#d12036 70%,#951429);border-color:#ffb2ac;box-shadow:0 10px 24px #e72e5538}.btn.green{background:linear-gradient(145deg,#64eeae,#198c66);color:#06251f;border-color:#b0fce1}.btn.big{font-size:clamp(15px,1.3vw,21px);padding:17px 28px}.btn.ghost{background:#ffffff09;box-shadow:none}.btn.compact{padding:10px 14px;font-size:13px}.btn.block{width:100%}
+.metal{position:relative;overflow:hidden;border:1px solid #e6d09288;background:linear-gradient(125deg,#263e60b3,#112138d9);border-radius:22px;box-shadow:inset 0 1px #ffffff42,0 20px 70px #02091d7b}.metal::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.65}.eyebrow{color:#ffe29a;letter-spacing:.2em;font-weight:1000;font-size:12px;text-transform:uppercase}.title-xl{font-size:clamp(34px,4.6vw,82px);font-weight:1000;letter-spacing:-.055em;line-height:1.02;margin:8px 0 15px;text-wrap:balance}.gradient-ink{background:linear-gradient(145deg,#fff6d7 5%,#ffcf71 63%,#cf8b32);background-clip:text;-webkit-background-clip:text;color:transparent}.help{font-size:clamp(13px,1.15vw,18px);color:#c2d1e6;line-height:1.55}.footbar{min-height:70px;padding:12px clamp(18px,3vw,56px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#07132acc;border-top:1px solid #ffffff1f;flex-shrink:0;font-size:12px;color:#afc4d7}.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spacer{flex:1}
+/* Opening */
+#intro{background:radial-gradient(circle at 75% 40%,#2b3e75b0,transparent 44%)}.intro-main{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,4vw,70px);padding:3vh 5vw;max-width:1560px;width:100%;margin:auto}.intro-copy{max-width:720px}.intro-copy h1{font-size:clamp(46px,5.7vw,104px)}.intro-lead{font-size:clamp(16px,1.5vw,23px);color:#d2d9e6;line-height:1.5;max-width:690px}.intro-board-wrap{position:relative;margin:auto;max-width:min(47vw,640px);width:100%;filter:drop-shadow(0 25px 50px #0008);transform:rotate(2deg);animation:boardFloat 6s ease-in-out infinite alternate}@keyframes boardFloat{to{transform:rotate(-1deg) translateY(-12px)}}.intro-board-wrap .board-svg{border:12px solid #ffdd87b3}.quickrules{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.quickrules span{border:1px solid #ffffff24;background:#ffffff0e;border-radius:100px;padding:8px 13px;font-size:13px;color:#dee8f0;font-weight:800}.intro-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.intro-order{color:#a7c8d2;font-size:14px;margin-top:19px;min-height:23px}
+/* Question */
+#quiz{background:radial-gradient(ellipse at 30% 90%,#0e47745e,transparent 60%),radial-gradient(ellipse at 80% 10%,#615b2440,transparent 45%)}.quiz-top{display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,2vw,28px) 4vw 8px;gap:14px;flex-shrink:0}.team-pill{display:inline-flex;align-items:center;gap:14px;border:1px solid #ffffff50;border-radius:17px;padding:10px 19px;background:#ffffff13;box-shadow:inset 0 1px #ffffff20;font-size:clamp(16px,1.6vw,26px);font-weight:1000}.team-dot{width:20px;height:20px;border-radius:50%;background:var(--team);box-shadow:0 0 0 6px color-mix(in srgb,var(--team),transparent 78%),0 0 28px var(--team)}.level-chip{padding:11px 18px;border-radius:100px;font-size:14px;font-weight:1000;letter-spacing:.12em;background:var(--lvl-bg,#69dc9a);color:#122124}.timer-box{display:flex;align-items:center;gap:14px;justify-content:flex-end}.timer-label{font-size:11px;letter-spacing:.16em;color:#9eb4cd;text-transform:uppercase;font-weight:1000}.timer-big{font-size:clamp(43px,5vw,92px);font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-.07em;color:#ffe18e;line-height:1;text-shadow:0 0 22px #ffd47960}.timer-big.urgent{color:#ff6577;animation:throb .52s linear infinite alternate}@keyframes throb{to{transform:scale(1.04);text-shadow:0 0 30px #ff5167}}.timer-ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffe18e var(--percentage,100%),#24385f 0);box-shadow:0 0 0 5px #fff1,0 0 30px #a5b8ff30;position:relative}.timer-ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#0c1730}.timer-ring b{position:relative;z-index:1;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}.timer-note{color:#fff0b3;font-size:13px;font-weight:800}
+.quiz-center{flex:1;display:flex;flex-direction:column;padding:0 4vw 2vh;min-height:0;width:100%;max-width:1680px;margin:auto}.quiz-question{font-weight:1000;letter-spacing:-.04em;font-size:clamp(27px,2.8vw,50px);line-height:1.19;margin:1.5vh 0 2.3vh;text-align:center;text-wrap:balance;max-height:18vh;overflow:auto}.quiz-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:clamp(15px,2.6vw,40px);flex:1;align-items:stretch;min-height:0}.choices{display:flex;flex-direction:column;gap:clamp(10px,1.5vh,17px);justify-content:center;min-height:0}.choice{display:flex;align-items:center;gap:18px;border-radius:20px;border:2px solid #aec7ec5a;background:linear-gradient(115deg,#1a3157ed,#1b294be9);min-height:clamp(66px,11vh,114px);width:100%;padding:17px 22px;color:#f9fbff;text-align:left;box-shadow:inset 0 2px #ffffff18,0 10px 20px #0003;font-size:clamp(16px,1.47vw,26px);font-weight:850;line-height:1.24;transition:.19s}.choice:hover:not(:disabled){transform:translateX(5px);background:#2c4c75;border-color:#fff2bf}.choice b{display:grid;place-items:center;flex-shrink:0;background:linear-gradient(160deg,#ffe49b,#d59c37);color:#1e2943;width:clamp(42px,4vw,63px);height:clamp(42px,4vw,63px);border-radius:13px;font-size:clamp(20px,1.9vw,31px);font-weight:1000;box-shadow:inset 0 2px #fff8}.choice.right{border-color:#67f7ad;background:#14513c}.choice.wrong{border-color:#ff7582;background:#58283b}.choice:disabled{opacity:1;cursor:default}.choice:disabled:not(.right):not(.wrong){opacity:.59}
+.illustration-card{border:2px solid #d3c39b96;background:linear-gradient(145deg,#f8f3e3,#f2e9d1);border-radius:24px;box-shadow:0 16px 35px #0006,inset 0 2px #ffffff80;display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-height:245px;overflow:hidden;color:#1d3041}.illustration-top{padding:12px 19px 4px;font-size:11px;letter-spacing:.17em;font-weight:1000;color:#687582}.illustration-svg{width:100%;height:auto;max-height:min(39vh,340px);margin:auto}.illustration-foot{padding:10px 19px 15px;font-size:clamp(12px,.95vw,16px);font-weight:800;color:#536274;text-align:center}.quiz-bottom{min-height:78px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 4vw 19px;flex-shrink:0}.question-rebound{padding:13px 20px;border:1px solid #ffda77ab;border-radius:15px;background:#412f1b;color:#ffe6a2;font-weight:950;font-size:clamp(14px,1.23vw,20px)}.feedback-banner{border-radius:17px;padding:12px 22px;background:#132b3f;border:1px solid #69dbaa80;display:flex;gap:18px;align-items:center;justify-content:space-between;max-width:1380px;width:100%;margin:auto;font-size:clamp(14px,1.15vw,19px);box-shadow:0 0 27px #0005}.feedback-banner b{font-size:clamp(17px,1.6vw,25px)}.feedback-banner.fail{border-color:#ffae7e}.feedback-banner .right-answer{color:#fff0bc}.mini-hint{font-size:12px;color:#aebfd4;max-width:390px;line-height:1.35}
+/* Board */
+#board-screen{background:radial-gradient(ellipse at center,#15445d75,transparent 68%)}.board-shell{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;padding:0 3vw}.board-svg{width:min(78vh,64vw,920px);max-height:78vh;height:auto;display:block;filter:drop-shadow(0 25px 35px #000a);border:10px ridge #f0cb82;border-radius:24px;background:#f3ead1}.board-svg .piece{transition:transform .27s ease-in-out;filter:drop-shadow(0 2px 2px #0009)}.board-svg .piece.pulse{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 11px #ffd675)}.board-banner{font-size:clamp(16px,1.55vw,24px);font-weight:1000;color:#fff0b9;text-align:center;letter-spacing:.08em;text-transform:uppercase}.game-hud{position:absolute;right:2.5vw;top:3vh;width:clamp(260px,19vw,350px);display:flex;flex-direction:column;gap:16px;z-index:3}.hud-card{background:linear-gradient(145deg,#142e50eb,#101d36ed);border:2px solid #c2dbff3b;border-radius:19px;padding:17px 18px;box-shadow:0 12px 40px #0007}.hud-label{font-size:11px;color:#acc6e8;letter-spacing:.17em;font-weight:1000}.hud-main{font-weight:1000;font-size:clamp(24px,2.15vw,41px);line-height:1.1;margin:6px 0}.scorelist{display:grid;gap:9px;margin-top:13px}.scoreitem{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid #ffffff1b;background:#ffffff09;border-radius:11px;font-size:13px}.scoreitem.leader{border-color:#f2cb68;background:#88713c32;box-shadow:0 0 0 1px #f0c95a66}.score-color{height:13px;width:13px;border-radius:50%;flex-shrink:0}.score-place{font-weight:1000;width:26px;color:#e9c979}.score-value{margin-left:auto;font-weight:1000;font-variant-numeric:tabular-nums;color:white}.game-hud .hud-mini{font-size:13px;color:#9fb8d3;line-height:1.35}.board-controls{display:flex;align-items:center;justify-content:center;gap:15px;padding:0 3vw 14px;flex-shrink:0;min-height:67px}.board-controls .btn{min-width:200px}
+.giant-die-zone{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;animation:dieIn .32s var(--ease) both}.giant-die-zone.visible{display:flex}@keyframes dieIn{from{opacity:0;transform:translate(-50%,-50%) scale(.75)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}.giant-die-zone::before{content:"";position:absolute;width:min(37vw,400px);height:min(37vw,400px);border-radius:50%;background:radial-gradient(circle,#081734 26%,#0b244dd8 58%,transparent 74%);filter:blur(9px);z-index:-1}.giant-die{font-size:clamp(110px,15vw,235px);line-height:1;filter:drop-shadow(0 19px 9px #000b) drop-shadow(0 0 20px #ffe39e60);color:#fff6dc;transform-origin:center;user-select:none}.giant-die.rolling{animation:dieRoll .15s linear infinite}@keyframes dieRoll{to{transform:rotate(80deg) scale(1.05)}}.giant-die-title{padding:8px 24px;border:1px solid #fbe0a6;border-radius:14px;background:#10223e;color:#fff6d0;text-shadow:0 2px 4px #0007;font-size:clamp(19px,2.2vw,38px);font-weight:1000}.movement-banner{position:absolute;left:2.6vw;bottom:7vh;width:clamp(235px,20vw,355px);z-index:3;padding:16px;border-radius:18px;background:#112646eb;border:2px solid #ffe39d91;box-shadow:0 12px 40px #0007}.move-big{font-size:clamp(27px,3vw,55px);font-weight:1000;color:#ffe49e}.movement-banner small{color:#c6d3e3;font-size:12px;line-height:1.4}
+/* Duel */
+#duel{background:radial-gradient(ellipse at center,#681c3650,transparent 65%),linear-gradient(125deg,#050f23,#1b102a 48%,#09182b)}#duel:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 200px,#ff50690c 200px 202px)}.duel-content{max-width:1450px;width:100%;margin:auto;padding:clamp(14px,2vh,25px) 4vw;flex:1;display:flex;flex-direction:column;gap:16px;min-height:0;justify-content:center}.duel-mast{display:flex;justify-content:center;gap:20px;align-items:center;color:#ffd27b;font-size:clamp(28px,4.8vw,73px);font-weight:1000;letter-spacing:-.04em;text-shadow:0 0 32px #df2e67a1}.duel-strobe{width:45px;height:45px;border-radius:50%;background:#ff495f;box-shadow:0 0 0 8px #ff52652b,0 0 35px #ff364b,0 0 65px #fa1f43;animation:alarm .34s alternate infinite}@keyframes alarm{to{opacity:.3;transform:scale(.82)}}.duel-panel{width:100%;border:2px solid #e4ad9680;border-radius:24px;background:linear-gradient(140deg,#172340f0,#2e1830ea);box-shadow:inset 0 1px #ffffff32,0 22px 70px #0009;padding:clamp(22px,2.6vw,44px)}.duel-versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:20px}.duel-team{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(20px,2.2vw,40px);font-weight:1000;text-align:center}.duel-team span{font-size:13px;color:#c4d2e6;letter-spacing:.16em}.duel-versus .vs{color:#ffcf6e;font-weight:1000;font-size:clamp(32px,5vw,75px);font-style:italic;text-shadow:0 2px 9px #000,0 0 26px #ffd8788e}.duel-q{font-size:clamp(23px,2.8vw,47px);font-weight:1000;letter-spacing:-.04em;line-height:1.23;text-align:center;text-wrap:balance;margin:10px 0 16px}.duel-opt{border:1px solid #d6b3d45e;background:#51364a77;border-radius:14px;padding:13px 18px;font-size:clamp(16px,1.4vw,23px);margin:9px 0;font-weight:760;text-align:center}.duel-clock{text-align:center;font-weight:1000;font-size:clamp(58px,7vw,112px);line-height:1;color:#ffe39c;text-shadow:0 0 30px #e8ad6080;font-variant-numeric:tabular-nums}.duel-clock.urgent{color:#ff6b7c;animation:throb .5s alternate infinite}.duel-intro{font-size:clamp(16px,1.4vw,23px);color:#d1d9e9;text-align:center;line-height:1.45}.duel-selects{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}.duel-selects label{font-weight:900;color:#d3e2f8;display:block;margin-bottom:8px;font-size:15px}.duel-selects select{width:100%;padding:13px 17px;background:#122947;color:white;border:1px solid #98b6d25a;border-radius:12px;font-size:17px}.duel-answer-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.duel-answer-buttons button{font-weight:1000;font-size:25px;padding:12px;border-radius:10px;color:white;background:#1b3553;border:2px solid #9ab8d38b}.duel-answer-buttons button.selected{background:#f3c76c;color:#17233d;border-color:white}.duel-result{text-align:center}.duel-result h2{font-size:clamp(32px,4.8vw,78px);line-height:1.04;margin:4px 0 12px;text-wrap:balance}.result-deltas{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:20px 0}.delta-card{padding:20px 28px;border:2px solid #ffffff3a;border-radius:20px;min-width:210px;background:#122342}.delta-card strong{display:block;font-size:clamp(34px,4vw,65px)}.delta-card small{color:#c4d3e5}.duel-feedback{color:#e3edff;font-size:clamp(15px,1.18vw,21px);line-height:1.45;text-align:center;margin-top:16px}
+/* Final */
+#final{background:radial-gradient(ellipse at 45% 55%,#445f7555,transparent 70%)}.final-main{width:min(1120px,95%);margin:auto;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}.podium{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.podium-item{border:2px solid #ffffff30;border-radius:18px;padding:21px;text-align:center;background:#ffffff0a}.podium-item:first-child{background:#795c2338;border-color:#ffe491}.podium-item .placement{font-size:clamp(28px,3.8vw,62px);font-weight:1000;color:#fbd57b}.podium-item .position{font-weight:1000;font-size:clamp(14px,1.3vw,21px);margin-top:9px}.final-detail{line-height:1.5;color:#c5d5e9;text-align:center;max-width:1000px}
+.smallprint{font-size:12px;color:#9dacc8;line-height:1.5}.meter{height:5px;border-radius:99px;background:#253d60;overflow:hidden;margin-top:5px}.meter>span{display:block;height:100%;background:#f8d378;transition:width .2s}.summary-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sectionline{height:1px;background:#ffffff25;margin:16px 0}.winner-flash{position:fixed;inset:0;z-index:90;background:#0a182def;display:none;align-items:center;justify-content:center;flex-direction:column;color:#f6e3a7;text-align:center;pointer-events:none}.winner-flash.show{display:flex;animation:flashIn .9s var(--ease) both}@keyframes flashIn{0%{opacity:0;transform:scale(1.2)}28%{opacity:1}100%{opacity:0;transform:scale(.93)}}.winner-flash b{font-size:clamp(40px,6vw,110px);text-shadow:0 0 50px #fff7d6}.winner-flash small{font-size:clamp(18px,2vw,36px)}
+#toast{position:fixed;z-index:160;left:50%;top:14px;transform:translateX(-50%);padding:11px 21px;border-radius:11px;background:#ffdda3;color:#172234;font-weight:900;display:none;box-shadow:0 10px 25px #0008;max-width:90vw;text-align:center}#toast.show{display:block}
+.hidden{display:none!important}
+@media(max-width:1100px){.intro-main{grid-template-columns:1fr 42%;gap:18px}.quiz-layout{grid-template-columns:1fr minmax(230px,.8fr)}.game-hud{width:240px}.scoreitem{font-size:11px;padding:6px}.hud-card{padding:10px}.movement-banner{bottom:1vh}.board-svg{width:min(76vh,70vw)}}
+@media(max-width:750px){.screen{overflow:auto}.stage-header{min-height:62px;padding:11px 16px}.brand-title{font-size:18px}.brand-emblem{width:36px;height:36px;font-size:19px}.brand-caption{font-size:9px}.tag{display:none}.intro-main{grid-template-columns:1fr;text-align:center;padding:25px 18px}.intro-board-wrap{display:none}.intro-copy h1{font-size:45px}.intro-actions,.quickrules{justify-content:center}.quiz-top{padding:10px 16px}.team-pill{font-size:14px;padding:9px}.level-chip{font-size:10px;padding:9px}.timer-big{font-size:40px}.timer-ring{width:55px;height:55px}.timer-ring:before{inset:5px}.timer-ring b{font-size:13px}.timer-label{display:none}.quiz-center{padding:8px 15px;min-height:unset}.quiz-question{font-size:clamp(22px,5.6vw,31px);margin:8px 0 15px;max-height:none}.quiz-layout{grid-template-columns:1fr;gap:11px;flex:unset}.illustration-card{min-height:0;order:-1}.illustration-svg{max-height:160px}.illustration-foot{font-size:11px}.choice{min-height:55px;padding:9px 12px;font-size:15px}.choice b{height:36px;width:36px;font-size:19px}.quiz-bottom{padding:12px 15px;flex-wrap:wrap}.board-shell{padding:8px 6px;align-items:start;flex-direction:column;justify-content:start}.board-svg{width:min(90vw,66vh);max-height:66vh;margin:0 auto}.game-hud{position:relative;right:auto;top:auto;width:100%;display:flex;flex-direction:row;gap:6px}.game-hud .hud-card{flex:1;padding:7px 9px}.hud-card .hud-main{font-size:17px}.scorelist{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.scoreitem{font-size:10px;padding:3px}.movement-banner{position:relative;left:auto;bottom:auto;width:100%;padding:8px}.move-big{font-size:26px}.board-controls{padding-bottom:10px;gap:7px;flex-wrap:wrap}.board-controls .btn{min-width:auto;flex:1;padding:11px}.giant-die{font-size:118px}.giant-die-title{font-size:20px}.duel-content{justify-content:flex-start}.duel-panel{padding:15px}.duel-mast{font-size:30px}.duel-q{font-size:22px}.duel-clock{font-size:60px}.duel-selects{gap:10px}.podium{grid-template-columns:repeat(2,1fr)}.footbar{padding:8px 13px;min-height:56px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+<div id="app">
+  <!-- INTRO: no question or scoreboard split. -->
+  <section class="screen" id="intro" aria-label="Presentación del juego">
+   <div class="stage-header"><div class="brand"><div class="brand-emblem">👑</div><div><div class="brand-title">DE SIETE A <b>REY</b></div><div class="brand-caption">EL PARCHÍS DEL PIQUE · DEPORTE TRADICIONAL DE BADAJOZ</div></div></div><div class="header-right"><button class="tiny-button" id="muteBtn">🔊 SONIDO ON</button><button class="tiny-button" id="goFullScreen">⛶ PANTALLA COMPLETA</button></div></div>
+   <div class="intro-main">
+    <div class="intro-copy">
+     <div class="eyebrow">🎲 GRAN CONCURSO · 4 EQUIPOS · 1 TRONO</div>
+     <h1 class="title-xl">DE <span class="gradient-ink">SIETE</span><br>A <span class="gradient-ink">REY</span></h1>
+     <p class="intro-lead">Aprende las reglas del <strong>PIQUE</strong> mientras compites en un Parchís de verdad: responde, tira el dado, conquista casillas y gana la mejor posición para el juego real.</p>
+     <div class="quickrules"><span>❓ 3 niveles</span><span>🎲 Dado animado</span><span>⏱ 30 s</span><span>⚔️ ¡ME PICO!</span><span>👑 Clasificación final</span></div>
+     <div class="intro-actions"><button id="sortBtn" class="btn big">🎯 SORTEAR EQUIPO INICIAL</button><button id="startBtn" class="btn big gold">EMPEZAR EL CONCURSO</button></div>
+     <div id="introOrder" class="intro-order">Primero sortearemos qué equipo comienza.</div>
+     <p class="smallprint">La clasificación del concurso fija las posiciones de salida: 1.º Rey · 2.º Caballo · 3.º Sota · 4.º Siete. Después, cada participante juega individualmente.</p>
+    </div>
+    <div class="intro-board-wrap"><svg class="board-svg" id="introBoard"></svg></div>
+   </div>
+   <div class="footbar"><span>Reglas del deporte: «Siete, Sota, Caballo y Rey» · Badajoz (2021).</span><span>Aplicación completamente autónoma, sin conexión a internet.</span></div>
+  </section>
+
+  <!-- FULL SCREEN QUESTION: only question, choices, diagram and 30-second clock. -->
+  <section class="screen" id="quiz" aria-label="Pregunta de concurso">
+   <div class="stage-header"><div class="brand"><div class="brand-emblem">♛</div><div><div class="brand-title">DE SIETE A <b>REY</b></div><div class="brand-caption">PREGUNTA Y RESPUESTA · APRENDE EL PIQUE</div></div></div><div class="header-right"><span id="qTag" class="tag">PREGUNTA 01</span><button class="tiny-button" id="pauseQuiz">⏸ PAUSA</button></div></div>
+   <div class="quiz-top"><div class="flex"><span class="team-pill" id="qTeam" style="--team:var(--red)">EQUIPO ROJO</span><span class="level-chip" id="qLevel">FÁCIL</span></div><div class="timer-box"><div class="timer-label">TIEMPO PARA<br>RESPONDER</div><span id="questionClock" class="timer-big" aria-live="off">30</span><div class="timer-ring" id="questionRing"><b>30</b></div></div></div>
+   <div class="quiz-center"><div id="qRebound" class="question-rebound hidden">¡REBOTE!</div><h1 id="qText" class="quiz-question">Pregunta</h1>
+    <div class="quiz-layout"><div class="choices" id="qChoices"></div><div class="illustration-card"><div class="illustration-top" id="qVisualTitle">SITUACIÓN DE JUEGO</div><div id="qGraphic"></div><div class="illustration-foot" id="qGraphicCaption"></div></div></div>
+   </div>
+   <div class="quiz-bottom"><div id="quizBottomLine" class="summary-bar"><span class="eyebrow" id="qCoverage">REGLAS TRABAJADAS 0/20</span><span class="mini-hint" id="quizInfo">El cronómetro comienza automáticamente.</span></div>
+    <div id="quizFeedback" class="feedback-banner hidden"><b id="quizFeedbackText">¡CORRECTO!</b><span class="right-answer" id="quizFeedbackExplanation"></span><button class="btn gold compact hidden" id="qNextBtn">SIGUIENTE PREGUNTA ▶</button></div>
+   </div>
+  </section>
+
+  <!-- FULL SCREEN BOARD: never displayed alongside a question. -->
+  <section class="screen" id="board-screen" aria-label="Tablero completo de Parchís">
+   <div class="stage-header"><div class="brand"><div class="brand-emblem">🎲</div><div><div class="brand-title">EL PARCHÍS DEL <b>PIQUE</b></div><div class="brand-caption">4 CAMINOS · 4 EQUIPOS · 1 REY</div></div></div><div class="header-right"><span class="tag" id="matchClock">25:00</span><span class="tag" id="duelUsedMsg">Piques usados: 0 / 4</span></div></div>
+   <div class="board-shell"><svg id="mainBoard" class="board-svg"></svg>
+    <div class="game-hud"><div class="hud-card"><div class="hud-label">CLASIFICACIÓN EN DIRECTO</div><div class="hud-main">LA LUCHA<br>POR EL TRONO</div><div id="scoreList" class="scorelist"></div></div><div class="hud-card"><div class="hud-label">APRENDIZAJE</div><div class="hud-mini" id="topicCounter">0 de 20 reglas / conceptos vistos</div><div class="meter"><span id="progressTopics" style="width:0"></span></div><p class="hud-mini">Fácil (1–10) → Medio (11–20) → Difícil (21–30)</p></div></div>
+    <div class="movement-banner"><div class="hud-label" id="moveTeam">TABLERO DEL PIQUE</div><div class="move-big" id="moveValue">¡A JUGAR!</div><small id="moveHelp">Tu ficha se moverá aquí casilla a casilla.</small></div>
+    <div class="giant-die-zone" id="giantDieArea"><div class="giant-die" id="giantDie">⚄</div><div id="giantDieLabel" class="giant-die-title">LANZANDO DADO...</div></div>
+   </div>
+   <div class="board-banner" id="boardBanner">CUATRO EQUIPOS · UN TRONO</div>
+   <div class="board-controls hidden" id="boardActions"><button id="boardDuel" class="btn red big">🚨 ¡ME PICO!</button><button id="boardNext" class="btn big gold">SIGUIENTE PREGUNTA ▶</button><button id="finishBtn" class="btn compact ghost">🏆 FINALIZAR Y VER CLASIFICACIÓN</button></div>
+  </section>
+
+  <!-- FULL SCREEN DUEL: setup, challenge question, simultaneous picks and outcome. -->
+  <section class="screen" id="duel" aria-label="Desafío especial ME PICO">
+   <div class="stage-header"><div class="brand"><div class="brand-emblem">⚔️</div><div><div class="brand-title">DE SIETE A <b>REY</b></div><div class="brand-caption">EDICIÓN ESPECIAL · DUELO INDIVIDUAL</div></div></div><div class="header-right"><span class="tag">CADA EQUIPO RETA 1 VEZ</span></div></div>
+   <div class="duel-content"><div class="duel-mast"><div class="duel-strobe"></div><span>¡ME PICO!</span><div class="duel-strobe"></div></div>
+    <div class="duel-panel" id="duelSetup"><div class="eyebrow">🚨 ALERTA · EL RETO ESTÁ ACTIVADO</div><h2 class="title-xl" style="font-size:clamp(32px,4.5vw,67px)">ELIGE A LOS DOS EQUIPOS</h2><p id="duelSetupIntro" class="duel-intro">Un representante por equipo. De espaldas, sin consultar con el grupo.</p><div class="duel-selects"><div><label for="challengerSelect">EQUIPO QUE RETA</label><select id="challengerSelect"></select></div><div><label for="challengedSelect">EQUIPO DESAFIADO</label><select id="challengedSelect"></select></div></div><div class="intro-actions" style="justify-content:center"><button id="duelStart" class="btn red big">⚔️ COMENZAR EL PIQUE</button><button id="duelCancel" class="btn ghost big">VOLVER</button></div><p class="smallprint">En el concurso el reto es obligatorio. En el Pique oficial, el jugador desafiado puede rechazarlo.</p></div>
+    <div class="duel-panel hidden" id="duelQuestionPanel"><div class="duel-versus"><div class="duel-team"><span>RETADOR</span><div id="duelRed">ROJO</div></div><div class="vs">VS</div><div class="duel-team"><span>DESAFIADO</span><div id="duelBlue">AZUL</div></div></div><div class="duel-q" id="duelQ">¿Cuál es la regla?</div><div id="duelChoices"></div><div class="duel-clock" id="duelCount">15</div><div class="duel-intro">15 segundos automáticos. Al terminar, ambos se giran y muestran A, B o C a la vez.</div></div>
+    <div class="duel-panel hidden" id="duelRevealPanel"><div class="eyebrow" style="text-align:center">🔔 ¡SE ACABÓ EL TIEMPO!</div><h2 class="title-xl" style="text-align:center;font-size:clamp(33px,4vw,62px)">¿QUÉ HA RESPONDIDO CADA UNO?</h2><div class="duel-intro">Que los dos participantes muestren sus tarjetas simultáneamente. Registra las respuestas.</div><div class="duel-selects"><div><label id="duelPickTitle0">RETADOR</label><div id="pickA" class="duel-answer-buttons"></div></div><div><label id="duelPickTitle1">DESAFIADO</label><div id="pickB" class="duel-answer-buttons"></div></div></div><div style="text-align:center;margin-top:21px"><button id="duelGrade" class="btn gold big" disabled>REVELAR GANADOR ⚔️</button></div></div>
+    <div class="duel-panel duel-result hidden" id="duelResultPanel"><div class="eyebrow">🏆 RESULTADO OFICIAL DEL DESAFÍO DEL CONCURSO</div><h2 id="duelResultTitle">¡GANA ROJO!</h2><div class="result-deltas"><div class="delta-card"><small id="deltaATeam">EQUIPO ROJO</small><strong id="deltaA">+6</strong><small>CASILLAS</small></div><div class="delta-card"><small id="deltaBTeam">EQUIPO AZUL</small><strong id="deltaB">−4</strong><small>CASILLAS</small></div></div><div class="duel-feedback" id="duelResultAnswer">Solución</div><div class="smallprint" id="duelResultFine" style="margin-top:8px"></div><div class="intro-actions" style="justify-content:center"><button id="duelToBoard" class="btn gold big">VER MOVIMIENTO EN EL PARCHÍS 🎲</button></div></div>
+   </div>
+   <div class="footbar"><span>Retador gana: +6 / desafiado −4 · Desafiado gana: +3 / retador −4 · Si ambos aciertan o ambos fallan, nadie avanza ni retrocede.</span><span>El retroceso no pasa de la salida.</span></div>
+  </section>
+
+  <section class="screen" id="final" aria-label="Clasificación final de equipos">
+   <div class="stage-header"><div class="brand"><div class="brand-emblem">👑</div><div><div class="brand-title">DE SIETE A <b>REY</b></div><div class="brand-caption">LA CLASIFICACIÓN DEFINE EL JUEGO REAL</div></div></div></div>
+   <div class="final-main"><div class="eyebrow">🏆 CLASIFICACIÓN FINAL</div><h1 class="title-xl" style="text-align:center">DEL PARCHÍS <span class="gradient-ink">AL CAMPO</span></h1><div id="winnerHeadline" style="font-size:clamp(25px,3vw,46px);font-weight:1000;color:#ffe395;text-align:center;text-shadow:0 0 20px #e9ac5055" aria-live="polite">🏆 TENEMOS GANADOR</div><div id="endReason" class="help" style="text-align:center">La clasificación final decide las posiciones de salida.</div><div class="podium" id="finalPodium"></div><div class="metal" style="padding:24px;max-width:1000px"><p class="final-detail" id="finalRules">El equipo vencedor comienza como Rey.</p><div class="sectionline"></div><p class="smallprint" style="text-align:center" id="coverageFinal">Contenidos trabajados</p></div><div class="intro-actions" style="justify-content:center"><button id="saveResults" class="btn gold big">GUARDAR CLASIFICACIÓN</button><button id="finalAgain" class="btn big">NUEVA PARTIDA</button></div></div>
+   <div class="footbar"><span>Importante: la clasificación del Parchís solo determina el puesto inicial; en el Pique cada participante compite individualmente.</span></div>
+  </section>
+</div>
+<div class="winner-flash" id="winnerFlash"><b>¡CORRECTO!</b><small>¡TIRADA DE DADO!</small></div>
+<div role="status" aria-live="polite" id="toast"></div>
+<script type="application/json" id="bank-data">{
+  "easy": [
+    {
+      "rule": 1,
+      "q": "Si pierdes un punto en el Pique, ¿qué ocurre?",
+      "a": [
+        "Subes de posición.",
+        "Bajas de posición.",
+        "Mantienes tu puesto."
+      ],
+      "c": 1,
+      "why": "Regla 1: quien pierde un punto baja de posición.",
+      "topic": "descent",
+      "id": "e01"
+    },
+    {
+      "rule": 2,
+      "q": "Si pierde el punto quien está por delante de ti, ¿qué haces?",
+      "a": [
+        "Subes de posición.",
+        "Vas al purgatorio.",
+        "Pierdes también el punto."
+      ],
+      "c": 0,
+      "why": "Regla 2: si pierde quien está por delante, tú subes.",
+      "topic": "ascent",
+      "id": "e02"
+    },
+    {
+      "rule": 3,
+      "q": "¿Qué pasa cuando pierde el Siete?",
+      "a": [
+        "Se convierte en Rey.",
+        "Permanece en su cuadro.",
+        "Va al purgatorio y arbitra."
+      ],
+      "c": 2,
+      "why": "Regla 3: el Siete va al purgatorio, espera y arbitra hasta que otro Siete sea eliminado.",
+      "topic": "purgatory",
+      "id": "e03"
+    },
+    {
+      "rule": 4,
+      "q": "¿Quién realiza el saque de cada punto?",
+      "a": [
+        "El Rey.",
+        "La Sota.",
+        "El Caballo."
+      ],
+      "c": 1,
+      "why": "Regla 4: la Sota saca la pelota al campo del Rey.",
+      "topic": "serve",
+      "id": "e04"
+    },
+    {
+      "rule": 5,
+      "q": "Si la Sota comete doble falta en el saque, ¿qué ocurre?",
+      "a": [
+        "Baja a Siete.",
+        "Se repite sin penalización.",
+        "El Rey baja a Caballo."
+      ],
+      "c": 0,
+      "why": "Regla 5: la doble falta de saque hace que la Sota baje a Siete.",
+      "topic": "media",
+      "id": "e05"
+    },
+    {
+      "rule": 6,
+      "q": "En un intercambio normal, ¿dónde debe botar primero la pelota que golpeas?",
+      "a": [
+        "En el campo del rival.",
+        "Fuera de los campos.",
+        "En tu propio campo."
+      ],
+      "c": 2,
+      "why": "Regla 6: la pelota bota primero en el propio campo y después en el del rival.",
+      "topic": "bounce",
+      "id": "e06"
+    },
+    {
+      "rule": 7,
+      "q": "Ante una jugada dudosa que nadie logra aclarar, ¿qué se hace?",
+      "a": [
+        "Se repite el punto.",
+        "Decide el equipo que va ganando.",
+        "Se penaliza siempre al Rey."
+      ],
+      "c": 0,
+      "why": "Regla 7, regla de oro: ante cualquier duda se repite el punto.",
+      "topic": "golden",
+      "id": "e07"
+    },
+    {
+      "rule": 8,
+      "q": "¿Cómo debe ser la primera bola jugada por el Rey?",
+      "a": [
+        "Intencionadamente difícil.",
+        "De cortesía, sin mala idea.",
+        "Obligatoriamente rasa."
+      ],
+      "c": 1,
+      "why": "Regla 8: la primera pelota que juega el Rey debe ser de cortesía.",
+      "topic": "courtesy",
+      "id": "e08"
+    },
+    {
+      "rule": 9,
+      "q": "¿Quién decide si concede la bula solicitada por un súbdito?",
+      "a": [
+        "La Sota.",
+        "El árbitro.",
+        "El Rey."
+      ],
+      "c": 2,
+      "why": "Regla 9: cualquier súbdito puede pedir la bula, pero decide el Rey.",
+      "topic": "bula",
+      "id": "e09"
+    },
+    {
+      "rule": 10,
+      "q": "¿Qué es un «pique»?",
+      "a": [
+        "Un duelo individual entre dos jugadores.",
+        "Una segunda oportunidad de saque.",
+        "Una pelota que toca la línea."
+      ],
+      "c": 0,
+      "why": "Regla 10: un pique es un duelo individual solicitado durante el punto.",
+      "topic": "duel",
+      "id": "e10"
+    },
+    {
+      "rule": 6,
+      "q": "La pelota cae sobre la línea que separa dos campos. ¿Cómo se llama?",
+      "a": [
+        "Rasa.",
+        "Nula.",
+        "Cuchara."
+      ],
+      "c": 1,
+      "why": "Regla 6: el bote sobre la línea es nula y se repite el punto.",
+      "topic": "line",
+      "id": "e11"
+    },
+    {
+      "rule": 6,
+      "q": "¿Cuántas veces puedes golpear la pelota en una devolución?",
+      "a": [
+        "Una.",
+        "Dos.",
+        "Tantas como necesites."
+      ],
+      "c": 0,
+      "why": "Regla 6: se golpea una única vez con cualquier parte de la mano.",
+      "topic": "strike",
+      "id": "e12"
+    },
+    {
+      "rule": 6,
+      "q": "Si retienes la pelota en la mano, ¿qué falta cometes?",
+      "a": [
+        "Media.",
+        "Nula.",
+        "Cuchara."
+      ],
+      "c": 2,
+      "why": "Regla 6: retener la pelota es cuchara y se pierde el punto.",
+      "topic": "spoon",
+      "id": "e13"
+    },
+    {
+      "rule": 6,
+      "q": "¿Qué ocurre si la pelota bota dos veces en tu campo?",
+      "a": [
+        "Pierdes el punto.",
+        "Se considera nula.",
+        "Obtienes un segundo saque."
+      ],
+      "c": 0,
+      "why": "Regla 6: dos botes en tu campo implican perder el punto.",
+      "topic": "double",
+      "id": "e14"
+    },
+    {
+      "rule": 10,
+      "q": "¿Puede un jugador rechazar un pique que le proponen?",
+      "a": [
+        "No, está obligado.",
+        "Sí, puede rechazarlo.",
+        "Solo si está como Rey."
+      ],
+      "c": 1,
+      "why": "Regla 10: el rival puede rechazar el pique, pero si acepta debe seguirlo hasta el final.",
+      "topic": "duel",
+      "id": "e15"
+    },
+    {
+      "rule": 5,
+      "q": "¿Cómo se llama el primer fallo de saque de la Sota?",
+      "a": [
+        "Bula.",
+        "Rasa.",
+        "Media."
+      ],
+      "c": 2,
+      "why": "Regla 5: el primer fallo de saque se llama media.",
+      "topic": "media",
+      "id": "e16"
+    },
+    {
+      "rule": 6,
+      "q": "¿Cómo se llama un golpe que no supera la altura aproximada de una mano de perfil?",
+      "a": [
+        "Rasa.",
+        "Bula.",
+        "Pique."
+      ],
+      "c": 0,
+      "why": "Regla 6: es rasa y el jugador que la tira pierde el punto.",
+      "topic": "rasa",
+      "id": "e17"
+    },
+    {
+      "rule": 9,
+      "q": "¿Quién puede pedirle una bula al Rey?",
+      "a": [
+        "Únicamente el Caballo.",
+        "Cualquier súbdito.",
+        "Solo la Sota."
+      ],
+      "c": 1,
+      "why": "Regla 9: cualquier súbdito puede pedir al Rey que le pase la primera bola.",
+      "topic": "bula",
+      "id": "e18"
+    },
+    {
+      "rule": 4,
+      "q": "¿A qué campo saca la Sota al comenzar cada punto?",
+      "a": [
+        "Al del Rey.",
+        "Al del Siete.",
+        "Al del Caballo."
+      ],
+      "c": 0,
+      "why": "Regla 4: todo punto comienza con el saque de la Sota al Rey.",
+      "topic": "serve",
+      "id": "e19"
+    },
+    {
+      "rule": 1,
+      "q": "¿Qué posición está por encima del Caballo?",
+      "a": [
+        "Sota.",
+        "Siete.",
+        "Rey."
+      ],
+      "c": 2,
+      "why": "En la jerarquía Siete–Sota–Caballo–Rey, el Rey está por encima del Caballo.",
+      "topic": "hierarchy",
+      "id": "e20"
+    },
+    {
+      "rule": 3,
+      "q": "¿Qué debe hacer un jugador mientras está en el purgatorio?",
+      "a": [
+        "Arbitrar imparcialmente.",
+        "Sacar al Rey.",
+        "Elegir quién pierde el punto."
+      ],
+      "c": 0,
+      "why": "Regla 3: espera y arbitra imparcialmente hasta que sea eliminado otro Siete.",
+      "topic": "purgatory",
+      "id": "e21"
+    },
+    {
+      "rule": 6,
+      "q": "¿Con qué parte se puede golpear la pelota?",
+      "a": [
+        "Solo con la palma abierta.",
+        "Con cualquier parte de la mano.",
+        "Solo con el dorso."
+      ],
+      "c": 1,
+      "why": "Regla 6: se puede golpear una vez con cualquier parte de la mano, sin retener.",
+      "topic": "strike",
+      "id": "e22"
+    },
+    {
+      "rule": 11,
+      "q": "Según el reglamento, ¿quién gana una partida de Pique?",
+      "a": [
+        "Quien más veces ha sido Sota.",
+        "Quien más saques ha recibido siendo Rey.",
+        "Quien más veces ha sacado la pelota."
+      ],
+      "c": 1,
+      "why": "Gana quien ha recibido más saques ocupando el puesto de Rey.",
+      "topic": "win",
+      "id": "e23"
+    },
+    {
+      "rule": 11,
+      "q": "En el Pique, ¿qué es una ronda?",
+      "a": [
+        "Desde el saque de la Sota hasta que termina el punto.",
+        "Desde que un jugador llega a Rey hasta que baja.",
+        "Cada cinco saques realizados."
+      ],
+      "c": 0,
+      "why": "Una ronda comienza cuando saca la Sota y termina cuando acaba ese punto.",
+      "topic": "round",
+      "id": "e24"
+    },
+    {
+      "rule": 11,
+      "q": "Si dos jugadores empatan en rondas como Rey al terminar, ¿cómo se desempata?",
+      "a": [
+        "Tirando una moneda.",
+        "Repitiendo toda la partida.",
+        "Disputando entre ellos el Punto del Trono."
+      ],
+      "c": 2,
+      "why": "El empate final se resuelve con un pique entre los empatados: el Punto del Trono.",
+      "topic": "tie",
+      "id": "e25"
+    },
+    {
+      "rule": 1,
+      "q": "¿Cuál es el orden de posiciones, de menor a mayor?",
+      "a": [
+        "Sota, Siete, Caballo, Rey.",
+        "Siete, Sota, Caballo, Rey.",
+        "Siete, Caballo, Rey, Sota."
+      ],
+      "c": 1,
+      "why": "La escalera de posiciones es Siete → Sota → Caballo → Rey.",
+      "topic": "hierarchy",
+      "id": "e26"
+    },
+    {
+      "rule": 6,
+      "q": "Durante un punto, ¿qué ocurre si el rival no consigue devolver la pelota de forma válida?",
+      "a": [
+        "Pierde el punto el rival.",
+        "El punto se repite siempre.",
+        "Pierde quien golpeó primero."
+      ],
+      "c": 0,
+      "why": "Quien no puede devolver válidamente la pelota pierde el punto.",
+      "topic": "return",
+      "id": "e27"
+    },
+    {
+      "rule": 11,
+      "q": "¿Cuánto dura aproximadamente una partida de Pique según su reglamento?",
+      "a": [
+        "Unos 10 minutos.",
+        "Una hora exacta.",
+        "Media hora."
+      ],
+      "c": 2,
+      "why": "El documento oficial indica una duración aproximada de media hora por partida.",
+      "topic": "duration",
+      "id": "e28"
+    }
+  ],
+  "medium": [
+    {
+      "rule": 1,
+      "q": "El Caballo pierde una jugada. ¿Qué puesto ocupará a continuación?",
+      "a": [
+        "Sota.",
+        "Rey.",
+        "Siete."
+      ],
+      "c": 0,
+      "why": "Al perder el punto, el Caballo desciende a la posición de Sota.",
+      "topic": "descent",
+      "id": "m01"
+    },
+    {
+      "rule": 2,
+      "q": "Pierde el Caballo y tú ocupas la Sota. ¿Qué pasa contigo?",
+      "a": [
+        "Bajas a Siete.",
+        "Subes a Caballo.",
+        "Te quedas en Sota."
+      ],
+      "c": 1,
+      "why": "Regla 2: la Sota asciende a Caballo cuando pierde quien está por delante.",
+      "topic": "ascent",
+      "id": "m02"
+    },
+    {
+      "rule": 3,
+      "q": "Pierdes siendo Siete y pasas a arbitrar. ¿Cuándo podrás volver?",
+      "a": [
+        "Cuando falle el Rey.",
+        "Al terminar dos saques.",
+        "Cuando eliminen a otro Siete."
+      ],
+      "c": 2,
+      "why": "Regla 3: esperas en el purgatorio hasta la siguiente eliminación de un Siete.",
+      "topic": "purgatory",
+      "id": "m03"
+    },
+    {
+      "rule": 4,
+      "q": "Antes del saque, el Rey le pide «buena» a la Sota. ¿Qué debe intentar hacer ella?",
+      "a": [
+        "Ponerle un saque sencillo.",
+        "Ponerle un saque muy difícil.",
+        "Sacar al Caballo."
+      ],
+      "c": 0,
+      "why": "Regla 4: si el Rey solicita buena, la Sota debe procurar no dificultar el saque.",
+      "topic": "serve",
+      "id": "m04"
+    },
+    {
+      "rule": 5,
+      "q": "La Sota ha fallado un saque. ¿Qué sucede si también falla el siguiente?",
+      "a": [
+        "Se juega una nula.",
+        "Baja a Siete.",
+        "Saca el Caballo sin cambios."
+      ],
+      "c": 1,
+      "why": "Regla 5: el primer error es media y el segundo constituye doble falta: baja a Siete.",
+      "topic": "media",
+      "id": "m05"
+    },
+    {
+      "rule": 6,
+      "q": "Golpeas la pelota y esta llega al rival sin botar en tu campo. ¿Es válido?",
+      "a": [
+        "Sí, siempre que toque su campo.",
+        "Sí, si la pelota va alta.",
+        "No, faltó el bote propio."
+      ],
+      "c": 2,
+      "why": "Regla 6: en el intercambio debe botar primero en tu campo y después en el rival.",
+      "topic": "bounce",
+      "id": "m06"
+    },
+    {
+      "rule": 7,
+      "q": "No os ponéis de acuerdo sobre si el bote fue nula o rasa. ¿Qué criterio se aplica?",
+      "a": [
+        "Se repite el punto.",
+        "El Rey elige ganador.",
+        "El Siete pierde automáticamente."
+      ],
+      "c": 0,
+      "why": "Regla 7: si hay controversia sobre nula o rasa, se aplica la regla de oro y se repite.",
+      "topic": "golden",
+      "id": "m07"
+    },
+    {
+      "rule": 8,
+      "q": "En la primera devolución tras el saque, el Rey intenta un golpe muy malintencionado. ¿Qué norma incumple?",
+      "a": [
+        "La servidumbre.",
+        "La caballerosidad.",
+        "La media."
+      ],
+      "c": 1,
+      "why": "Regla 8: la primera bola del Rey debe ser de cortesía, sin mala idea.",
+      "topic": "courtesy",
+      "id": "m08"
+    },
+    {
+      "rule": 9,
+      "q": "La Sota solicita al Rey que la primera bola vaya hacia ella. El Rey no acepta. ¿Es posible?",
+      "a": [
+        "No, la bula es obligatoria.",
+        "No, decide el árbitro.",
+        "Sí, decide el Rey."
+      ],
+      "c": 2,
+      "why": "Regla 9: el Rey puede conceder o denegar la bula solicitada.",
+      "topic": "bula",
+      "id": "m09"
+    },
+    {
+      "rule": 10,
+      "q": "Te desafían a un pique durante el intercambio, pero no quieres. ¿Qué puedes hacer?",
+      "a": [
+        "Rechazar el desafío.",
+        "Obligatoriamente aceptarlo.",
+        "Pedir media."
+      ],
+      "c": 0,
+      "why": "Regla 10: el contrincante puede rechazar el pique.",
+      "topic": "duel",
+      "id": "m10"
+    },
+    {
+      "rule": 6,
+      "q": "La pelota bota justo en la línea común. ¿Cuál es la decisión arbitral?",
+      "a": [
+        "Pierde quien lanzó.",
+        "Nula: repetir el punto.",
+        "Rasa: bajar de posición."
+      ],
+      "c": 1,
+      "why": "Regla 6: la pelota sobre la línea es nula, el punto se repite.",
+      "topic": "line",
+      "id": "m11"
+    },
+    {
+      "rule": 6,
+      "q": "Un jugador amortigua la bola sujetándola un instante y luego la impulsa. ¿Qué se canta?",
+      "a": [
+        "Buena.",
+        "Media.",
+        "Cuchara."
+      ],
+      "c": 2,
+      "why": "Regla 6: retenerla es cuchara; ese jugador pierde el punto y baja.",
+      "topic": "spoon",
+      "id": "m12"
+    },
+    {
+      "rule": 6,
+      "q": "Una devolución apenas se eleva y parece rodar por el suelo. ¿Qué sanción procede?",
+      "a": [
+        "Rasa: pierde quien golpeó.",
+        "Bula: decide el Rey.",
+        "Nula: siempre se repite."
+      ],
+      "c": 0,
+      "why": "Regla 6: una bola rasa penaliza al jugador que la ha tirado.",
+      "topic": "rasa",
+      "id": "m13"
+    },
+    {
+      "rule": 6,
+      "q": "La pelota bota dos veces en tu cuadro antes de responder. ¿Qué ocurre?",
+      "a": [
+        "El golpe sigue siendo válido.",
+        "Pierdes el punto.",
+        "Se concede una media."
+      ],
+      "c": 1,
+      "why": "Regla 6: dos botes antes de devolverla significan perder el punto.",
+      "topic": "double",
+      "id": "m14"
+    },
+    {
+      "rule": 10,
+      "q": "Aceptas un pique. Durante el duelo, mandas la pelota fuera del campo rival. ¿Qué ocurre?",
+      "a": [
+        "Se continúa normalmente.",
+        "Pide saque el Rey.",
+        "Pierdes el punto y bajas."
+      ],
+      "c": 2,
+      "why": "Regla 10: en el pique, enviar la pelota fuera del campo rival hace perder el punto y bajar.",
+      "topic": "duel",
+      "id": "m15"
+    },
+    {
+      "rule": 4,
+      "q": "¿Cuándo comienza una nueva ronda en el reglamento oficial?",
+      "a": [
+        "Cuando la Sota saca al Rey.",
+        "Cuando asciende el Siete.",
+        "Cuando el Rey pide la bula."
+      ],
+      "c": 0,
+      "why": "Una ronda comienza con el saque de la Sota y termina cuando acaba el punto.",
+      "topic": "serve",
+      "id": "m16"
+    },
+    {
+      "rule": 8,
+      "q": "El Rey juega su primera bola con cortesía y después el intercambio continúa. ¿Qué indica la norma?",
+      "a": [
+        "El Rey debe hacerlo en todos los golpes.",
+        "La cortesía se exige en su primera bola.",
+        "El Rey no puede devolver."
+      ],
+      "c": 1,
+      "why": "La regla 8 se refiere a la primera bola puesta en juego por parte del Rey.",
+      "topic": "courtesy",
+      "id": "m17"
+    },
+    {
+      "rule": 1,
+      "q": "Una Sota pierde una jugada. ¿Qué puesto queda para ella?",
+      "a": [
+        "Caballo.",
+        "Rey.",
+        "Siete."
+      ],
+      "c": 2,
+      "why": "Regla 1: la Sota baja a Siete cuando pierde un punto.",
+      "topic": "descent",
+      "id": "m18"
+    },
+    {
+      "rule": 2,
+      "q": "Si pierde el Rey, ¿quién asciende al trono?",
+      "a": [
+        "El Caballo.",
+        "La Sota.",
+        "El Siete."
+      ],
+      "c": 0,
+      "why": "El Caballo, inmediatamente por detrás del Rey, asciende cuando este pierde.",
+      "topic": "ascent",
+      "id": "m19"
+    },
+    {
+      "rule": 9,
+      "q": "¿Qué significa conceder una «bula»?",
+      "a": [
+        "Anular un saque fallido.",
+        "Pasar al súbdito la primera bola que ha pedido.",
+        "Iniciar un pique entre todos."
+      ],
+      "c": 1,
+      "why": "Regla 9: la bula es la primera bola que un súbdito pide al Rey y este accede a pasarle.",
+      "topic": "bula",
+      "id": "m20"
+    },
+    {
+      "rule": 5,
+      "q": "La Sota saca y el Rey considera que no fue «buena» después de pedirlo. ¿Cómo cuenta?",
+      "a": [
+        "Como pique.",
+        "Como nula sin consecuencias.",
+        "Como media."
+      ],
+      "c": 2,
+      "why": "Regla 5: si el Rey pidió buena y considera que no se la pusieron bien, cuenta como media.",
+      "topic": "media",
+      "id": "m21"
+    },
+    {
+      "rule": 6,
+      "q": "Golpeas la pelota dos veces seguidas antes de devolverla. ¿Es correcto?",
+      "a": [
+        "No, solo se admite un golpe.",
+        "Sí, siempre que bote una vez.",
+        "Sí, si eres el Rey."
+      ],
+      "c": 0,
+      "why": "Regla 6: solo puedes golpearla una vez con la mano.",
+      "topic": "strike",
+      "id": "m22"
+    },
+    {
+      "rule": 11,
+      "q": "En una partida, Ana ha recibido 7 saques como Rey y Luis 5. ¿Quién va ganando?",
+      "a": [
+        "Luis, porque ha recibido menos saques.",
+        "Ana, porque ha recibido más saques como Rey.",
+        "Nadie; se cuentan los golpes, no los saques."
+      ],
+      "c": 1,
+      "why": "Se comparan los saques recibidos ocupando el puesto de Rey; Ana lleva 7 frente a 5.",
+      "topic": "win",
+      "id": "m23"
+    },
+    {
+      "rule": 11,
+      "q": "La Sota saca y el punto termina enseguida. ¿Cuántas rondas han transcurrido?",
+      "a": [
+        "Una ronda.",
+        "Ninguna, porque el intercambio fue corto.",
+        "Dos rondas, una por el saque y otra por el fallo."
+      ],
+      "c": 0,
+      "why": "Una ronda comprende todo el punto, desde el saque de Sota hasta su final.",
+      "topic": "round",
+      "id": "m24"
+    },
+    {
+      "rule": 11,
+      "q": "Al acabar la partida, dos jugadores han recibido 6 saques como Rey. ¿Qué deben disputar?",
+      "a": [
+        "Una nueva partida completa.",
+        "Un pique entre ellos: el Punto del Trono.",
+        "Una tanda de tres saques de Sota."
+      ],
+      "c": 1,
+      "why": "El empate al final se decide mediante el Punto del Trono, un pique entre los empatados.",
+      "topic": "tie",
+      "id": "m25"
+    },
+    {
+      "rule": 1,
+      "q": "El orden de mayor a menor rango es Rey, Caballo, Sota y Siete. ¿Qué puesto sigue a Sota al subir?",
+      "a": [
+        "Rey.",
+        "Siete.",
+        "Caballo."
+      ],
+      "c": 2,
+      "why": "La Sota asciende a Caballo; por encima está el Rey.",
+      "topic": "hierarchy",
+      "id": "m26"
+    },
+    {
+      "rule": 6,
+      "q": "Tu rival recibe una pelota válida, pero no consigue devolverla. ¿Quién pierde el punto?",
+      "a": [
+        "Tu rival.",
+        "Tú, por ser quien golpeó antes.",
+        "Nadie; se repite."
+      ],
+      "c": 0,
+      "why": "Pierde quien no puede devolver válidamente la pelota.",
+      "topic": "return",
+      "id": "m27"
+    },
+    {
+      "rule": 11,
+      "q": "El reglamento indica que una partida de Pique debe durar aproximadamente media hora. ¿Cuántos minutos son?",
+      "a": [
+        "30 minutos.",
+        "15 minutos.",
+        "45 minutos."
+      ],
+      "c": 0,
+      "why": "Media hora equivale a 30 minutos.",
+      "topic": "duration",
+      "id": "m28"
+    }
+  ],
+  "hard": [
+    {
+      "rule": 1,
+      "q": "El Rey pierde. El Caballo sube al trono. ¿Dónde queda el antiguo Rey?",
+      "a": [
+        "Siete.",
+        "Caballo.",
+        "Sota."
+      ],
+      "c": 1,
+      "why": "El Rey baja a Caballo y el anterior Caballo sube a Rey.",
+      "topic": "descent",
+      "id": "h01"
+    },
+    {
+      "rule": 2,
+      "q": "El Siete no pierde el punto, pero la Sota sí. ¿Cuál es la consecuencia para el Siete?",
+      "a": [
+        "Permanece en Siete.",
+        "Sale al purgatorio.",
+        "Asciende a Sota."
+      ],
+      "c": 2,
+      "why": "La regla 2 permite ascender al jugador que está inmediatamente detrás de quien pierde.",
+      "topic": "ascent",
+      "id": "h02"
+    },
+    {
+      "rule": 3,
+      "q": "Un Siete está arbitrando desde el purgatorio. Otro jugador que ocupa Siete pierde. ¿Qué debe suceder?",
+      "a": [
+        "Sale el nuevo Siete y entra quien esperaba.",
+        "Ambos quedan eliminados hasta el final.",
+        "El árbitro decide si retorna."
+      ],
+      "c": 0,
+      "why": "El Siete en purgatorio espera hasta que eliminen a otro Siete, momento en el que se produce el relevo.",
+      "topic": "purgatory",
+      "id": "h03"
+    },
+    {
+      "rule": 4,
+      "q": "La Sota inicia el punto con un saque al Rey, que antes pidió «buena». ¿Qué describe correctamente la norma?",
+      "a": [
+        "El Rey puede exigir una bola imposible.",
+        "La Sota debe procurar no dificultarle el saque.",
+        "El saque pasa automáticamente a Caballo."
+      ],
+      "c": 1,
+      "why": "La petición buena implica un esfuerzo de la Sota por facilitar el saque, no un cambio de sacador.",
+      "topic": "serve",
+      "id": "h04"
+    },
+    {
+      "rule": 5,
+      "q": "El Rey había pedido «buena» y considera malo el primer saque. La Sota vuelve a fallar. ¿Qué ocurre?",
+      "a": [
+        "Se repite sin sanción por cortesía.",
+        "Se considera nula de línea.",
+        "Doble falta: la Sota baja a Siete."
+      ],
+      "c": 2,
+      "why": "Regla 5: media en el primero; la segunda falta provoca descenso a Siete.",
+      "topic": "media",
+      "id": "h05"
+    },
+    {
+      "rule": 6,
+      "q": "Tras tu golpe, la pelota bota en tu cuadro y después en el del rival, pero él no la devuelve. ¿Qué ocurre?",
+      "a": [
+        "Pierde el rival.",
+        "Es nula por botar dos veces en total.",
+        "Pierdes tú por el primer bote propio."
+      ],
+      "c": 0,
+      "why": "El golpe respeta el bote propio y luego el rival; si no devuelve, el rival pierde el punto.",
+      "topic": "bounce",
+      "id": "h06"
+    },
+    {
+      "rule": 7,
+      "q": "Una pelota parece nula a un jugador y rasa a otro; nadie puede verificarlo. ¿Cómo se resuelve?",
+      "a": [
+        "Pierde quien la envió.",
+        "Se repite el punto.",
+        "Decide siempre el Rey."
+      ],
+      "c": 1,
+      "why": "Cuando hay desacuerdo sobre nula o rasa, se aplica la regla de oro: repetir el punto.",
+      "topic": "golden",
+      "id": "h07"
+    },
+    {
+      "rule": 8,
+      "q": "¿Cuál de estas acciones respeta la caballerosidad?",
+      "a": [
+        "El Rey fuerza al máximo su primera devolución.",
+        "El Rey exige que Caballo saque.",
+        "El Rey envía una primera bola sin mala intención."
+      ],
+      "c": 2,
+      "why": "La primera bola que juega el Rey debe ser de cortesía.",
+      "topic": "courtesy",
+      "id": "h08"
+    },
+    {
+      "rule": 9,
+      "q": "Un súbdito pide la primera bola al Rey, pero este elige enviarla a otro jugador. ¿Qué es cierto?",
+      "a": [
+        "El Rey está facultado para denegar la bula.",
+        "El súbdito obtiene automáticamente el punto.",
+        "Debe repetirse el saque."
+      ],
+      "c": 0,
+      "why": "La decisión de conceder una bula es voluntaria para el Rey.",
+      "topic": "bula",
+      "id": "h09"
+    },
+    {
+      "rule": 10,
+      "q": "Se acepta un pique y uno de los dos propone terminar el duelo sin haber perdido. ¿Es válido?",
+      "a": [
+        "Sí, cualquiera puede cortarlo.",
+        "No: aceptado, se sigue hasta el final.",
+        "Sí, si el Rey lo ordena."
+      ],
+      "c": 1,
+      "why": "Regla 10: el pique aceptado ha de continuar hasta que uno de los dos pierda.",
+      "topic": "duel",
+      "id": "h10"
+    },
+    {
+      "rule": 6,
+      "q": "La pelota roza la línea divisoria. No hay discusión y se confirma el bote exacto. ¿Qué se canta?",
+      "a": [
+        "Cuchara y descenso.",
+        "Rasa y descenso.",
+        "Nula y repetición."
+      ],
+      "c": 2,
+      "why": "Un bote en la línea que separa campos es nula y se repite.",
+      "topic": "line",
+      "id": "h11"
+    },
+    {
+      "rule": 6,
+      "q": "Retienes un instante la pelota tras un único contacto con la mano. ¿Es golpe válido?",
+      "a": [
+        "No: es cuchara aunque solo haya un contacto.",
+        "Sí: basta con un solo contacto.",
+        "Sí: si la envías al rival."
+      ],
+      "c": 0,
+      "why": "Solo se admite un golpe sin retención; la cuchara implica perder el punto.",
+      "topic": "spoon",
+      "id": "h12"
+    },
+    {
+      "rule": 6,
+      "q": "La pelota bota en tu campo y luego casi rueda sin alcanzar la altura aproximada de una mano de perfil. ¿Qué regla importa?",
+      "a": [
+        "El bote propio la hace siempre válida.",
+        "Se considera rasa.",
+        "Es un saque con media."
+      ],
+      "c": 1,
+      "why": "La rasa se sanciona si el bote se confunde con la rodadura o no supera esa altura aproximada.",
+      "topic": "rasa",
+      "id": "h13"
+    },
+    {
+      "rule": 10,
+      "q": "En un pique aceptado, la bola sale fuera del campo del rival. ¿Quién pierde?",
+      "a": [
+        "Quien recibió el desafío.",
+        "Quien era Rey.",
+        "Quien envió la bola fuera."
+      ],
+      "c": 2,
+      "why": "Regla 10: el jugador que tira fuera del campo rival pierde el punto y baja.",
+      "topic": "duel",
+      "id": "h14"
+    },
+    {
+      "rule": 6,
+      "q": "Un jugador devuelve la pelota tras dos botes en su propio campo y el rival no llega. ¿Quién pierde?",
+      "a": [
+        "El que dejó botar dos veces en su cuadro.",
+        "El rival por no llegar.",
+        "Nadie, el punto se repite."
+      ],
+      "c": 0,
+      "why": "La infracción de dos botes se produce antes de la devolución, así que pierde quien la comete.",
+      "topic": "double",
+      "id": "h15"
+    },
+    {
+      "rule": 3,
+      "q": "¿Por qué el jugador del purgatorio debe permanecer atento al punto?",
+      "a": [
+        "Porque se incorpora tras un saque más.",
+        "Porque arbitra hasta que caiga otro Siete.",
+        "Porque elige a quién asciende."
+      ],
+      "c": 1,
+      "why": "Regla 3: debe esperar y arbitrar imparcialmente hasta que otro Siete sea eliminado.",
+      "topic": "purgatory",
+      "id": "h16"
+    },
+    {
+      "rule": 5,
+      "q": "Un primer saque de Sota se declara media. ¿Qué afirmación es correcta?",
+      "a": [
+        "La Sota baja a Siete de inmediato.",
+        "El Rey toma el saque.",
+        "La Sota puede sacar otra vez; si falla, baja."
+      ],
+      "c": 2,
+      "why": "La primera falta es media; solo la doble falta obliga a bajar a Siete.",
+      "topic": "media",
+      "id": "h17"
+    },
+    {
+      "rule": 2,
+      "q": "Pierde un punto la Sota. ¿Qué jugador se beneficia ascendiendo de rango?",
+      "a": [
+        "El Siete.",
+        "El Caballo.",
+        "El Rey."
+      ],
+      "c": 0,
+      "why": "La Sota desciende y quien está detrás, el Siete, sube a su puesto.",
+      "topic": "ascent",
+      "id": "h18"
+    },
+    {
+      "rule": 4,
+      "q": "El Rey no solicita «buena». ¿Qué se mantiene en cualquier caso?",
+      "a": [
+        "Es obligatorio que el saque sea lento.",
+        "Saca la Sota al campo del Rey.",
+        "El Rey saca contra la Sota."
+      ],
+      "c": 1,
+      "why": "La Sota siempre inicia el punto sacando al Rey; la petición de buena es opcional.",
+      "topic": "serve",
+      "id": "h19"
+    },
+    {
+      "rule": 6,
+      "q": "¿Cuál de estas jugadas obliga a repetir y no a perder automáticamente?",
+      "a": [
+        "Cuchara confirmada.",
+        "Dos botes propios confirmados.",
+        "Bote confirmado en la línea divisoria."
+      ],
+      "c": 2,
+      "why": "La línea divisoria produce nula y repetición; cuchara y dos botes hacen perder.",
+      "topic": "strike",
+      "id": "h20"
+    },
+    {
+      "rule": 9,
+      "q": "Un jugador solicita bula y el Rey accede. ¿Cuál es la lectura correcta?",
+      "a": [
+        "El Rey pasa su primera bola al solicitante.",
+        "El súbdito se convierte en Rey.",
+        "La Sota pierde el saque."
+      ],
+      "c": 0,
+      "why": "La bula es la primera bola que el Rey acuerda pasar al súbdito que la solicita.",
+      "topic": "bula",
+      "id": "h21"
+    },
+    {
+      "rule": 7,
+      "q": "El árbitro no puede determinar si hubo doble bote; los jugadores discrepan. ¿Cómo se evita una decisión arbitraria?",
+      "a": [
+        "Se penaliza a ambos.",
+        "Se repite el punto por regla de oro.",
+        "Se considera media."
+      ],
+      "c": 1,
+      "why": "La regla de oro resuelve jugadas poco claras repitiendo el punto.",
+      "topic": "golden",
+      "id": "h22"
+    },
+    {
+      "rule": 11,
+      "q": "Carla ha recibido 8 saques como Rey y Mario 8. Carla ha ganado más intercambios. ¿Quién gana según el reglamento?",
+      "a": [
+        "Carla, porque ganó más intercambios.",
+        "Hay empate y se disputa el Punto del Trono.",
+        "Mario, porque hizo más saques."
+      ],
+      "c": 1,
+      "why": "La clasificación depende de los saques recibidos como Rey, no de los intercambios ganados; hay empate.",
+      "topic": "win",
+      "id": "h23"
+    },
+    {
+      "rule": 11,
+      "q": "Tras el saque de Sota, el Rey falla su primera devolución. ¿Se ha completado una ronda?",
+      "a": [
+        "Sí: la ronda va del saque al final del punto.",
+        "No: hay que dar cuatro golpes para que cuente.",
+        "No: solo cuenta si gana el Rey."
+      ],
+      "c": 0,
+      "why": "Aunque el punto sea corto, cuenta una ronda desde el saque hasta el final del punto.",
+      "topic": "round",
+      "id": "h24"
+    },
+    {
+      "rule": 11,
+      "q": "Dos jugadores empatan al terminar la partida. Uno propone compararlos por puntos totales. ¿Qué establece el reglamento?",
+      "a": [
+        "Gana quien haya hecho más puntos.",
+        "Se mantiene el empate sin ganador.",
+        "Se disputa el Punto del Trono entre los empatados."
+      ],
+      "c": 2,
+      "why": "Para desempatar no se cuentan los puntos totales: se realiza un pique llamado Punto del Trono.",
+      "topic": "tie",
+      "id": "h25"
+    },
+    {
+      "rule": 1,
+      "q": "La Sota sube un escalón y el Caballo sube otro. ¿Qué dos puestos ocupan después?",
+      "a": [
+        "Rey y Sota, respectivamente.",
+        "Caballo y Rey, respectivamente.",
+        "Siete y Sota, respectivamente."
+      ],
+      "c": 1,
+      "why": "Al subir un escalón, Sota pasa a Caballo y Caballo pasa a Rey.",
+      "topic": "hierarchy",
+      "id": "h26"
+    },
+    {
+      "rule": 6,
+      "q": "La pelota ha botado correctamente en tu campo y en el de tu rival. El rival intenta devolverla, pero falla. ¿A quién se hace el punto?",
+      "a": [
+        "Al rival.",
+        "A ti, que enviaste la pelota válida.",
+        "A nadie, porque se repite."
+      ],
+      "c": 1,
+      "why": "El rival pierde por no devolver una pelota válida que llegó a su campo.",
+      "topic": "return",
+      "id": "h27"
+    },
+    {
+      "rule": 11,
+      "q": "Una partida dura 30 minutos y termina con dos jugadores empatados en saques recibidos como Rey. ¿Cómo se decide el ganador?",
+      "a": [
+        "Se juega el Punto del Trono.",
+        "Gana quien haya sido Sota más veces.",
+        "Se repite obligatoriamente otra partida de 30 minutos."
+      ],
+      "c": 0,
+      "why": "Si hay empate al final, el reglamento establece un pique de desempate: el Punto del Trono.",
+      "topic": "duration",
+      "id": "h28"
+    }
+  ]
+}</script>
+<script>(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const BANK=JSON.parse($('bank-data').textContent);
+const COLORS=[{name:'ROJO',hex:'#ed4e5b',id:'red'},{name:'AZUL',hex:'#4b9bec',id:'blue'},{name:'VERDE',hex:'#3bd693',id:'green'},{name:'AMARILLO',hex:'#eeb940',id:'yellow'}];
+const LEVELS=['easy','medium','hard'];
+const LVNAME=['FÁCIL','MEDIO','DIFÍCIL'];
+const REQUIRED=['hierarchy','descent','ascent','purgatory','serve','media','bounce','double','line','rasa','spoon','strike','return','golden','courtesy','bula','duel','round','win','tie','duration'];
+const CAP=30, MATCH_SECONDS=25*60;
+const TOPIC_CAPTIONS={hierarchy:'LA ESCALERA REAL',descent:'CAMBIOS DE PUESTO',ascent:'ASCENSOS',purgatory:'EL PURGATORIO',serve:'EL SAQUE',media:'MEDIA Y DOBLE FALTA',bounce:'LA TRAYECTORIA',double:'DOS BOTES',line:'BOLA NULA',rasa:'BOLA RASA',spoon:'CUCHARA',strike:'GOLPE VÁLIDO',return:'DEVOLUCIÓN',golden:'REGLA DE ORO',courtesy:'CABALLEROSIDAD',bula:'BULA',duel:'EL PIQUE',round:'LAS RONDAS',win:'CÓMO SE GANA',tie:'EL PUNTO DEL TRONO',duration:'DURACIÓN DE LA PARTIDA'};
+const START_POS=[{x:176,y:190},{x:650,y:190},{x:176,y:650},{x:650,y:650}];
+const WAIT=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const fmt=s=>`${String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
+const LEVEL_AT=pos=>pos>=20?2:pos>=10?1:0;
+let game, clockInterval=null, timeDeadline=0, matchDeadline=0, timeLeft=30, phase='intro', duel=null, isMuted=false, dieInterval=null, animationToken=0, autoTimeInterval=null, lock=false, tickId=null;
+let audioCtx;
+const fresh=()=>({order:[0,1,2,3],sorted:false,round:0,shownTopics:[],seenQuestions:[],questionCount:0,question:null,questionOwner:0,originalOwner:0,rebound:false,correctPhase:null,teams:COLORS.map(()=>({pos:0,correctByLevel:[0,0,0],correct:0,duelUsed:false,duelWins:0})),matchRemaining:MATCH_SECONDS,starting:false,finished:false,history:[],topicCounts:{},last:null,winnerTeam:null,endReason:null});
+function init(){game=fresh();buildBoard('introBoard',false);buildBoard('mainBoard',true);renderScores();renderIntro();startGlobalTick();wire();show('intro');}
+function log(s){game.history.push(s);if(game.history.length>120)game.history.shift();}
+function current(){return game.order[game.round%4];}
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));document.body.dataset.scene=id;phase=id;}
+function note(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(note.to);note.to=setTimeout(()=>t.classList.remove('show'),2900);}
+function playTone(freq=650,duration=.16,type='sine',vol=.13,shift=0){if(isMuted)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime+shift);g.gain.setValueAtTime(0,audioCtx.currentTime+shift);g.gain.linearRampToValueAtTime(vol,audioCtx.currentTime+shift+.012);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+shift+duration);o.connect(g).connect(audioCtx.destination);o.start(audioCtx.currentTime+shift);o.stop(audioCtx.currentTime+shift+duration+.01)}catch(e){}}
+function soundCorrect(){[523,659,784,1047].forEach((n,i)=>playTone(n,.20,'triangle',.11,i*.105))}
+function soundWrong(){playTone(275,.27,'sawtooth',.11);playTone(188,.33,'triangle',.11,.16)}
+function alarm(){[0,.27,.55,.82].forEach((delay,i)=>{playTone(i%2?520:850,.22,'sawtooth',.16,delay);playTone(i%2?640:1010,.21,'square',.04,delay)})}
+function tick(){playTone(650,.045,'sine',.034)}
+function startGlobalTick(){clearInterval(tickId);tickId=setInterval(()=>{if(!game.starting||game.finished)return;if(!clockInterval)return;},1000)}
+function runMatchTick(){
+ clearInterval(autoTimeInterval);
+ matchDeadline=performance.now()+game.matchRemaining*1000;
+ const refresh=()=>{
+  if(!game.starting||game.finished)return;
+  game.matchRemaining=Math.max(0,Math.ceil((matchDeadline-performance.now())/1000));
+  $('matchClock').textContent=fmt(game.matchRemaining);
+  if(game.matchRemaining===0){finishGame('tiempo');}
+ };
+ refresh();autoTimeInterval=setInterval(refresh,250);
+}
+function renderIntro(){ $('introOrder').textContent=game.sorted?`Orden sorteado: ${game.order.map(i=>COLORS[i].name).join(' → ')}`:'Primero sortearemos qué equipo comienza.';$('startBtn').textContent=game.sorted?'EMPEZAR EL CONCURSO':'EMPEZAR (SIN SORTEAR)';}
+function sortTeams(){game.order=[0,1,2,3];for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[game.order[i],game.order[j]]=[game.order[j],game.order[i]]}game.sorted=true;renderIntro();playTone(880,.13);note('¡Empieza el EQUIPO '+COLORS[game.order[0]].name+'!');}
+function beginGame(){if(game.starting)return;game.starting=true;game.round=0;runMatchTick();openQuestion()}
+function findQuestionForTopic(topic,lvl){const stage=LEVELS[lvl];let possible=BANK[stage].filter(q=>q.topic===topic&&!game.seenQuestions.includes(q.id));if(possible.length===0)possible=BANK[stage].filter(q=>q.topic===topic);if(possible.length===0)possible=LEVELS.flatMap(n=>BANK[n]).filter(q=>q.topic===topic);return possible[Math.floor(Math.random()*possible.length)];}
+function pickQuestion(level){let mandatory=REQUIRED.find(topic=>!game.shownTopics.includes(topic));let q;
+ if(mandatory)q=findQuestionForTopic(mandatory,level);
+ else{
+  let remaining=BANK[LEVELS[level]].filter(q=>!game.seenQuestions.includes(q.id));if(!remaining.length){game.seenQuestions=[];remaining=BANK[LEVELS[level]]}
+  let cts={};for(let q of remaining)cts[q.topic]=(game.topicCounts[q.topic]||0);
+  const min=Math.min(...remaining.map(q=>cts[q.topic]));let small=remaining.filter(q=>cts[q.topic]===min);
+  q=small[Math.floor(Math.random()*small.length)];
+ }
+ if(!q){q=BANK[LEVELS[level]][0]}
+ game.seenQuestions.push(q.id);game.topicCounts[q.topic]=(game.topicCounts[q.topic]||0)+1;
+ if(!game.shownTopics.includes(q.topic))game.shownTopics.push(q.topic);
+ return q;
+}
+function stopClock(){clearInterval(clockInterval);clockInterval=null;timeDeadline=0;}
+function startClock(seconds,output,ring,onExpired){stopClock();let began=performance.now();timeLeft=seconds;timeDeadline=began+seconds*1000;const render=()=>{let remain=Math.max(0,(timeDeadline-performance.now())/1000);let shown=Math.ceil(remain);output.textContent=String(shown).padStart(2,'0');output.classList.toggle('urgent',remain<6);if(ring){ring.style.setProperty('--percentage',(remain/seconds*100)+'%');const b=ring.querySelector('b');if(b)b.textContent=String(shown).padStart(2,'0')}
+ if(remain<6&&remain>0&&Math.floor(remain)!==startClock.lastSec){startClock.lastSec=Math.floor(remain);if(shown>0)tick()}
+ if(remain<=0){stopClock();onExpired()}
+ };startClock.lastSec=-1;render();clockInterval=setInterval(render,80);}
+function openQuestion(){if(game.finished)return;animationToken++;lock=false;game.originalOwner=current();game.questionOwner=game.originalOwner;game.rebound=false;game.questionCount++;
+ const level=LEVEL_AT(game.teams[game.questionOwner].pos);game.correctPhase=level;game.question=pickQuestion(level);
+ $('pauseQuiz').textContent='⏸ PAUSA';$('pauseQuiz').onclick=pauseQuestion; $('qNextBtn').classList.add('hidden');$('qTag').textContent=`PREGUNTA ${String(game.questionCount).padStart(2,'0')}`;
+ renderQuiz();show('quiz');$('quizFeedback').classList.add('hidden');$('quizBottomLine').classList.remove('hidden');
+ log(`Pregunta ${game.questionCount}: ${TOPIC_CAPTIONS[game.question.topic]}`);
+ startClock(30,$('questionClock'),$('questionRing'),()=>evaluateAnswer(null));
+}
+function renderQuiz(){let t=game.questionOwner,q=game.question,level=game.correctPhase;let name=COLORS[t].name,base=COLORS[t].hex;
+ $('qTeam').textContent='EQUIPO '+name;$('qTeam').style.setProperty('--team',base);
+ $('qRebound').classList.toggle('hidden',!game.rebound);
+ $('qRebound').textContent=game.rebound?`¡REBOTE! AHORA RESPONDE EL EQUIPO ${name}`:'';
+ $('qLevel').textContent=LVNAME[level];$('qLevel').style.setProperty('--lvl-bg',['#92edb0','#ffe191','#ffad9c'][level]);
+ $('qText').textContent=q.q;$('qVisualTitle').textContent=TOPIC_CAPTIONS[q.topic];$('qGraphic').innerHTML=makeIllustration(q.topic);
+ $('qGraphicCaption').textContent=captionFor(q.topic);
+ $('qChoices').replaceChildren();q.a.forEach((answer,i)=>{let b=document.createElement('button');b.className='choice';b.innerHTML=`<b>${'ABC'[i]}</b><span></span>`;b.lastElementChild.textContent=answer;b.onclick=()=>evaluateAnswer(i);$('qChoices').appendChild(b)});
+ $('quizInfo').textContent='El cronómetro empieza automáticamente · 30 segundos por respuesta.';
+ $('qCoverage').textContent=`REGLAS TRABAJADAS ${game.shownTopics.length}/${REQUIRED.length}`;
+}
+function evaluateAnswer(pick){if(lock||phase!=='quiz')return;lock=true;stopClock();let correct=pick===game.question.c,q=game.question;let buttons=[...$('qChoices').children];buttons.forEach((b,i)=>{b.disabled=true;if(correct||game.rebound){if(i===q.c)b.classList.add('right');else if(pick!==null&&i===pick)b.classList.add('wrong')}else if(pick!==null&&i===pick)b.classList.add('wrong')});
+ if(correct){const t=game.questionOwner;game.teams[t].correct++;game.teams[t].correctByLevel[game.correctPhase]++;
+  log(`${COLORS[t].name} acierta: ${q.q}`);soundCorrect();$('quizInfo').textContent=`✅ ¡CORRECTO! ${q.why}`;
+  $('quizBottomLine').classList.add('hidden');$('quizFeedback').classList.remove('hidden');$('quizFeedback').classList.remove('fail');$('quizFeedbackText').textContent=`¡CORRECTO, EQUIPO ${COLORS[t].name}!`;$('quizFeedbackExplanation').textContent=q.why;
+  setTimeout(()=>{if(phase==='quiz')openBoardRoll(t)},1100);
+ }else if(!game.rebound){soundWrong();let next=nextReboundTeam(game.originalOwner);
+  $('quizInfo').textContent=pick===null?'⏱ Tiempo agotado.':'❌ Respuesta incorrecta.';
+  $('quizBottomLine').classList.add('hidden');$('quizFeedback').classList.remove('hidden');$('quizFeedback').classList.add('fail');$('quizFeedbackText').textContent=`¡REBOTE AL EQUIPO ${COLORS[next].name}!`;$('quizFeedbackExplanation').textContent='La pregunta pasa al siguiente equipo. La solución todavía no se revela.';
+  setTimeout(()=>{if(phase==='quiz')startRebound(next)},1400);
+ }else{
+  soundWrong();$('quizBottomLine').classList.add('hidden');$('quizFeedback').classList.remove('hidden');$('quizFeedback').classList.add('fail');$('quizFeedbackText').textContent='NADIE ACIERTA · EXPLICACIÓN';$('quizFeedbackExplanation').textContent=`La respuesta es ${'ABC'[q.c]}. ${q.why}`;
+  $('quizInfo').textContent=q.why;
+  const next=$('qNextBtn');next.classList.remove('hidden');next.onclick=()=>{next.classList.add('hidden');advanceTurn()};
+ }
+}
+function nextReboundTeam(original){const idx=game.order.indexOf(original);return game.order[(idx+1)%4]}
+function startRebound(t){game.rebound=true;game.questionOwner=t;lock=false;renderQuiz();$('quizFeedback').classList.add('hidden');$('qNextBtn').classList.add('hidden');$('quizBottomLine').classList.remove('hidden');startClock(30,$('questionClock'),$('questionRing'),()=>evaluateAnswer(null))}
+function canAdvance(t,oldPos,target,forced=false){
+ // La meta es siempre alcanzable: ninguna condición oculta bloquea el avance.
+ // Las preguntas aumentan de dificultad según las casillas, sin impedir la victoria.
+ return clamp(target,0,CAP);
+}
+function pointFor(team,step){if(step<=0)return START_POS[team];const rowCol=pathOf(team)[step-1];const cs=39,orig=39;return {x:orig+(rowCol[0]+.5)*cs,y:orig+(rowCol[1]+.5)*cs}}
+function pathOf(team){const cells=[];
+ if(team===0){for(let x=0;x<6;x++)for(let j=0;j<5;j++)cells.push([x,(x%2===0?7+j:11-j)])}
+ if(team===1){for(let y=0;y<6;y++)for(let j=0;j<5;j++)cells.push([(y%2===0?7+j:11-j),y])}
+ if(team===2){for(let y=18;y>=13;y--)for(let j=0;j<5;j++)cells.push([(y%2===0?7+j:11-j),y])}
+ if(team===3){for(let x=18;x>=13;x--)for(let j=0;j<5;j++)cells.push([x,(x%2===0?7+j:11-j)])}
+ return cells}
+function setPawn(id,t,pos){const pawn=$(`${id}-pawn-${t}`);if(!pawn)return;const p=pointFor(t,pos);pawn.setAttribute('transform',`translate(${p.x},${p.y})`);pawn.classList.toggle('pulse',game.teams[t].pos===CAP)}
+function drawPawns(id,teamPositions){teamPositions.forEach((p,t)=>setPawn(id,t,p))}
+function openBoardRoll(team){show('board-screen');$('boardActions').classList.add('hidden');$('boardBanner').textContent='¡RESPUESTA CORRECTA! · EL DADO DECIDE';$('moveTeam').textContent='EQUIPO '+COLORS[team].name;$('moveValue').textContent='PREPARANDO TIRADA';$('moveHelp').textContent='La ficha avanzará casilla por casilla.';drawPawns('mainBoard',game.teams.map(t=>t.pos));renderScores();$('giantDieArea').classList.add('visible');$('giantDie').classList.add('rolling');$('giantDieLabel').textContent='LANZANDO DADO...';
+ let seq=['⚀','⚁','⚂','⚃','⚄','⚅'];clearInterval(dieInterval);dieInterval=setInterval(()=>$('giantDie').textContent=seq[Math.floor(Math.random()*6)],95);
+ let seed=++animationToken;setTimeout(async()=>{
+  if(seed!==animationToken||phase!=='board-screen')return;clearInterval(dieInterval);dieInterval=null;
+  let n=1+Math.floor(Math.random()*6);$('giantDie').classList.remove('rolling');$('giantDie').textContent=seq[n-1];$('giantDieLabel').textContent=`¡HA SALIDO UN ${n}!`;
+  playTone(660,.14);playTone(900,.28,'triangle',.09,.17);
+  await WAIT(780);if(seed!==animationToken)return;
+  $('giantDieArea').classList.remove('visible');
+  await animateMove(team,n,false,seed);
+  if(seed!==animationToken||game.finished)return;
+  if(game.teams[team].pos>=CAP){finishGame('meta',team);return;}
+  $('boardBanner').textContent=`EQUIPO ${COLORS[team].name} · TIRADA ${n}`;
+  $('boardActions').classList.remove('hidden');renderScores();
+ },1350);
+}
+async function animateMove(team,delta,forced=false,seed=animationToken){let oldPos=game.teams[team].pos;let to=canAdvance(team,oldPos,oldPos+delta,forced);const moved=to-oldPos;
+ $('moveTeam').textContent='EQUIPO '+COLORS[team].name;
+ $('moveHelp').textContent=moved!==delta?`Avance limitado por un control de nivel o por la meta.`:'Movimiento visible en el tablero.';
+ if(!moved){$('moveValue').textContent='SIN CAMBIO DE CASILLA';await WAIT(420);return 0}
+ for(let s=1;s<=Math.abs(moved);s++){
+  if(seed!==animationToken)return 0;
+  let current=oldPos+(moved>0?s:-s);game.teams[team].pos=current;setPawn('mainBoard',team,current);$('moveValue').textContent=`${moved>0?'+':'−'}${s} / ${Math.abs(moved)} CASILLAS`;
+  $('boardBanner').textContent=`EQUIPO ${COLORS[team].name} · CASILLA ${current} DE ${CAP}`;
+  playTone(moved>0?350+s*35:290-s*15,.06,'triangle',.048);
+  renderScores();await WAIT(410);
+ }
+ game.teams[team].pos=to;renderScores();return moved;
+}
+async function animateDuelMoves(){show('board-screen');$('boardBanner').textContent='RESULTADO DE ¡ME PICO!';$('boardActions').classList.add('hidden');$('giantDieArea').classList.remove('visible');
+ let seed=++animationToken;
+ for(let {team,delta} of duel.moves){if(seed!==animationToken)return;await animateMove(team,delta,true,seed)}
+ $('moveTeam').textContent='¡ME PICO! · DUELO TERMINADO';$('moveValue').textContent='MOVIMIENTOS APLICADOS';$('moveHelp').textContent=`${COLORS[duel.a].name}: ${signed(duel.realA)} · ${COLORS[duel.b].name}: ${signed(duel.realB)} casillas.`;
+ const winner=duel.moves.find(m=>game.teams[m.team].pos>=CAP)?.team;
+ if(winner!==undefined){duel=null;finishGame('meta',winner);return;}
+ $('boardActions').classList.remove('hidden');duel=null;renderScores();
+}
+function signed(n){return n>0?'+'+n:String(n)}
+function advanceTurn(){if(!game.starting||game.finished)return;game.round++;openQuestion()}
+function renderedQuestionsFinish(){if(game.questionCount<24||game.shownTopics.length<REQUIRED.length){let needed=REQUIRED.filter(t=>!game.shownTopics.includes(t)).map(t=>TOPIC_CAPTIONS[t]).join(', ');return {ok:false,msg:`Se han mostrado ${game.questionCount} preguntas y ${game.shownTopics.length}/${REQUIRED.length} contenidos. ${needed?'Falta: '+needed+'.':'Se recomienda llegar a 24 preguntas.'}`}}
+ return {ok:true,msg:'Todos los contenidos esenciales han aparecido.'};}
+function renderScores(){const teams=game.teams.map((r,i)=>({...r,i,...COLORS[i]})).sort((a,b)=>b.pos-a.pos||b.correct-a.correct||b.duelWins-a.duelWins||a.i-b.i);
+ $('scoreList').replaceChildren();teams.forEach((t,j)=>{let line=document.createElement('div');line.className='scoreitem'+(j===0?' leader':'');line.innerHTML=`<span class="score-place">${j+1}º</span><span class="score-color" style="background:${t.hex}"></span><strong>${t.name}</strong><span class="score-value">${t.pos}/${CAP}</span>`;$('scoreList').appendChild(line)});
+ $('topicCounter').textContent=`${game.shownTopics.length} de ${REQUIRED.length} reglas / conceptos vistos`;
+ $('matchClock').textContent=fmt(game.matchRemaining);
+ $('duelUsedMsg').textContent=`Piques usados: ${game.teams.filter(t=>t.duelUsed).length} / 4`;
+ $('progressTopics').style.width=game.shownTopics.length/REQUIRED.length*100+'%';
+ $('boardNext').disabled=game.finished;
+}
+function updatePieces(){drawPawns('mainBoard',game.teams.map(t=>t.pos))}
+function canDuel(){return game.teams.some(t=>!t.duelUsed)}
+function setupDuel(){if(!game.starting||game.finished)return;if(!canDuel()){note('Los cuatro equipos han usado su ¡ME PICO!');return}
+ stopClock();alarm();duel={a:null,b:null,picks:[null,null],q:null,moves:[],realA:0,realB:0};show('duel');$('duelSetup').classList.remove('hidden');$('duelQuestionPanel').classList.add('hidden');$('duelRevealPanel').classList.add('hidden');$('duelResultPanel').classList.add('hidden');
+ $('duelSetupIntro').textContent='Un representante por equipo. Se colocan de espaldas, sin consultar con el grupo.';
+ const s1=$('challengerSelect'),s2=$('challengedSelect');s1.replaceChildren();s2.replaceChildren();COLORS.forEach((t,i)=>{if(!game.teams[i].duelUsed)s1.add(new Option('Equipo '+t.name,t.id));s2.add(new Option('Equipo '+t.name,t.id))});
+ s1.value=COLORS[current()].id;if(game.teams[current()].duelUsed)s1.selectedIndex=0;
+ s2.selectedIndex=Math.max(0,[...s2.options].findIndex(o=>o.value!==s1.value));
+ $('duelStart').disabled=false;
+}
+function beginDuel(){let ai=COLORS.findIndex(t=>t.id===$('challengerSelect').value),bi=COLORS.findIndex(t=>t.id===$('challengedSelect').value);if(ai<0||bi<0||ai===bi){note('Elige dos equipos diferentes.');return}if(game.teams[ai].duelUsed){note('El retador ya ha utilizado su desafío.');return}
+ duel.a=ai;duel.b=bi;game.teams[ai].duelUsed=true;let level=Math.max(1,LEVEL_AT(game.teams[ai].pos),LEVEL_AT(game.teams[bi].pos));let pool=BANK[LEVELS[level]].filter(q=>!game.seenQuestions.includes(q.id));if(!pool.length)pool=BANK[LEVELS[level]];duel.q=pool[Math.floor(Math.random()*pool.length)];game.seenQuestions.push(duel.q.id);if(!game.shownTopics.includes(duel.q.topic))game.shownTopics.push(duel.q.topic);renderScores();
+ $('duelSetup').classList.add('hidden');$('duelQuestionPanel').classList.remove('hidden');$('duelRevealPanel').classList.add('hidden');$('duelResultPanel').classList.add('hidden');
+ $('duelRed').style.color=COLORS[ai].hex;$('duelBlue').style.color=COLORS[bi].hex;$('duelRed').textContent=COLORS[ai].name;$('duelBlue').textContent=COLORS[bi].name;$('duelQ').textContent=duel.q.q;
+ $('duelChoices').replaceChildren();duel.q.a.forEach((v,i)=>{let p=document.createElement('div');p.className='duel-opt';p.textContent=`${'ABC'[i]}. ${v}`;$('duelChoices').appendChild(p)});
+ $('duelCount').textContent='15';show('duel');
+ log(`¡ME PICO! ${COLORS[ai].name} reta a ${COLORS[bi].name}`);
+ startClock(15,$('duelCount'),null,()=>{playTone(850,.45,'sawtooth',.15);$('duelQuestionPanel').classList.add('hidden');$('duelRevealPanel').classList.remove('hidden');renderDuelChoices();});
+}
+function renderDuelChoices(){const group=[['pickA','a'],['pickB','b']];group.forEach(([node,n],j)=>{$(node).replaceChildren();$('duelPickTitle'+j).textContent=`${j===0?'RETADOR':'DESAFIADO'} · ${COLORS[j===0?duel.a:duel.b].name}`;duel.q.a.forEach((v,i)=>{let b=document.createElement('button');b.textContent='ABC'[i];b.className=duel.picks[j]===i?'selected':'';b.onclick=()=>{duel.picks[j]=i;renderDuelChoices()};$(node).appendChild(b)})});$('duelGrade').disabled=duel.picks.some(n=>n===null);}
+function gradeDuel(){if(!duel||duel.picks.some(n=>n===null))return;const a=duel.picks[0]===duel.q.c,b=duel.picks[1]===duel.q.c;let da=0,db=0,title;
+ if(a&&!b){da=6;db=-4;title=`¡GANA ${COLORS[duel.a].name}!`;game.teams[duel.a].duelWins++}
+ else if(!a&&b){da=-4;db=3;title=`¡GANA ${COLORS[duel.b].name}!`;game.teams[duel.b].duelWins++}
+ else title=a?'¡EMPATE! AMBOS ACIERTAN':'¡EMPATE! AMBOS FALLAN';
+ duel.intendedA=da;duel.intendedB=db;duel.realA=clamp(game.teams[duel.a].pos+da,0,CAP)-game.teams[duel.a].pos;
+ duel.realB=clamp(game.teams[duel.b].pos+db,0,CAP)-game.teams[duel.b].pos;
+ duel.moves=[{team:duel.a,delta:duel.realA},{team:duel.b,delta:duel.realB}];
+ $('duelRevealPanel').classList.add('hidden');$('duelResultPanel').classList.remove('hidden');$('duelResultTitle').textContent=title;
+ $('duelResultAnswer').textContent=`Respuesta correcta: ${'ABC'[duel.q.c]}. ${duel.q.why}`;
+ $('deltaA').textContent=signed(duel.realA);$('deltaB').textContent=signed(duel.realB);
+ $('deltaATeam').textContent='EQUIPO '+COLORS[duel.a].name;$('deltaBTeam').textContent='EQUIPO '+COLORS[duel.b].name;
+ $('deltaA').style.color=duel.realA>=0?'#87fbc5':'#ff8790';$('deltaB').style.color=duel.realB>=0?'#87fbc5':'#ff8790';
+ $('duelResultFine').textContent=(duel.realA!==da||duel.realB!==db)?`Puntuación del duelo: ${COLORS[duel.a].name} ${signed(da)}, ${COLORS[duel.b].name} ${signed(db)}. Movimiento real limitado a la salida/meta: ${COLORS[duel.a].name} ${signed(duel.realA)}, ${COLORS[duel.b].name} ${signed(duel.realB)}.`:'Los movimientos se animarán en el Parchís.';
+ if(da||db)soundCorrect();else playTone(510,.25);log(`Resultado ME PICO: ${title}: ${COLORS[duel.a].name} ${signed(duel.realA)}, ${COLORS[duel.b].name} ${signed(duel.realB)}`);
+}
+function rankedTeams(){
+ return game.teams.map((t,i)=>({...t,...COLORS[i],i})).sort((a,b)=>
+  (a.i===game.winnerTeam?-1:b.i===game.winnerTeam?1:0)||
+  b.pos-a.pos||b.correct-a.correct||b.duelWins-a.duelWins||
+  game.order.indexOf(a.i)-game.order.indexOf(b.i));
+}
+function finishGame(reason='manual',winnerTeam=null){
+ if(game.finished)return;
+ const ranking=game.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.pos-a.pos||b.correct-a.correct||b.duelWins-a.duelWins||game.order.indexOf(a.i)-game.order.indexOf(b.i));
+ game.winnerTeam=winnerTeam===null?ranking[0].i:winnerTeam;
+ game.endReason=reason;
+ game.finished=true;game.starting=false;
+ animationToken++;
+ clearInterval(dieInterval);dieInterval=null;
+ clearInterval(autoTimeInterval);autoTimeInterval=null;
+ stopClock();
+ $('giantDieArea').classList.remove('visible');
+ show('final');renderFinal();
+}
+function renderFinal(){
+ const rows=rankedTeams();
+ const champion=COLORS[game.winnerTeam].name;
+ $('winnerHeadline').textContent=`🏆 ¡GANA EL EQUIPO ${champion}!`;
+ $('endReason').textContent=game.endReason==='meta'
+  ?`Ha llegado a la casilla ${CAP}. El concurso termina y los cuatro equipos reciben su posición inicial.`
+  :game.endReason==='tiempo'
+   ?'Tiempo agotado: gana el equipo más avanzado. En caso de empate, se comparan los aciertos y después los duelos ganados.'
+   :'Partida finalizada. Gana el equipo más avanzado y se muestra la clasificación completa.';
+ $('finalPodium').replaceChildren();
+ const labels=['REY 👑','CABALLO ♞','SOTA ♟','SIETE 7'];
+ rows.forEach((t,i)=>{
+  let div=document.createElement('div');div.className='podium-item';
+  div.innerHTML=`<div class="placement">${i+1}º</div><div class="position" style="color:${t.hex}">EQUIPO ${t.name}</div><p style="font-weight:950">${labels[i]}</p><p>${t.pos}/${CAP} casillas · ${t.correct} aciertos</p>${i===0?'<p style="color:#ffdf89;font-weight:950">🏆 CAMPEÓN</p>':''}`;
+  $('finalPodium').appendChild(div);
+ });
+ $('finalRules').textContent='Sorteo de 18 cartas para los cuatro campos: 1.º equipo (5 personas): 4 Reyes y 1 Caballo; 2.º (5): 3 Caballos y 2 Sotas; 3.º (4): 2 Sotas y 2 Sietes; 4.º (4): 2 Sietes y 2 Purgatorios. Después, cada persona compite individualmente.';
+ const valid=renderedQuestionsFinish();
+ $('coverageFinal').textContent=`${game.shownTopics.length}/${REQUIRED.length} contenidos trabajados · ${game.questionCount} preguntas. ${valid.ok?'Recorrido de aprendizaje completo.':'Se puede repasar cualquier contenido no visto antes de empezar el Pique.'}`;
+}
+function downloadResults(){let t=rankedTeams();let data=['DE SIETE A REY · EL PARCHÍS DEL PIQUE','',...t.map((v,i)=>`${i+1}º ${v.name} — ${v.pos} casillas — ${v.correct} aciertos — ${['REY','CABALLO','SOTA','SIETE'][i]}`),'',`Contenidos trabajados: ${game.shownTopics.length}/${REQUIRED.length}`,`Preguntas presentadas: ${game.questionCount}`,'','El concurso determina solo los puestos iniciales del Pique real.'];let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data.join('\n')],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='clasificacion_parchis_del_pique.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function resetGame(){if(!confirm('¿Reiniciar el concurso? Se perderán todos los movimientos y respuestas.'))return;animationToken++;clearInterval(dieInterval);stopClock();clearInterval(autoTimeInterval);game=fresh();duel=null;matchDeadline=0;buildBoard('introBoard',false);buildBoard('mainBoard',true);renderScores();renderIntro();show('intro')}
+function returnToBoard(){if(!game.starting||phase==='board-screen')return;stopClock();show('board-screen');renderScores();updatePieces();$('boardActions').classList.remove('hidden');$('boardBanner').textContent='PARCHÍS DEL PIQUE · CLASIFICACIÓN';$('giantDieArea').classList.remove('visible');$('moveValue').textContent='CLASIFICACIÓN EN DIRECTO';$('moveHelp').textContent='Continúa con la siguiente pregunta.';}
+function pauseQuestion(){if(phase!=='quiz'){note('La pausa está disponible durante las preguntas.');return}if(!clockInterval){note('No hay cronómetro activo.');return}let remaining=Math.ceil(Math.max(0,(timeDeadline-performance.now())/1000));stopClock();$('pauseQuiz').textContent='▶ REANUDAR';$('pauseQuiz').onclick=()=>{startClock(remaining,$('questionClock'),$('questionRing'),()=>evaluateAnswer(null));$('pauseQuiz').textContent='⏸ PAUSA';$('pauseQuiz').onclick=pauseQuestion}}
+function wire(){ $('sortBtn').onclick=sortTeams;$('startBtn').onclick=beginGame;$('muteBtn').onclick=()=>{isMuted=!isMuted;$('muteBtn').textContent=isMuted?'🔇 SONIDO OFF':'🔊 SONIDO ON'};$('pauseQuiz').onclick=pauseQuestion;$('boardNext').onclick=advanceTurn;
+ $('boardDuel').onclick=setupDuel;$('duelStart').onclick=beginDuel;$('duelGrade').onclick=gradeDuel;$('duelToBoard').onclick=animateDuelMoves;
+ $('duelCancel').onclick=()=>{duel=null;returnToBoard()};$('finishBtn').onclick=()=>{if(confirm('¿Terminar la partida ahora y mostrar el ganador y la clasificación completa?'))finishGame('manual');};$('finalAgain').onclick=resetGame;$('saveResults').onclick=downloadResults;
+ $('qNextBtn').onclick=advanceTurn;document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.repeat)return;if(phase==='quiz'&&!lock&&['a','b','c','1','2','3'].includes(e.key.toLowerCase())){let idx='abc'.indexOf(e.key.toLowerCase());if(idx<0)idx=Number(e.key)-1;evaluateAnswer(idx)}if(e.key.toLowerCase()==='f'&&document.fullscreenEnabled){document.documentElement.requestFullscreen().catch(()=>{})}});
+ $('goFullScreen').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>note('Pulsa F11 en el ordenador para pantalla completa.'));else document.exitFullscreen?.()};
+}
+
+// BOARD: 19×19 Parchís cruciforme, cuatro casas clásicas y cuatro recorridos reales.
+function buildBoard(id,pawns){const svg=$(id);svg.replaceChildren();const NS='http://www.w3.org/2000/svg';const make=(tag,attrs={},parent=svg,text)=>{if(typeof parent==='string'){text=parent;parent=svg}let e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;parent.append(e);return e};
+ svg.setAttribute('viewBox','0 0 819 819');svg.setAttribute('role','img');svg.setAttribute('aria-label','Tablero digital de Parchís con cuatro casas y recorridos hacia el trono');
+ const defs=make('defs');let f=make('linearGradient',{id:id+'-edge',x1:0,y1:0,x2:0,y2:1},defs);make('stop',{offset:0,'stop-color':'#fffbee'},f);make('stop',{offset:1,'stop-color':'#e5d9b8'},f);
+ make('rect',{x:5,y:5,width:809,height:809,rx:24,fill:'#081b31',stroke:'#a37c42','stroke-width':9});make('rect',{x:35,y:35,width:749,height:749,rx:5,fill:`url(#${id}-edge)`,stroke:'#102e43','stroke-width':4});
+ const c=39,o=39;
+ const homes=[{x:0,y:0,color:0},{x:12,y:0,color:1},{x:0,y:12,color:2},{x:12,y:12,color:3}];
+ homes.forEach(({x,y,color})=>{let hex=COLORS[color].hex,X=o+x*c,Y=o+y*c;make('rect',{x:X,y:Y,width:7*c,height:7*c,rx:8,fill:hex,stroke:'#fffaf0','stroke-width':3});make('rect',{x:X+21,y:Y+21,width:7*c-42,height:7*c-42,rx:30,fill:'#fff9e7',stroke:'#13283b','stroke-width':5});[[83,88],[188,88],[83,190],[188,190]].forEach(([dx,dy])=>{make('circle',{cx:X+dx,cy:Y+dy,r:36,fill:hex,'fill-opacity':.16,stroke:hex,'stroke-width':8})});make('rect',{x:X+39,y:Y+229,width:7*c-78,height:29,rx:12,fill:hex});make('text',{x:X+7*c/2,y:Y+250,'font-size':19,'font-weight':1000,'text-anchor':'middle',fill:color===3?'#28251a':'#fff'},'EQUIPO '+COLORS[color].name)});
+ // Draw cells in all four arms, classic board tile contours.
+ let arms=[];for(let y=0;y<7;y++)for(let x=7;x<12;x++)arms.push([x,y]);for(let x=12;x<19;x++)for(let y=7;y<12;y++)arms.push([x,y]);for(let y=12;y<19;y++)for(let x=7;x<12;x++)arms.push([x,y]);for(let x=0;x<7;x++)for(let y=7;y<12;y++)arms.push([x,y]);
+ arms.forEach(([x,y])=>make('rect',{x:o+x*c,y:o+y*c,width:c,height:c,fill:'#fffdfa',stroke:'#9eacb2','stroke-width':1.4}));
+ for(let t=0;t<4;t++)pathOf(t).forEach(([x,y],i)=>{let lv=i<10?0:i<20?1:2;let hex=COLORS[t].hex;let mix=[.16,.33,.55][lv];let col=t===0?['#ffe2e5','#ffacb7','#ed5468'][lv]:t===1?['#deecff','#9dcbfa','#4591e3'][lv]:t===2?['#ddfff0','#8af5c4','#30c991'][lv]:['#fff5cf','#f7d77d','#dfaa36'][lv];
+ make('rect',{x:o+x*c+1,y:o+y*c+1,width:c-2,height:c-2,rx:2,fill:col,stroke:lv===2?'#8c6e39':'#c3bdab','stroke-width':1.1});if([0,9,10,19,20,29].includes(i)){make('text',{x:o+(x+.5)*c,y:o+(y+.66)*c,'text-anchor':'middle',fill:lv===2?'#fff':'#314253','font-size':12,'font-weight':1000},String(i+1))}
+ });
+ // Colored last section into the common golden throne.
+ const entrances=[[6,7],[7,6],[7,12],[12,7]];
+ entrances.forEach(([x,y],i)=>make('rect',{x:o+x*c+2,y:o+y*c+2,width:c-4,height:c-4,fill:'#fce79c',stroke:'#ae813c','stroke-width':2}));
+ make('rect',{x:o+7*c,y:o+7*c,width:5*c,height:5*c,fill:'#113b46',stroke:'#f7d982','stroke-width':5});
+ make('path',{d:`M ${o+7*c} ${o+7*c} L ${o+12*c} ${o+12*c} M ${o+12*c} ${o+7*c} L ${o+7*c} ${o+12*c}`,stroke:'#abdfb9','stroke-width':2,'stroke-opacity':.2});
+ make('circle',{cx:409.5,cy:409.5,r:81,fill:'#dfb950',stroke:'#ffe9a3','stroke-width':7});make('circle',{cx:409.5,cy:409.5,r:70,fill:'#6e381e'});
+ make('path',{d:'M366 402 L358 367 L381 382 L410 353 L438 382 L460 367 L451 402 Z',fill:'#ffd766',stroke:'#fff3ad','stroke-width':4,'stroke-linejoin':'round'});make('rect',{x:363,y:405,width:92,height:14,rx:5,fill:'#ffd766'});
+ make('text',{x:409.5,y:454,'text-anchor':'middle','font-size':21,'font-weight':1000,fill:'#fff7dc'},'EL TRONO');make('text',{x:409.5,y:477,'text-anchor':'middle','font-size':25,'font-weight':1000,fill:'#ffe49b'},'DEL REY');
+ // Informative border tick titles.
+ make('text',{x:410,y:27,'text-anchor':'middle','font-size':17,'font-weight':1000,fill:'#ffe5a3','letter-spacing':2},'PARCHÍS DEL PIQUE');
+ if(pawns){for(let t=0;t<4;t++){let p=pointFor(t,game.teams[t].pos);let group=make('g',{id:`${id}-pawn-${t}`,class:'piece',transform:`translate(${p.x},${p.y})`});make('circle',{r:18,fill:'#071627',stroke:'#fffdf3','stroke-width':3},group);make('circle',{r:14.2,fill:COLORS[t].hex,stroke:'#fff6ea','stroke-width':2},group);make('ellipse',{cx:-4,cy:-7,rx:6,ry:3,fill:'#fff','fill-opacity':.6},group);make('circle',{r:5,fill:'#fff','fill-opacity':.9},group)}}else{for(let t=0;t<4;t++){let p=START_POS[t];make('circle',{cx:p.x,cy:p.y,r:17,fill:COLORS[t].hex,stroke:'#fff','stroke-width':4})}}
+}
+function courtFrame(inner){return `<svg class="illustration-svg" viewBox="0 0 740 235" role="img" aria-label="Ilustración esquemática de una situación del Pique"><defs><pattern id="gridP" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M19 0H0V19" stroke="#52717d" stroke-width=".6" opacity=".22" fill="none"/></pattern><linearGradient id="ballG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d6b978"/></linearGradient></defs><rect x="14" y="14" width="712" height="205" rx="17" fill="#e6e8dc" stroke="#6f9195" stroke-width="2"/><rect x="15" y="14" width="710" height="205" rx="17" fill="url(#gridP)"/>${inner}</svg>`}
+const txt=(x,y,s,size=23,color='#213747',anchor='middle')=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" font-weight="900" fill="${color}" text-anchor="${anchor}">${s}</text>`;
+const ball=(x,y,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ballG)" stroke="#53717b" stroke-width="2"/><path d="M${x-r*.65} ${y-r*.45}Q${x} ${y} ${x-r*.5} ${y+r*.7} M${x+r*.2} ${y-r*.78}Q${x+r*.7} ${y} ${x+r*.5} ${y+r*.7}" fill="none" stroke="#a8874d" stroke-width="1.5"/>`;
+function captionFor(topic){return ({hierarchy:'Observa las cuatro posiciones del juego.',descent:'Los puestos cambian después de cada punto.',ascent:'El orden de las posiciones es fundamental.',purgatory:'El jugador eliminado espera fuera del campo.',serve:'Atención al inicio de cada punto.',media:'El saque dispone de dos intentos.',bounce:'Observa dónde se produce cada bote.',double:'El número de botes importa.',line:'La línea entre campos puede decidir la jugada.',rasa:'La altura del bote importa.',spoon:'El golpe debe ser limpio, sin retener.',strike:'Solo se permite un contacto con la mano.',return:'Una buena devolución debe seguir las reglas.',golden:'Las jugadas dudosas tienen una solución.',courtesy:'El primer golpe del Rey tiene una norma especial.',bula:'Un súbdito puede solicitar un envío.',duel:'Dos jugadores pueden enfrentarse individualmente.',round:'Cada ronda comienza con un saque.',win:'La victoria se determina por la permanencia como Rey.',tie:'El reglamento contempla un desempate.',duration:'La duración aproximada también está fijada.'})[topic]||'Esquema del juego.';}
+function makeIllustration(topic){let scene='';let roleCards=()=>{
+  let arr=[['REY','👑','#f1cf6b'],['CABALLO','♞','#95cdf8'],['SOTA','♟','#b9e5c4'],['SIETE','7','#eab2b1']];return arr.map(([name,ico,col],i)=>{let x=40+i*178;return `<rect x="${x}" y="40" rx="17" width="153" height="152" fill="${col}" stroke="#38606a" stroke-width="3"/>${txt(x+76,104,ico,52)}${txt(x+76,159,name,21)}`}).join('')};
+ const twoFields=()=>`<rect x="115" y="44" width="235" height="143" rx="9" fill="#d0e5f3" stroke="#365b6f" stroke-width="4"/><rect x="357" y="44" width="238" height="143" rx="9" fill="#ddf5d9" stroke="#365b6f" stroke-width="4"/>${txt(232,76,'TU CAMPO',22)}${txt(477,76,'CAMPO RIVAL',22)}`;
+ if(['hierarchy','descent','ascent'].includes(topic)){scene=roleCards()+`<path d="M95 201H646" stroke="#57777f" stroke-width="3" stroke-dasharray="10 8"/>`}
+ else if(topic==='purgatory'){scene=roleCards()+`<rect x="217" y="7" width="305" height="25" rx="7" fill="#253747"/>${txt(369,26,'PURGATORIO · ARBITRAJE',15,'#fff4d0')}`}
+ else if(['serve','media','courtesy','bula'].includes(topic)){
+  scene=`<rect x="80" y="35" width="260" height="160" rx="13" fill="#d3e7ec" stroke="#396b6e" stroke-width="4"/><rect x="400" y="35" width="260" height="160" rx="13" fill="#f7ecc7" stroke="#396b6e" stroke-width="4"/>${txt(210,83,'SOTA',27)}${txt(529,83,'REY',27)}${ball(350,130,17)}<path d="M270 130Q367 39 471 130" fill="none" stroke="#e6a34a" stroke-width="5" stroke-dasharray="11 11"/><path d="M458 109L472 131L449 131" fill="none" stroke="#d7a34f" stroke-width="5" stroke-linecap="round"/>${txt(369,181,topic==='media'?'SAQUE':topic==='courtesy'?'PRIMER GOLPE':topic==='bula'?'PETICIÓN':'INICIO DEL PUNTO',17)}`;
+ }else if(['bounce','double','line','rasa','spoon','strike','return'].includes(topic)){
+  scene=twoFields();
+  if(topic==='line'){scene+=`<path d="M353 45V189" stroke="#ec7345" stroke-width="8" stroke-dasharray="9 8"/>${ball(354,127,19)}${txt(366,213,'LÍNEA DIVISORIA',16)}`}
+  else if(topic==='rasa'){scene+=`<path d="M150 159Q290 164 480 155" fill="none" stroke="#f09353" stroke-width="5" stroke-dasharray="10 6"/>${ball(303,152)}<path d="M125 174H595" stroke="#68798e" stroke-width="4"/>${txt(370,211,'ALTURA DEL BOTE',17)}`}
+  else if(topic==='spoon'){scene+=`<path d="M181 155Q215 128 249 139L295 162" fill="none" stroke="#bc7659" stroke-width="18" stroke-linecap="round"/>${ball(258,124,20)}${txt(368,211,'CONTACTO CON LA MANO',17)}`}
+  else if(topic==='strike'){scene+=`${ball(275,129,20)}<path d="M174 159Q204 141 236 154" fill="none" stroke="#bb7955" stroke-width="17" stroke-linecap="round"/>${txt(375,211,'GOLPEO DE LA PELOTA',17)}`}
+  else if(topic==='double'){scene+=`${ball(230,137,15)}${ball(285,158,15)}<path d="M189 168Q230 80 266 155" fill="none" stroke="#dd8f4b" stroke-width="4" stroke-dasharray="8 8"/>${txt(368,211,'BOTES EN EL CAMPO',17)}`}
+  else {scene+=`${ball(203,145,12)}${ball(450,141,12)}<path d="M170 139Q238 77 340 126Q425 172 490 102" fill="none" stroke="#e79f51" stroke-width="5" stroke-dasharray="10 8"/>${txt(368,211,'TRAYECTORIA DE LA PELOTA',17)}`}
+ }
+ else if(topic==='duel'){scene=`<circle cx="218" cy="111" r="72" fill="#f8abb2" stroke="#923b4f" stroke-width="5"/><circle cx="525" cy="111" r="72" fill="#a1d8ff" stroke="#2b5e8f" stroke-width="5"/>${txt(218,115,'A',56)}${txt(525,115,'B',56)}${txt(371,137,'VS',54,'#ab4a2d')}<path d="M358 42L330 109L364 104L341 181" fill="none" stroke="#d4a046" stroke-width="8" stroke-linejoin="round"/>`}
+ else if(topic==='golden'){scene=`<rect x="70" y="59" width="200" height="117" rx="12" fill="#addbe4" stroke="#346573" stroke-width="4"/>${txt(170,117,'¿NULA?',29)}<rect x="470" y="59" width="200" height="117" rx="12" fill="#ffc3b5" stroke="#ae654c" stroke-width="4"/>${txt(569,117,'¿RASA?',29)}${txt(370,138,'?',84,'#c88d39')}`}
+ else if(['round','win','tie','duration'].includes(topic)){scene=`<rect x="85" y="43" width="565" height="158" rx="18" fill="#244359" stroke="#c8ac6c" stroke-width="5"/>${txt(370,98,'👑',63,'#ffe28e')}${txt(370,150,topic==='round'?'SAQUE → PUNTO':topic==='tie'?'PUNTO DEL TRONO':topic==='duration'?'MEDIA HORA DE PARTIDA':'SAQUES RECIBIDOS COMO REY',topic==='win'?26:32,'#fff1ce')}${txt(371,180,topic==='round'?'UNA RONDA':topic==='tie'?'DESEMPATE':topic==='duration'?'DURACIÓN ORIENTATIVA':'CLASIFICACIÓN FINAL',17,'#bdd8e6')}`}
+ else {scene=roleCards()}
+ return courtFrame(scene);
+}
+init();
+})();
+</script>
+</body></html>

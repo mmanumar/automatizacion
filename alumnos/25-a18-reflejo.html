@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Reflejo · Test de tiempo de reacción</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0a1020; --panel:#151f33; --line:#344158; --text:#f3f6fd; --muted:#a8b7cc; --accent:#62e4ac; --red:#ff7387; --yellow:#ffc774; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at 50% 0%,#1e3151 0%,var(--bg) 65%); color:var(--text); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100%,740px); }
+    .eyebrow { color:var(--accent); font-weight:750; text-transform:uppercase; letter-spacing:.2em; font-size:.74rem; }
+    h1 { font-size:clamp(2rem,5vw,3.1rem); line-height:1.1; margin:.35rem 0 .7rem; letter-spacing:-.035em; }
+    .intro { color:var(--muted); margin:0 0 1.5rem; }
+    .card { background:rgba(21,31,51,.96); border:1px solid var(--line); border-radius:24px; padding:clamp(20px,4vw,36px); box-shadow:0 20px 70px #0004; }
+    .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; font-size:.94rem; color:var(--muted); }
+    .counter { color:var(--text); font-weight:800; }
+    .progress { display:flex; gap:7px; margin:15px 0 26px; }
+    .progress span { height:6px; flex:1; background:#344158; border-radius:20px; }
+    .progress span.done { background:var(--accent); }
+    .progress span.active { background:#a5bed6; }
+    .arena { display:grid; place-items:center; min-height:250px; }
+    .circle { width:clamp(150px,35vw,215px); aspect-ratio:1; border-radius:50%; background:#55657b; border:9px solid #73859b; box-shadow:inset 0 -18px 28px #0003,0 0 0 11px #ffffff0a; transition:background .08s,border-color .08s,box-shadow .08s; }
+    .circle.ready { background:#7d8ca3; border-color:#a9b6c7; }
+    .circle.go { background:#30e48a; border-color:#abffd2; box-shadow:0 0 0 11px #30e48a18,0 0 65px #30e48a8f,inset 0 -10px 30px #086b3670; }
+    .circle.false { background:var(--red); border-color:#ffadb9; box-shadow:0 0 45px #ff738755; }
+    .message { text-align:center; min-height:88px; }
+    .message h2 { margin:0 0 5px; font-size:1.35rem; }
+    .message p { color:var(--muted); margin:0; }
+    .actions { display:flex; justify-content:center; margin-top:20px; }
+    button { border:0; padding:14px 26px; border-radius:12px; font:inherit; font-weight:800; cursor:pointer; color:#0a1823; background:var(--accent); min-width:185px; }
+    button:hover { filter:brightness(1.06); }
+    button:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+    kbd { padding:2px 7px; border:1px solid #6e8199; border-bottom-width:3px; border-radius:5px; font:inherit; background:#24334b; color:#fff; white-space:nowrap; }
+    .note { color:var(--muted); font-size:.9rem; margin-top:20px; text-align:center; }
+    .results { display:none; margin-top:25px; border-top:1px solid var(--line); padding-top:22px; }
+    .results.visible { display:block; }
+    .results h2 { margin:0 0 16px; font-size:1.25rem; }
+    .average { font-size:clamp(2.2rem,7vw,3.6rem); font-weight:850; letter-spacing:-.035em; color:var(--accent); line-height:1.2; }
+    .average-label { color:var(--muted); font-size:.9rem; }
+    table { width:100%; border-collapse:collapse; margin-top:18px; }
+    th,td { padding:11px 6px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:.85rem; font-weight:650; }
+    td:nth-child(2),th:nth-child(2) { text-align:right; }
+    .penalty { color:var(--yellow); font-weight:700; }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important; } }
+  </style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+<main>
+  <div class="eyebrow">Entrenamiento de reflejos</div>
+  <h1>¿Qué tan rápidos son tus reflejos?</h1>
+  <p class="intro">Completa cinco ensayos. Cuando el círculo se ponga <strong style="color:var(--accent)">verde</strong>, pulsa la barra espaciadora lo antes posible.</p>
+  <section class="card" aria-label="Test de tiempo de reacción">
+    <div class="topline"><span id="status">Preparado para comenzar</span><span class="counter" id="counter">0 / 5 ensayos</span></div>
+    <div class="progress" id="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="arena"><div id="circle" class="circle" aria-label="Indicador luminoso gris"></div></div>
+    <div class="message" aria-live="polite" aria-atomic="true"><h2 id="headline">Espera al verde</h2><p id="detail">Pulsa «Comenzar test» para iniciar.</p></div>
+    <div class="actions"><button id="startButton" type="button">Comenzar test</button></div>
+    <section class="results" id="results" aria-label="Resultados del test">
+      <h2>Tus resultados</h2>
+      <div class="average" id="average">—</div><div class="average-label">Tiempo medio de los 5 ensayos</div>
+      <table><thead><tr><th>Ensayo</th><th>Tiempo registrado</th></tr></thead><tbody id="resultRows"></tbody></table>
+    </section>
+  </section>
+  <p class="note">Pulsa <kbd>Espacio</kbd> solo al ver el círculo verde. Si te anticipas, el ensayo contará como <strong>1.000 ms (1 segundo)</strong>. Cada anticipación consume uno de los cinco ensayos.</p>
+</main>
+<script>
+  'use strict';
+  const TOTAL = 5;
+  const PENALTY_MS = 1000;
+  const MIN_WAIT = 1600;
+  const MAX_WAIT = 3400;
+  const NEXT_DELAY = 1300;
+
+  const circle = document.getElementById('circle');
+  const headline = document.getElementById('headline');
+  const detail = document.getElementById('detail');
+  const status = document.getElementById('status');
+  const counter = document.getElementById('counter');
+  const progress = [...document.querySelectorAll('#progress span')];
+  const startButton = document.getElementById('startButton');
+  const results = document.getElementById('results');
+  const resultRows = document.getElementById('resultRows');
+  const average = document.getElementById('average');
+
+  let phase = 'idle'; // idle | waiting | green | feedback | finished
+  let trials = [];
+  let greenAt = 0;
+  let timer = null;
+
+  function cancelTimer() { if (timer !== null) { clearTimeout(timer); timer = null; } }
+  function paint(state) {
+    circle.className = 'circle' + (state ? ' ' + state : '');
+    circle.setAttribute('aria-label', state === 'go' ? 'Indicador verde: pulsa ahora' : state === 'false' ? 'Anticipación' : 'Indicador apagado');
+  }
+  function updateProgress() {
+    counter.textContent = `${trials.length} / ${TOTAL} ensayos`;
+    progress.forEach((item, i) => { item.className = i < trials.length ? 'done' : (i === trials.length && phase !== 'idle' && phase !== 'finished' ? 'active' : ''); });
+  }
+  function startTest() {
+    cancelTimer();
+    trials = [];
+    results.classList.remove('visible');
+    resultRows.replaceChildren();
+    startButton.hidden = true;
+    startButton.blur();
+    beginTrial();
+  }
+  function beginTrial() {
+    if (trials.length >= TOTAL) return finishTest();
+    phase = 'waiting';
+    paint('ready');
+    status.textContent = `Ensayo ${trials.length + 1} de ${TOTAL}`;
+    headline.textContent = 'Espera al verde…';
+    detail.textContent = 'No pulses todavía: una anticipación supone 1 segundo.';
+    updateProgress();
+    const delay = MIN_WAIT + Math.random() * (MAX_WAIT - MIN_WAIT);
+    timer = setTimeout(() => {
+      timer = null;
+      phase = 'green';
+      // Se toma el instante inmediatamente después de iluminar el círculo.
+      paint('go');
+      greenAt = performance.now();
+      headline.textContent = '¡AHORA!';
+      detail.textContent = 'Pulsa la barra espaciadora.';
+      status.textContent = '¡Reacciona!';
+    }, delay);
+  }
+  function recordTrial(anticipated) {
+    if (phase !== 'waiting' && phase !== 'green') return;
+    const elapsed = anticipated ? PENALTY_MS : Math.max(0, performance.now() - greenAt);
+    cancelTimer();
+    phase = 'feedback'; // Bloquea pulsaciones adicionales durante la transición.
+    trials.push({ ms: elapsed, anticipated });
+    paint(anticipated ? 'false' : '');
+    headline.textContent = anticipated ? '¡Anticipación!' : `${Math.round(elapsed)} ms`;
+    detail.textContent = anticipated ? 'Se registra una penalización de 1.000 ms para este ensayo.' : '¡Bien! Tiempo registrado correctamente.';
+    status.textContent = anticipated ? 'Penalización aplicada' : 'Ensayo registrado';
+    updateProgress();
+    timer = setTimeout(() => { timer = null; beginTrial(); }, NEXT_DELAY);
+  }
+  function finishTest() {
+    phase = 'finished';
+    paint('');
+    status.textContent = 'Test completado';
+    headline.textContent = '¡Cinco ensayos completados!';
+    detail.textContent = 'Consulta tus resultados y vuelve a intentarlo cuando quieras.';
+    const mean = trials.reduce((sum, trial) => sum + trial.ms, 0) / TOTAL;
+    average.textContent = `${Math.round(mean)} ms`;
+    trials.forEach((trial, index) => {
+      const row = document.createElement('tr');
+      const label = document.createElement('td');
+      const value = document.createElement('td');
+      label.textContent = `Ensayo ${index + 1}`;
+      value.textContent = `${Math.round(trial.ms)} ms${trial.anticipated ? ' · anticipación (+1 s)' : ''}`;
+      if (trial.anticipated) value.className = 'penalty';
+      row.append(label, value);
+      resultRows.appendChild(row);
+    });
+    updateProgress();
+    results.classList.add('visible');
+    startButton.textContent = 'Repetir test';
+    startButton.hidden = false;
+  }
+
+  startButton.addEventListener('click', startTest);
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (phase !== 'waiting' && phase !== 'green') return;
+    event.preventDefault();
+    recordTrial(phase === 'waiting');
+  });
+  // Si se deja la pestaña en medio de una prueba, se reinicia el ensayo pendiente,
+  // evitando un tiempo distorsionado por el navegador en segundo plano.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (phase === 'waiting' || phase === 'green')) {
+      cancelTimer();
+      phase = 'feedback';
+      paint('');
+      status.textContent = 'Ensayo pausado';
+      headline.textContent = 'Pestaña en segundo plano';
+      detail.textContent = 'Este ensayo no cuenta. Se reanudará cuando vuelvas.';
+    } else if (!document.hidden && phase === 'feedback' && status.textContent === 'Ensayo pausado') {
+      beginTrial();
+    }
+  });
+</script>
+</body>
+</html>
