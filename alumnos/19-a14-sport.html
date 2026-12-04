@@ -1,0 +1,679 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPORT ESCAPE — Protocolo Épsilon</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap');
+:root{--bg:#080d19;--panel:#111c2d;--ink:#eefaff;--muted:#a5bacb;--mint:#6fffd1;--gold:#ffd27a;--pink:#ff6e9c;--blue:#71baff;--line:#2b4960}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#163b4a 0%,transparent 46%),radial-gradient(ellipse at 0% 90%,#271c47 0%,transparent 45%),var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:focus-visible,.hotspot:focus-visible{outline:3px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}.wrap{max-width:1300px;margin:auto;padding:20px 24px 55px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #294152;padding-bottom:17px}.logo{font-family:Orbitron,system-ui;font-weight:900;font-size:clamp(1rem,2vw,1.5rem);letter-spacing:.1em}.logo span{color:var(--mint)}.tag{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--mint);background:#164d494d;border:1px solid #267b6b;padding:9px 13px;border-radius:99px}.status{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:.85rem}.clock{color:var(--gold);font-family:Orbitron,system-ui;font-weight:700}.hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:32px;min-height:70vh}.eyebrow{color:var(--mint);letter-spacing:.19em;font-size:.75rem;font-weight:700}.hero h1{font-family:Orbitron,system-ui;font-size:clamp(2.8rem,7vw,6.3rem);line-height:1.08;margin:18px 0;letter-spacing:-.04em}.hero h1 em{font-style:normal;color:var(--mint)}.hero p{color:var(--muted);max-width:600px;line-height:1.8;font-size:1.06rem}.btn{border:1px solid #54788c;background:#1a2c40;color:var(--ink);border-radius:12px;padding:13px 18px;font-weight:700;transition:.2s}.btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--mint);background:#203e4e}.btn:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--mint);color:#092b30;border-color:var(--mint);box-shadow:0 8px 30px #4bffd228}.primary:hover:not(:disabled){background:#b4ffe9;color:#092b30}.hero .primary{margin-top:20px;padding:17px 26px}.poster{position:relative;aspect-ratio:1/1;border-radius:28px;overflow:hidden;border:1px solid #397f8c;background:radial-gradient(circle at 50% 45%,#4bffd42b,transparent 48%),repeating-linear-gradient(90deg,transparent 0 43px,#ffffff08 44px 45px),linear-gradient(150deg,#183c4c,#0c1429);display:grid;place-items:center;box-shadow:0 30px 80px #0008}.poster svg{width:85%;filter:drop-shadow(0 15px 30px #0008)}.poster:after{content:'ACCESO RESTRINGIDO // 00-EP';position:absolute;bottom:20px;font-size:.8rem;color:var(--mint);letter-spacing:.2em}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;margin-top:25px}.panel{background:linear-gradient(155deg,#132238,#101a2a);border:1px solid #2d4c60;border-radius:20px;overflow:hidden;box-shadow:0 15px 40px #0004}.panel-head{padding:20px 23px;border-bottom:1px solid #2b465a;display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:1.15rem;margin:0}.small{font-size:.82rem;color:var(--muted)}.room{height:auto;aspect-ratio:960/580;position:relative;overflow:hidden;background:linear-gradient(#132d3b 0%,#0d1e31 66%,#172b37 66%,#14202e 100%)}.room:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 72px,#78d9e30c 73px 75px),linear-gradient(90deg,#0009,transparent 30%,transparent 70%,#0009);pointer-events:none}.room:after{content:'';position:absolute;bottom:0;left:-20%;width:140%;height:34%;background:repeating-linear-gradient(0deg,transparent 0 24px,#72e6d20c 25px 26px),repeating-linear-gradient(90deg,transparent 0 80px,#72e6d20c 81px 82px);transform:perspective(180px) rotateX(25deg);pointer-events:none}.room-title{position:absolute;left:20px;top:18px;font-size:.75rem;letter-spacing:.15em;color:#a6e7e0;z-index:3}.hotspot{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;border:1px solid #68e7d27a;background:linear-gradient(145deg,#2e6676cc,#142b45ef);color:#fff;border-radius:16px;box-shadow:0 0 0 5px #62ffe710,0 14px 25px #0008;z-index:2;transition:transform .2s,box-shadow .2s}.hotspot:hover{transform:translateY(-6px) scale(1.035);box-shadow:0 0 0 8px #62ffe725,0 18px 35px #0008}.hotspot .glyph{font-size:2.4rem;filter:drop-shadow(0 4px 5px #0007)}.hotspot .caption{font-size:.75rem;font-weight:700;letter-spacing:.05em}.hotspot.done{border-color:var(--mint);background:#174b47}.hotspot.locked{border-color:#f5b96499;background:#554028c9}.door{width:24%;height:63%;right:5%;bottom:19%;border-radius:80px 80px 8px 8px;background:linear-gradient(90deg,#132334,#294b60,#102332);border:8px solid #4b7a85;box-shadow:0 0 35px #79fff019}.door .glyph{font-size:4rem}.h1{left:7%;top:23%;width:22%;height:27%}.h2{left:35%;top:16%;width:22%;height:30%}.h3{left:13%;bottom:13%;width:24%;height:27%}.h4{left:44%;bottom:12%;width:21%;height:26%}.h5{left:64%;top:17%;width:16%;height:25%}.room[data-room="1"]{background:linear-gradient(#263245,#0d2634 66%,#132a34 66%,#13202d)}.room[data-room="2"]{background:linear-gradient(#243248,#142b3b 66%,#252839 66%,#152332)}.room[data-room="3"]{background:linear-gradient(#1b3046,#0d2838 66%,#1b3441 66%,#152232)}.room[data-room="4"]{background:linear-gradient(#322844,#152b42 66%,#282c43 66%,#152232)}.room[data-room="5"]{background:linear-gradient(#34283f,#132438 66%,#32263b 66%,#152232)}.room[data-room="6"]{background:linear-gradient(#1d4b45,#143837 66%,#133a3c 66%,#152232)}.room .hotspot{animation:appear .35s ease both}@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}.story{padding:18px 23px;color:#c4d5e1;line-height:1.7;min-height:96px}.side{padding:18px}.side h3{margin:8px 0 15px;font-size:.94rem}.progress{height:9px;background:#263e4b;border-radius:20px;overflow:hidden}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#62edc8,#75bbff);transition:width .5s}.nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 20px}.node{border-radius:10px;background:#203447;border:1px solid #355065;color:#93a9b9;aspect-ratio:1;display:grid;place-items:center;font-family:Orbitron,system-ui;font-size:.78rem}.node.on{background:#124e4c;border-color:var(--mint);color:var(--mint)}.node.current{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px #ffd27a22}.inventory{min-height:60px;background:#0b1624;border:1px dashed #36596b;border-radius:12px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.item{background:#1b4e4c;color:#c6fff0;border:1px solid #3e9487;border-radius:8px;padding:7px 9px;font-size:.74rem}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0b1827;border:1px solid #2d4659;border-radius:12px;padding:13px}.metric strong{display:block;color:var(--mint);font-family:Orbitron,system-ui;font-size:1.2rem}.metric span{font-size:.72rem;color:var(--muted)}.message{margin-top:14px;color:#ffdba0;font-size:.82rem;line-height:1.55;min-height:38px}.modal-back{position:fixed;inset:0;background:#020814e0;display:grid;place-items:center;padding:18px;z-index:50;backdrop-filter:blur(9px)}.modal{width:min(650px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#18344a,#10192b);border:1px solid #4b9e9e;border-radius:23px;padding:28px;box-shadow:0 35px 100px #000c}.modal h2{font-family:Orbitron,system-ui;margin:10px 0 12px;font-size:1.5rem}.modal p{line-height:1.65;color:#bed2df}.kicker{font-size:.72rem;letter-spacing:.14em;color:var(--mint);font-weight:700}.puzzle{background:#091726;border:1px solid #35566b;border-radius:15px;padding:18px;margin:20px 0}.options{display:grid;grid-template-columns:1fr;gap:9px}.option{text-align:left;background:#1c3449;border:1px solid #49647b;border-radius:10px;padding:12px;color:#fff}.option:hover:not(:disabled){background:#285169;border-color:var(--mint)}.option.selected{border-color:var(--gold);background:#4b3b31}.sliders{display:grid;gap:12px}.sliders label{display:grid;grid-template-columns:1fr 80px;gap:12px;align-items:center}.sliders input{width:100%;accent-color:var(--mint)}.slider-row{display:flex;align-items:center;gap:14px}.slider-row input{flex:1}.slider-row output{width:60px;color:var(--gold);font-family:Orbitron,system-ui}.arena{position:relative;height:190px;background:repeating-linear-gradient(90deg,#17634d 0 50px,#1b6c52 50px 100px);border:3px solid #a4f3ce;border-radius:12px;overflow:hidden}.arena:before{content:'';position:absolute;inset:20px;border:2px solid #d7ffe5aa;border-radius:4px}.target-dot{position:absolute;right:12%;top:38%;width:43px;height:43px;border-radius:50%;border:4px solid #fff;background:#ff9a77;box-shadow:0 0 0 13px #ffbd8b44}.aim{position:absolute;left:12%;top:45%;width:25px;height:25px;background:var(--mint);border:3px solid white;border-radius:50%;transition:left .1s,top .1s}.power{height:15px;background:#294455;border-radius:20px;overflow:hidden}.power span{display:block;height:100%;background:linear-gradient(90deg,#75e9bd,#ffcf72,#ff6e9c);width:0}.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}.alert{background:#412c2f;border:1px solid #a76c65;border-radius:10px;padding:10px 12px;color:#ffd6ce;font-size:.87rem;margin-top:12px}.success{background:#174a43;border-color:#3aa68a;color:#c6ffe6}.results{max-width:850px;margin:45px auto;background:#112238;border:1px solid #3b7080;border-radius:24px;padding:30px}.results h1{font-family:Orbitron,system-ui;color:var(--mint)}.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}.score{background:#0a1a29;border:1px solid #31556a;padding:20px;border-radius:14px;text-align:center}.score strong{display:block;font-size:2rem;color:var(--gold);font-family:Orbitron,system-ui}.score span{font-size:.8rem;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.87rem}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #315064}th{color:var(--mint)}.table-wrap{overflow-x:auto}.footer{color:#738ea0;text-align:center;font-size:.76rem;margin:30px 0}.hint{font-size:.82rem;color:#a4b8c8}.light{color:var(--mint)}@media(max-width:850px){.layout,.hero{grid-template-columns:1fr}.hero{padding:60px 0;min-height:0}.poster{max-width:420px;width:100%;margin:auto}.layout{gap:14px}.room{height:410px}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side h3{grid-column:1/-1}.nodes{grid-column:1/-1}.inventory{grid-column:1/-1}.message{grid-column:1/-1}}@media(max-width:520px){.wrap{padding:15px 12px 40px}.status .tag{display:none}.room{height:360px}.hotspot .glyph{font-size:1.6rem}.hotspot .caption{font-size:.59rem}.door .glyph{font-size:2.7rem}.h1{left:5%;width:27%}.h2{left:36%;width:25%}.h3{left:7%;width:29%}.h4{left:40%;width:25%}.h5{left:65%;width:17%}.modal{padding:20px}.score-grid{gap:5px}.score{padding:12px 5px}.score strong{font-size:1.5rem}}
+
+/* Modo exploración: mapa dibujado y personaje controlable */
+#room{position:relative;min-height:0!important;padding:0!important;background:#081c2a!important;overflow:hidden;border:2px solid #315d71;border-radius:16px}
+#room:before,#room:after{display:none!important}
+#world{display:block;width:100%;height:auto;aspect-ratio:960/580;outline:none;cursor:crosshair;touch-action:none}
+#world:focus-visible{outline:3px solid #6affd6;outline-offset:-4px}
+.old-hotspots{display:none!important}
+#worldHUD{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:10px;padding:11px 15px;background:linear-gradient(transparent,#06141fe9);color:#c4e6ed;font-size:12px;pointer-events:none;flex-wrap:wrap}
+#proximity{color:#a6ffdc;font-weight:800}
+#touchPad{position:absolute;bottom:45px;left:15px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.92}
+#touchPad>div{display:flex;gap:3px}
+#touchPad button{border:1px solid #a4d8e5a0;border-radius:9px;background:#092739d9;color:white;padding:9px 13px;font-weight:900;touch-action:none;user-select:none}
+#touchInteract{font-size:10px}
+@media(pointer:fine){#touchPad{opacity:.6}#touchPad:hover{opacity:1}}
+@media(max-width:600px){#worldHUD{font-size:10px}#touchPad button{padding:7px 10px}#touchPad{bottom:52px}}
+
+#world{filter:contrast(1.05) saturate(1.16)}
+#room{box-shadow:inset 0 0 70px #0009,0 25px 65px #010b1e55!important}
+#proximity{letter-spacing:.025em}
+#roomHeading{letter-spacing:.045em;text-transform:uppercase}
+.blocked-task{border-color:#fa6e87!important;box-shadow:0 0 0 3px #fa6e8722!important}.blocked-task:after{content:"BLOQUEADO";position:absolute;bottom:2px;font-size:9px;letter-spacing:.08em;color:#ffc3cf}</style></head><body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a><div class="wrap"><div class="top"><div class="logo">SPORT<span>ESCAPE</span> <span style="font-size:.58em;color:#93aabd">// ÉPSILON</span></div><div class="status"><span class="tag">CAFYD · UGR</span><button id="soundToggle" type="button" aria-label="Silenciar música y efectos" aria-pressed="true" title="Activar o silenciar sonido" style="background:#15394b;color:#e9fff8;border:1px solid #4e8191;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700">🔊 Sonido</button><span id="topClock" class="clock">00:00</span></div></div>
+<section id="intro" class="hero"><div><div class="eyebrow">EXPEDIENTE 07 // ACCESO NO AUTORIZADO</div><h1>EL LABORATORIO<br><em>TE OBSERVA.</em></h1><p>Has entrado en un centro de alto rendimiento abandonado. Una inteligencia artificial ha cerrado todas las salidas. Para escapar tendrás que explorar sus instalaciones y superar <b>quince desafíos deportivos</b> de fisiología, biomecánica, entrenamiento, táctica y precisión.</p><p>Inspecciona los objetos, desbloquea las salas, reúne las claves y demuestra tus conocimientos de CAFYD. Cada error cuenta. Cada segundo también.</p><button id="start" class="btn primary">INICIAR PROTOCOLO →</button><p class="hint">Un único archivo HTML · 15 desafíos medibles · Sin registro de datos externos</p></div><div class="poster"><svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#78ffd8"/><stop offset="1" stop-color="#7ab9ff"/></linearGradient></defs><circle cx="200" cy="190" r="138" fill="none" stroke="#79ffd12d" stroke-width="3"/><circle cx="200" cy="190" r="105" fill="none" stroke="#79ffd15c" stroke-dasharray="10 9" stroke-width="4"/><path d="M135 180V140Q135 75 200 75Q265 75 265 140V180" fill="none" stroke="url(#g)" stroke-width="21" stroke-linecap="round"/><rect x="102" y="172" width="196" height="160" rx="24" fill="#17374b" stroke="url(#g)" stroke-width="9"/><circle cx="200" cy="237" r="23" fill="#76ffd5"/><path d="M190 251L180 293H220L210 251" fill="#76ffd5"/><path d="M55 90H112M288 90H345M42 310H92M310 310H358" stroke="#72ffe0" stroke-width="4" stroke-linecap="round"/><g fill="#ffd27a"><circle cx="63" cy="190" r="6"/><circle cx="337" cy="190" r="6"/><circle cx="200" cy="37" r="6"/></g></svg></div></section>
+<section id="game" hidden><div class="layout"><div class="panel"><div class="panel-head"><div><div class="kicker">INSTALACIÓN EXPERIMENTAL</div><h2 id="roomHeading">Sala 01</h2></div><div class="tag" id="roomTag">ACCESO 01/05</div></div><div class="room" id="room" data-room="1"><canvas id="world" width="960" height="580" tabindex="0" aria-label="Mapa del laboratorio. Camina con WASD o flechas y pulsa E para interactuar"></canvas><div id="worldHUD"><span id="proximity">Acércate a un objeto y pulsa E</span><span>WASD / Flechas · E interactuar · Clic para caminar</span></div><div id="touchPad"><button type="button" data-dir="up">▲</button><div><button type="button" data-dir="left">◀</button><button type="button" id="touchInteract">INTERACTUAR</button><button type="button" data-dir="right">▶</button></div><button type="button" data-dir="down">▼</button></div><div class="old-hotspots" hidden><div class="room-title">● SISTEMA DE VIGILANCIA ACTIVO</div><button class="hotspot h1" id="objA"><span class="glyph" id="iconA">🖥️</span><span class="caption" id="nameA">Terminal</span></button><button class="hotspot h2" id="objB"><span class="glyph" id="iconB">🏃</span><span class="caption" id="nameB">Máquina</span></button><button class="hotspot h3" id="objC"><span class="glyph" id="iconC">📁</span><span class="caption" id="nameC">Archivo</span></button><button class="hotspot h4" id="objD"><span class="glyph" id="iconD">🔒</span><span class="caption" id="nameD">Caja</span></button><button class="hotspot h5" id="objE"><span class="glyph" id="iconE">💡</span><span class="caption" id="nameE">Pista</span></button><button class="hotspot door locked" id="door"><span class="glyph">🚪</span><span class="caption">SALIDA</span></button></div></div><div class="story" id="story"></div></div><aside class="panel side"><h3>PROGRESO DE ESCAPE <span id="count" class="light">0 / 5</span></h3><div class="progress"><div id="bar"></div></div><div class="nodes" id="nodes"></div><h3>INVENTARIO</h3><div id="inventory" class="inventory"><span class="small">Vacío. Explora para encontrar pistas.</span></div><h3>REGISTRO EN DIRECTO</h3><div class="metrics"><div class="metric"><strong id="liveHits">0</strong><span>Aciertos</span></div><div class="metric"><strong id="liveErrors">0</strong><span>Errores</span></div><div class="metric"><strong id="livePen">0 s</strong><span>Penalización</span></div><div class="metric"><strong id="liveTime">0 s</strong><span>Tiempo de prueba</span></div></div><div id="sideMsg" class="message" role="status">La IA espera tu primera decisión.</div></aside></div></section>
+<section id="results" hidden class="results"><div class="eyebrow">PROTOCOLO COMPLETADO</div><h1>¡HAS ESCAPADO!</h1><p>Has superado el centro experimental. Este es el informe de tus quince desafíos.</p><div class="score-grid"><div class="score"><strong id="finalHits">0</strong><span>Aciertos</span></div><div class="score"><strong id="finalErrors">0</strong><span>Errores</span></div><div class="score"><strong id="finalAvg">0 s</strong><span>Tiempo medio penalizado</span></div></div><div class="table-wrap"><table><thead><tr><th>Prueba</th><th>Aciertos</th><th>Errores</th><th>Tiempo</th><th>Penalización</th></tr></thead><tbody id="resultsRows"></tbody></table></div><p id="finalDetails" class="small"></p><p class="hint">Actividad didáctica con valores simplificados: no sustituye una evaluación fisiológica o técnica individual.</p><button id="restart" class="btn primary">VOLVER A JUGAR ↻</button></section><div class="footer">SPORT ESCAPE · PROYECTO UNIVERSITARIO CAFYD · ESCAPE ROOM INTERACTIVO</div></div>
+<div id="modalBack" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalKicker" class="kicker">EXPLORACIÓN</div><h2 id="modalTitle">Terminal</h2><p id="modalDesc"></p><div id="puzzle" class="puzzle" hidden></div><div id="modalAlert" class="alert" hidden role="status"></div><div class="actions"><button id="modalClose" class="btn">Cerrar</button><button id="modalAction" class="btn primary" hidden>Activar</button></div></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+
+// Banda sonora original generada por Web Audio: sin archivos externos ni derechos de terceros.
+const gameAudio=(()=>{
+ let ctx=null,master=null,musicBus=null,fxBus=null,muted=false,started=false,loop=null,step=0;
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ function init(){if(!AudioContextClass)return false;if(!ctx){ctx=new AudioContextClass();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);musicBus=ctx.createGain();musicBus.gain.value=.20;musicBus.connect(master);fxBus=ctx.createGain();fxBus.gain.value=.48;fxBus.connect(master);}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return true;}
+ function tone(freq,when,dur,volume=.13,type='sine',bus=musicBus){if(!ctx||muted)return;const osc=ctx.createOscillator(),env=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,when);env.gain.setValueAtTime(.0001,when);env.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.035);env.gain.exponentialRampToValueAtTime(.0001,when+dur);osc.connect(env);env.connect(bus);osc.start(when);osc.stop(when+dur+.04);}
+ function musicStep(){if(!ctx||muted||document.hidden||$('game').hidden)return;const notes=[146.83,174.61,196,174.61,130.81,164.81,196,164.81,146.83,174.61,220,196,130.81,164.81,174.61,130.81];const n=notes[step%notes.length];const now=ctx.currentTime+.02;tone(n,now,.7,.11,'triangle');if(step%4===0)tone(n/2,now,1.6,.12,'sine');if(step%2===0)tone(n*2,now+.24,.22,.028,'sine');step++;}
+ function start(){if(!init()||muted)return;if(!started){started=true;musicStep();loop=setInterval(musicStep,690);}else if(ctx.state==='suspended')ctx.resume().catch(()=>{});}
+ function interaction(){if(!init()||muted)return;const t=ctx.currentTime+.015;[196,293.66,392,587.33].forEach((f,i)=>tone(f,t+i*.105,.65,.22,'triangle',fxBus));tone(98,t,.95,.15,'sine',fxBus);}
+ function success(){if(!init()||muted)return;const t=ctx.currentTime+.012;[392,493.88,587.33,783.99].forEach((f,i)=>tone(f,t+i*.105,.52,.29,'triangle',fxBus));tone(987.77,t+.44,.7,.18,'sine',fxBus);}
+ function failure(){if(!init()||muted)return;const t=ctx.currentTime+.012;[392,311.13,246.94,196].forEach((f,i)=>tone(f,t+i*.105,.34,.22,'triangle',fxBus));tone(146.83,t+.32,.42,.11,'sine',fxBus);}
+ function toggle(){muted=!muted;const b=$('soundToggle');b.textContent=muted?'🔇 Silenciado':'🔊 Sonido';b.setAttribute('aria-pressed',String(!muted));b.setAttribute('aria-label',muted?'Activar música y efectos':'Silenciar música y efectos');if(!muted)start();if(master&&ctx)master.gain.setTargetAtTime(muted?0:.7,ctx.currentTime,.04);}
+ return {start,interaction,success,failure,toggle};
+})();
+$('soundToggle').addEventListener('click',()=>gameAudio.toggle());
+
+const rooms=[
+ {name:'01 · LABORATORIO CARDIO',short:'Fisiología',desc:'La pantalla del laboratorio cardiovascular solicita una calibración. Busca la ficha de entrenamiento, interpreta los datos y activa la prueba.',objects:[['🖥️','Terminal','Una consola biométrica muestra el mensaje: «Acceso a prueba de frecuencia cardiaca».','challenge'],['🏃','Cinta','Activa una prueba de control de intensidad cardiovascular.','challenge'],['📁','Ficha','Ficha de un deportista ficticio: 20 años. Para este puzle, FCmáx estimada = 220 − edad.','item'],['🔐','Ergómetro','Regula la cadencia de pedaleo para alcanzar la zona de trabajo.','challenge'],['💡','Panel','Un panel de control requiere interpretar el esfuerzo percibido.','challenge']]},
+ {name:'02 · CÁMARA BIOMECÁNICA',short:'Biomecánica',desc:'Un holograma analiza un salto. Debes ajustar el ángulo de despegue para activar el sistema. Examina los sensores antes de intervenir.',objects:[['🖥️','Simulador','Panel de proyección de trayectorias. Permite iniciar el desafío de biomecánica.','challenge'],['🦿','Plataforma','Supera una prueba de interpretación de fuerza y tiempo de contacto.','challenge'],['📁','Informe','Modelo simplificado: con velocidad inicial fija y mismo nivel de salida y llegada, el alcance máximo se obtiene a 45°.','item'],['🔐','Salto','Sincroniza el despegue con la señal visual.','challenge'],['📈','Gráfica','Analiza los datos de un salto para desbloquear este sensor.','challenge']]},
+ {name:'03 · SALA DE FUERZA',short:'Entrenamiento',desc:'Una máquina de entrenamiento ha perdido su programación. Investiga la ficha y establece la carga adecuada para la misión.',objects:[['🖥️','Consola','La consola de entrenamiento permite configurar una sesión de fuerza.','challenge'],['🏋️','Rack','Configura correctamente el descanso de una sesión de fuerza.','challenge'],['📁','Plan','Protocolo ficticio: deportista con 1RM de 100 kg. La sesión requiere el 70 % de 1RM.','item'],['🔐','Sentadilla','Observa el levantamiento y detén el movimiento en la posición correcta.','challenge'],['⚙️','Panel','Determina el volumen total de una sesión de entrenamiento.','challenge']]},
+ {name:'04 · SALA TÁCTICA',short:'Decisión táctica',desc:'Un sistema de vídeo muestra una superioridad ofensiva. La IA exige interpretar la línea de pase y elegir una opción.',objects:[['🖥️','Pizarra','La pizarra táctica activa un escenario de toma de decisiones.','challenge'],['🏟️','Campo','Analiza un nuevo escenario de superioridad numérica.','challenge'],['📁','Informe','Informe del entrenador: aprovecha los espacios exteriores antes de que llegue la ayuda defensiva.','item'],['🔐','Pase','Dirige un pase al compañero libre evitando la defensa.','challenge'],['📡','Análisis','Identifica cómo conservar la posesión ante una presión alta.','challenge']]},
+ {name:'05 · ARENA DE PRECISIÓN',short:'Habilidad motriz',desc:'La última puerta se abre al completar un desafío de coordinación: debes ajustar dirección y potencia para acertar en una diana.',objects:[['🖥️','Control','El control central activa la prueba de precisión.','challenge'],['🎯','Diana','Supera una segunda prueba de coordinación óculo-manual.','challenge'],['📁','Manual','Manual: selecciona la dirección y ajusta la potencia. El lanzamiento se simula mediante un modelo didáctico.','item'],['🔐','Chute','Controla la potencia de un chute de fútbol.','challenge'],['📡','Sensor','Calibra el sensor de precisión final.','challenge']]}
+];
+let reportsUsed=[];
+let room=0,solved=[],tasksDone=[],taskIndex=0,inventory=new Set(),records=[],errors=0,hits=0,penalty=0,sessionStart=0,challengeStart=0,challengeErrors=0,challengePenalty=0,active=false,locked=false,round=0,tick=null,selected=null,aim=50,power=0;
+
+// Motor de exploración 2D: colisiones, proximidad, movimiento continuo y clic para caminar.
+const canvas=$('world'),ctx=canvas.getContext('2d');
+const playerState={x:120,y:300,dir:0,step:0,moving:false,target:null};
+const held=new Set();let lastFrame=0,nearObject=-1,nearDoor=false;
+const taskObjects=[0,1,3,4];
+let blockedTasks=[],attemptCounter=[],lastAttemptTask=[];
+function taskBlocked(r,t){return blockedTasks[r][t] && lastAttemptTask[r]===t;}
+function releaseIfNoAlternative(){const remaining=[0,1,2,3].filter(t=>!tasksDone[room][t]);if(remaining.length===1){blockedTasks[room][remaining[0]]=false;lastAttemptTask[room]=-1;}}
+const spots=[{x:180,y:135},{x:480,y:165},{x:770,y:135},{x:215,y:398},{x:755,y:398}];let props=spots.map(p=>({...p}));function shuffleProps(){const pool=spots.map(p=>({...p}));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}props=pool;}
+const walls=[{x:0,y:0,w:960,h:43},{x:0,y:535,w:960,h:45},{x:0,y:0,w:44,h:580},{x:916,y:0,w:44,h:580}];
+const themes=[['#14455a','#102d3b','#6cf9d8'],['#433d6c','#211c3d','#cba8ff'],['#51402f','#2d261f','#ffc779'],['#174a49','#102d33','#6ef5c3'],['#4b304c','#251a35','#ff8ac8']];
+const labels=['CARDIO / BIOSEÑALES','BIOMECÁNICA / SALTO','FUERZA / CARGAS','TÁCTICA / DECISIONES','PRECISIÓN / CONTROL'];
+function resetPosition(){playerState.x=118;playerState.y=292;playerState.dir=0;playerState.step=0;playerState.moving=false;playerState.target=null;nearObject=-1;nearDoor=false;canvas.focus({preventScroll:true});}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+function txt(t,x,y,size=16,color='#d7eff6',align='center'){ctx.fillStyle=color;ctx.textAlign=align;ctx.font=`700 ${size}px system-ui`;ctx.fillText(t,x,y);}
+function drawWorld(){
+ const [base,dark,accent]=themes[room];ctx.clearRect(0,0,960,580);ctx.fillStyle=dark;ctx.fillRect(0,0,960,580);
+ for(let x=44;x<916;x+=42)for(let y=43;y<535;y+=42){ctx.fillStyle=((x+y)/42|0)%2?base:dark;ctx.globalAlpha=.8;ctx.fillRect(x+2,y+2,39,39);}ctx.globalAlpha=1;
+ // Lighting, cables and lab floor marking.
+ const glow=ctx.createRadialGradient(480,275,25,480,275,520);glow.addColorStop(0,'#ffffff0c');glow.addColorStop(1,'#00000066');ctx.fillStyle=glow;ctx.fillRect(44,43,872,492);
+ rounded(18,17,924,32,7,'#081b27','#497c8b');txt('ÉPSILON  /  '+labels[room],480,39,14,accent);
+ rounded(12,54,32,475,3,'#09202c','#4b8190');rounded(916,54,32,475,3,'#09202c','#4b8190');rounded(10,526,940,42,4,'#09202c','#4b8190');
+ // Door / transition on the right.
+ const open=tasksDone[room].every(Boolean);rounded(901,253,48,103,5,open?'#166c59':'#642c40',open?'#85ffcb':'#ff8b9b');
+ ctx.fillStyle=open?'#89ffe1':'#ff778b';ctx.fillRect(908,266,5,76);txt(open?'⇥':'🔒',925,310,24);txt(open?'SALIDA LIBRE':'BLOQUEADA',840,243,13,open?'#8fffd4':'#ffb7bf');
+ // Detailed overhead machinery: feet, frames, displays, instrument panels and cables.
+ for(let i=0;i<5;i++){
+  const p=props[i],o=rooms[room].objects[i];ctx.save();ctx.shadowColor=accent;ctx.shadowBlur=nearObject===i?27:6;
+  rounded(p.x-63,p.y-47,126,100,13,'#071723','#52788b');rounded(p.x-57,p.y-41,114,85,11,'#243e4b','#a6bac4');
+  rounded(p.x-48,p.y-31,96,64,7,'#081e2b',accent);rounded(p.x-41,p.y-25,82,46,5,'#123d4b','#5ad4dc');
+  ctx.fillStyle='#6af9db22';for(let j=0;j<4;j++)ctx.fillRect(p.x-33,p.y-17+j*10,66-j*9,3);
+  ctx.fillStyle='#b8c7cf';ctx.fillRect(p.x-49,p.y+37,98,7);ctx.fillStyle='#06212c';ctx.fillRect(p.x-40,p.y+39,20,3);
+  ctx.restore();txt(o[0],p.x,p.y+8,25);txt(o[1].toUpperCase(),p.x,p.y+65,12,'#e4f6f9');
+  if(taskObjects.includes(i)){const ti=taskObjects.indexOf(i),completed=tasksDone[room][ti],isBlocked=taskBlocked(room,ti);rounded(p.x+34,p.y-55,33,29,9,completed?'#137d60':isBlocked?'#763142':'#243b61',completed?'#9affc9':isBlocked?'#ff9ba9':'#9bd2ff');txt(completed?'✓':isBlocked?'×':'!',p.x+50,p.y-35,18,'#fff');}
+  if(nearObject===i){ctx.strokeStyle='#fff7a8';ctx.lineWidth=3;ctx.strokeRect(p.x-66,p.y-50,132,102);txt('E  EXAMINAR',p.x,p.y-65,13,'#fff5ad');}
+ }
+ // Ambient furniture, security lights and cabling add depth without altering collisions.
+ ctx.strokeStyle='#63d6ee66';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(65,85);ctx.lineTo(65,475);ctx.lineTo(155,475);ctx.stroke();
+ for(let i=0;i<5;i++){const x=95+i*171;rounded(x,495,90,19,4,'#0b2331','#507484');ctx.fillStyle=i%2?'#ffbd6b':'#77e9c8';ctx.fillRect(x+9,501,26,5);}
+ rounded(370,60,220,36,6,'#102b3b','#5b8fa1');txt('⚠  ACCESO RESTRINGIDO',480,84,14,'#ffdf8b');
+ const beam=ctx.createRadialGradient(480,275,10,480,275,350);beam.addColorStop(0,'#ffffff0b');beam.addColorStop(1,'#00000000');ctx.fillStyle=beam;ctx.fillRect(70,80,820,430);
+ // Floor arrows to next room.
+ for(let x=400;x<900;x+=65){ctx.fillStyle='#ffffff16';ctx.beginPath();ctx.moveTo(x,298);ctx.lineTo(x+15,307);ctx.lineTo(x,316);ctx.fill();}
+ // Deportista visto desde arriba: piernas cortas, zancada en el eje de avance y brazos cerca del tronco.
+ const p=playerState;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.dir);
+ const gait=p.moving?Math.sin(p.step):0;
+ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,10,17,21,0,0,Math.PI*2);ctx.fill();
+ function capsule(x1,y1,x2,y2,width,color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+ // Orientación: cabeza hacia delante (parte superior del personaje).
+ for(const side of [-1,1]){const phase=side*gait;capsule(side*7,10,side*7+phase*3,23+phase*6,9,'#253d63');capsule(side*7+phase*3,23+phase*6,side*7+phase*3,29+phase*6,10,'#101b2c');}
+ ctx.save();ctx.rotate(gait*.025);
+ rounded(-14,-13,28,29,8,'#167d98','#b6f4f1');rounded(-11,-10,22,16,5,'#32a4b8');rounded(-12,10,24,7,4,'#223d5a');
+ for(const side of [-1,1]){const shift=-side*gait*4;capsule(side*15,-8,side*19,-1+shift,7,'#dba681');capsule(side*19,-1+shift,side*18,6+shift,6,'#e3b38f');}
+ ctx.fillStyle='#e5b18e';ctx.beginPath();ctx.arc(0,-20,10,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#192638';ctx.beginPath();ctx.arc(0,-23,10,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f1cfae';ctx.fillRect(-5,-20,2,2);ctx.fillRect(3,-20,2,2);
+ ctx.restore();ctx.restore();
+ ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,27,0,Math.PI*2);ctx.stroke();
+}
+function interact(){if($('game').hidden||!$('modalBack').hidden)return;gameAudio.start();gameAudio.interaction();if(nearObject>=0){inspect(nearObject);return;}if(nearDoor){door();return;}$('sideMsg').textContent='Acércate a una máquina o a la puerta para interactuar.';}
+function canMove(x,y){return x>=68&&x<=889&&y>=81&&y<=502;}
+function moveFrame(time){const dt=Math.min(.04,(time-lastFrame)/1000||0);lastFrame=time;
+ if(!$('game').hidden&&$('modalBack').hidden){let dx=0,dy=0;if(held.has('arrowup')||held.has('w')||held.has('up'))dy--;if(held.has('arrowdown')||held.has('s')||held.has('down'))dy++;if(held.has('arrowleft')||held.has('a')||held.has('left'))dx--;if(held.has('arrowright')||held.has('d')||held.has('right'))dx++;
+ if(!dx&&!dy&&playerState.target){const d=Math.hypot(playerState.target.x-playerState.x,playerState.target.y-playerState.y);if(d>6){dx=(playerState.target.x-playerState.x)/d;dy=(playerState.target.y-playerState.y)/d;}else playerState.target=null;}
+ const length=Math.hypot(dx,dy);playerState.moving=Boolean(length);if(length){dx/=length;dy/=length;playerState.dir=Math.atan2(dy,dx)+Math.PI/2;const nx=playerState.x+dx*170*dt,ny=playerState.y+dy*170*dt;if(canMove(nx,playerState.y))playerState.x=nx;if(canMove(playerState.x,ny))playerState.y=ny;playerState.step+=dt*13;}
+ nearObject=-1;let best=100;props.forEach((o,i)=>{const dist=Math.hypot(o.x-playerState.x,o.y-playerState.y);if(dist<105&&dist<best){nearObject=i;best=dist;}});
+ nearDoor=playerState.x>835&&Math.abs(playerState.y-304)<100;
+ $('proximity').textContent=nearObject>=0?'E · Examinar '+rooms[room].objects[nearObject][1]:nearDoor?(tasksDone[room].every(Boolean)?'E · Entrar en la siguiente sala':'E · Puerta bloqueada'):'Acércate a un objeto y pulsa E';
+ drawWorld();}
+ requestAnimationFrame(moveFrame);
+}
+window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e',' '].includes(key)&&!$('game').hidden&&$('modalBack').hidden){e.preventDefault();if(key==='e'||key===' '){if(!e.repeat)interact();}else{held.add(key);playerState.target=null;}}});
+window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>held.clear());
+canvas.addEventListener('pointerdown',e=>{if(!$('modalBack').hidden)return;const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*960,y=(e.clientY-r.top)/r.height*580;const obj=props.findIndex(p=>Math.hypot(p.x-x,p.y-y)<65);if(obj>=0&&nearObject===obj){inspect(obj);return;}if(x>890&&nearDoor){door();return;}playerState.target={x:Math.max(70,Math.min(886,x)),y:Math.max(83,Math.min(500,y))};canvas.focus({preventScroll:true});});
+document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const down=e=>{e.preventDefault();held.add(dir);playerState.target=null;};const up=e=>{e.preventDefault();held.delete(dir);};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,up));});
+$('touchInteract').addEventListener('click',interact);requestAnimationFrame(moveFrame);
+
+const now=()=>performance.now();
+const fmt=s=>Math.max(0,s).toFixed(2)+' s';
+function totalElapsed(){return sessionStart?(now()-sessionStart)/1000:0;}
+function updateClock(){if(!sessionStart||$('game').hidden)return;const s=Math.floor(totalElapsed());$('topClock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(active)$('liveTime').textContent=fmt((now()-challengeStart)/1000+challengePenalty);}
+function begin(){gameAudio.start();room=0;reportsUsed=Array(5).fill(false);solved=Array(5).fill(false);tasksDone=Array.from({length:5},()=>[false,false,false,false]);blockedTasks=Array.from({length:5},()=>[false,false,false,false]);attemptCounter=Array(5).fill(0);lastAttemptTask=Array(5).fill(-1);taskIndex=0;inventory=new Set();records=[];errors=0;hits=0;penalty=0;active=false;locked=false;round++;sessionStart=now();shuffleProps();resetPosition();$('intro').hidden=true;$('results').hidden=true;$('game').hidden=false;$('topClock').textContent='00:00';if(tick)clearInterval(tick);tick=setInterval(updateClock,90);render();}
+function render(){const r=rooms[room];$('room').dataset.room=room+1;drawWorld();$('roomHeading').textContent=r.name;$('roomTag').textContent=`SALA ${String(room+1).padStart(2,'0')} / 05`;$('story').textContent=r.desc;$('count').textContent=solved.filter(Boolean).length+' / 5';$('bar').style.width=solved.filter(Boolean).length*20+'%';$('nodes').replaceChildren();for(let i=0;i<5;i++){const n=document.createElement('div');n.className='node '+(solved[i]?'on':i===room?'current':'');n.textContent=solved[i]?'✓':i+1;n.title=rooms[i].short;$('nodes').append(n)}r.objects.forEach((o,i)=>{const suffix='ABCDE'[i],b=$('obj'+suffix);$('icon'+suffix).textContent=o[0];$('name'+suffix).textContent=o[1];b.classList.toggle('blocked-task',taskObjects.includes(i)&&taskBlocked(room,taskObjects.indexOf(i)));b.classList.toggle('done',(taskObjects.includes(i)&&tasksDone[room][taskObjects.indexOf(i)])||(o[3]==='item'&&reportsUsed[room]));b.onclick=()=>inspect(i)});$('door').classList.toggle('locked',!(solved[room]&&reportsUsed[room]));$('door').classList.toggle('done',solved[room]&&reportsUsed[room]);$('door').onclick=door;const inv=$('inventory');inv.replaceChildren();if(!inventory.size){const x=document.createElement('span');x.className='small';x.textContent='Vacío. Explora para encontrar pistas.';inv.append(x)}else for(const it of inventory){const x=document.createElement('span');x.className='item';x.textContent='📄 '+it;inv.append(x)}$('liveHits').textContent=hits;$('liveErrors').textContent=errors;$('livePen').textContent=penalty+' s';$('liveTime').textContent='0 s';$('sideMsg').textContent=(solved[room]&&reportsUsed[room])?'Acceso autorizado. ¡Pulsa la puerta para avanzar!':'Pruebas: '+tasksDone[room].filter(Boolean).length+'/4 · Estaciones bloqueadas: '+[0,1,2,3].filter(t=>taskBlocked(room,t)).length+' · Informe aplicado: '+(reportsUsed[room]?'sí':'no')+'. Investiga la ficha y supera las estaciones.';}
+function showModal(title,desc,kicker='EXPLORACIÓN'){active=false;$('modalBack').hidden=false;$('modalKicker').textContent=kicker;$('modalTitle').textContent=title;$('modalDesc').textContent=desc;$('puzzle').hidden=true;$('puzzle').replaceChildren();$('modalAlert').hidden=true;$('modalAction').hidden=true;$('modalAction').onclick=null;$('modalClose').textContent='Cerrar';$('modalClose').onclick=closeModal;$('modalClose').focus();}
+function closeModal(){round++;active=false;locked=false;$('modalBack').hidden=true;}
+$('modalClose').onclick=closeModal;
+function info(text){$('sideMsg').textContent=text;}
+function inspect(i){const o=rooms[room].objects[i];if(taskObjects.includes(i)){if(!reportsUsed[room]){showModal('INFORME NECESARIO','Antes de activar las estaciones debes encontrar, analizar y aplicar el informe de esta habitación. Busca el objeto 📁 y utiliza su información para habilitar las pruebas.','ACCESO A ESTACIONES');return;}taskIndex=taskObjects.indexOf(i);if(tasksDone[room][taskIndex]){showModal('Prueba completada','Ya has superado esta sala. Dirígete a la puerta para continuar.');return}if(taskBlocked(room,taskIndex)){showModal('ESTACIÓN BLOQUEADA','Has fallado esta prueba. Para volver a intentarla, debes realizar primero otra estación diferente de esta sala. Si solo queda esta prueba pendiente, se desbloquea automáticamente para evitar que te quedes atrapado.','BLOQUEO DE SEGURIDAD');return;}showModal(o[1],o[2],'SALA '+(room+1)+' · PRUEBA '+(taskIndex+1)+' / 4');$('modalAction').hidden=false;$('modalAction').textContent='Iniciar desafío →';$('modalAction').onclick=()=>startChallenge();return}if(o[3]==='item'){
+ const key='Sala '+(room+1)+': '+o[1];
+ showModal(reportsUsed[room]?'Informe ya aplicado':'Informe encontrado',o[2]+'\n\nEste documento contiene una pista para interpretar las pruebas de la sala. Para habilitar las estaciones, debes analizarlo y aplicarlo.','DOCUMENTACIÓN DEL LABORATORIO');
+ if(!reportsUsed[room]){
+  $('modalAction').hidden=false;
+  $('modalAction').textContent='Analizar y aplicar informe →';
+  $('modalAction').onclick=()=>{
+   reportsUsed[room]=true;inventory.add(key+' ✓');
+   $('modalAlert').hidden=false;$('modalAlert').className='alert success';
+   $('modalAlert').textContent='✓ INFORME APLICADO. Las cuatro estaciones de esta sala ya están habilitadas. Usa los datos del documento para resolverlas.';
+   $('modalAction').hidden=true;render();
+  };
+ }
+ return;
+}if(o[3]==='locked'){showModal(o[1],solved[room]?'La cerradura se ha desbloqueado. La puerta principal está lista.':'Acceso denegado. Completa primero la prueba de esta sala.','ACCESO');return}showModal(o[1],o[2]);}
+function door(){if(!tasksDone[room].every(Boolean)||!reportsUsed[room]){showModal('ACCESO DENEGADO','Para abrir la puerta debes analizar y aplicar el informe (📁) y superar las cuatro pruebas deportivas de esta sala. Estado: '+tasksDone[room].filter(Boolean).length+'/4 pruebas; informe '+(reportsUsed[room]?'aplicado':'pendiente')+'.','SISTEMA ÉPSILON');return}if(room===4){finish();return}room++;shuffleProps();resetPosition();render();}
+function startChallenge(){const myRound=++round;locked=true;active=false;challengeErrors=0;challengePenalty=0;selected=null;aim=50;power=0;$('modalKicker').textContent='SINCRONIZACIÓN';$('modalTitle').textContent='Preparando estímulo…';$('modalDesc').textContent='Espera a que se active la señal. Si intentas responder antes, recibirás +1 segundo de penalización.';$('puzzle').hidden=false;$('puzzle').replaceChildren();const b=document.createElement('button');b.className='btn';b.textContent='ESPERANDO SEÑAL · NO PULSAR';b.onclick=()=>{if(round!==myRound||!locked)return;challengePenalty++;penalty++;errors++;challengeErrors++;$('modalAlert').hidden=false;$('modalAlert').textContent='Anticipación detectada: +1 s y 1 error.';$('liveErrors').textContent=errors;$('livePen').textContent=penalty+' s';};$('puzzle').append(b);$('modalAction').hidden=true;$('modalClose').textContent='Cancelar prueba';const delay=1200+Math.random()*800;setTimeout(()=>{if(round!==myRound||$('modalBack').hidden)return;locked=false;active=true;challengeStart=now();$('modalAlert').hidden=true;buildChallenge();},delay);}
+function create(tag,attrs={},parent){const e=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='text')e.textContent=v;else if(k==='class')e.className=v;else e.setAttribute(k,v)});if(parent)parent.append(e);return e;}
+function submit(correct,reason){if(!active||locked)return;
+ const currentTask=taskIndex,previousTask=lastAttemptTask[room];
+ attemptCounter[room]++;
+ if(previousTask!==-1 && previousTask!==currentTask){blockedTasks[room][previousTask]=false;}
+ lastAttemptTask[room]=currentTask;
+ if(correct){gameAudio.success();blockedTasks[room][currentTask]=false;locked=true;active=false;hits++;const duration=(now()-challengeStart)/1000;records.push({name:rooms[room].short+' · '+(taskIndex+1),correct:1,errors:challengeErrors,time:duration,penalty:challengePenalty});tasksDone[room][taskIndex]=true;solved[room]=tasksDone[room].every(Boolean)&&reportsUsed[room];if(solved[room])inventory.add('Clave Épsilon '+(room+1));$('modalAlert').hidden=false;$('modalAlert').className='alert success';$('modalAlert').textContent='✓ PRUEBA SUPERADA. '+reason+(solved[room]?' ¡Las cuatro pruebas están completas! Puerta desbloqueada.':' Busca las demás estaciones de la sala.');$('modalAction').hidden=false;$('modalAction').textContent='Volver a la sala';$('modalAction').onclick=()=>{closeModal();render()};$('modalClose').textContent='Volver a la sala';$('modalClose').onclick=()=>{closeModal();render()};$('sideMsg').textContent=solved[room]?'¡Acceso desbloqueado!':'Quedan '+(4-tasksDone[room].filter(Boolean).length)+' pruebas.';}else{gameAudio.failure();errors++;challengeErrors++;blockedTasks[room][currentTask]=true;releaseIfNoAlternative();locked=true;active=false;
+ const elapsed=(now()-challengeStart)/1000;
+ records.push({name:rooms[room].short+' · '+(currentTask+1)+' (fallo)',correct:0,errors:1,time:elapsed,penalty:challengePenalty});
+ $('liveErrors').textContent=errors;$('modalAlert').hidden=false;$('modalAlert').className='alert';
+ $('modalAlert').textContent='✕ Respuesta incorrecta. '+(taskBlocked(room,currentTask)?'ESTACIÓN BLOQUEADA: intenta otra prueba distinta antes de repetirla.':'Esta es la única prueba pendiente, así que puedes volver a intentarla.')+' '+reason;
+ $('modalAction').hidden=false;$('modalAction').textContent='Volver a la sala';$('modalAction').onclick=()=>{closeModal();render()};
+ $('modalClose').textContent='Volver a la sala';$('modalClose').onclick=()=>{closeModal();render()};
+ } }
+function buildChallenge(){const box=$('puzzle');box.replaceChildren();$('modalAlert').hidden=true;$('modalAlert').className='alert';$('modalAction').hidden=true;const questions=[
+ {title:'CALIBRA LA FRECUENCIA CARDIACA',desc:'Un deportista ficticio de 20 años tiene FCmáx estimada = 220 − edad. Selecciona el intervalo correspondiente al 60–75 % de esa estimación.',opts:['120–150 pulsaciones/min','150–190 pulsaciones/min','90–110 pulsaciones/min'],right:0,why:'FCmáx estimada: 200. El 60 % es 120 y el 75 % es 150.'},
+ {title:'OPTIMIZA LA TRAYECTORIA',desc:'En un modelo ideal sin rozamiento, con velocidad inicial fija y misma altura de salida y llegada, ¿qué ángulo maximiza el alcance horizontal?',opts:['30°','45°','70°'],right:1,why:'En ese modelo simplificado, el máximo alcance se obtiene a 45°.'},
+ {title:'PROGRAMA LA CARGA',desc:'Una deportista tiene un 1RM de 100 kg. La sesión ficticia pide trabajar al 70 % del 1RM. ¿Qué carga configuras?',opts:['85 kg','60 kg','70 kg'],right:2,why:'70 % de 100 kg equivale a 70 kg.'},
+ {title:'ENCUENTRA LA LÍNEA LIBRE',desc:'El equipo azul avanza a la derecha. Un defensor bloquea el pase central. ¿Qué pase evita la interceptación?',opts:['Pase directo por el carril central','Pase al apoyo abierto por banda','Pase hacia un rival situado delante'],right:1,why:'La banda está libre; el defensor ocupa el carril central.'}
+ ];
+ if(taskIndex===2){buildPhysicalChallenge(box);return;}if(taskIndex!==0){buildExtraChallenge(box);return;}if(room<4){const q=questions[room];$('modalTitle').textContent=q.title;$('modalDesc').textContent=q.desc;if(room===3){const svg=create('svg',{viewBox:'0 0 500 170',style:'width:100%;height:auto;background:#175942;border-radius:10px;margin-bottom:12px'},box);svg.innerHTML='<path d="M250 5V165" stroke="#ffffff88" stroke-width="2"/><circle cx="250" cy="85" r="33" fill="none" stroke="#ffffff88"/><circle cx="95" cy="85" r="14" fill="#66b4ff" stroke="white" stroke-width="3"/><circle cx="330" cy="85" r="14" fill="#ff6e9c" stroke="white" stroke-width="3"/><circle cx="345" cy="145" r="14" fill="#66b4ff" stroke="white" stroke-width="3"/><path d="M95 85L330 85" stroke="#ffb66e" stroke-width="4" stroke-dasharray="8 6"/><path d="M95 85L345 145" stroke="#74ffe0" stroke-width="4" stroke-dasharray="8 6"/><text x="75" y="57" fill="white" font-size="12">Balón</text><text x="340" y="65" fill="white" font-size="12">Defensa</text><text x="360" y="150" fill="white" font-size="12">Banda</text>';}
+ const opts=create('div',{class:'options'},box);q.opts.forEach((text,i)=>{const b=create('button',{class:'option',text:(i+1)+' · '+text},opts);b.onclick=()=>submit(i===q.right,q.why);});}
+ else buildPrecision(box);
+}
+
+const extraQuestions=[
+ [
+  {title:'CONTROL DE INTENSIDAD',desc:'Durante una sesión continua de 30 minutos, un deportista mantiene 140 pulsaciones/min y su FCmáx estimada es 200. ¿A qué porcentaje aproximado trabaja?',opts:['70 %','85 %','55 %'],right:0,why:'140 dividido entre 200 equivale al 70 %.'},
+  {title:'ESCALA DE ESFUERZO',desc:'En una escala de esfuerzo percibido de 0 a 10, ¿qué valor representa un esfuerzo moderado, según la clasificación orientativa utilizada en esta misión?',opts:['0','4','10'],right:1,why:'En esta escala didáctica, 4 representa un esfuerzo moderado.'}
+ ],
+ [
+  {title:'PLATAFORMA DE FUERZAS',desc:'Dos saltos alcanzan la misma altura, pero uno necesita menos tiempo de contacto. ¿Cuál presenta mejor índice reactivo simplificado (altura/tiempo de contacto)?',opts:['El de más tiempo','Son iguales','El de menos tiempo'],right:2,why:'A igual altura, menos tiempo de contacto implica mayor cociente.'},
+  {title:'ANÁLISIS DE SALTO',desc:'En un modelo ideal, al duplicar la velocidad inicial vertical de despegue, ¿cómo cambia la altura máxima?',opts:['Se cuadruplica','Se duplica','No cambia'],right:0,why:'La altura es proporcional al cuadrado de la velocidad inicial vertical.'}
+ ],
+ [
+  {title:'RECUPERACIÓN ENTRE SERIES',desc:'En esta sesión de fuerza máxima el objetivo es mantener una producción de fuerza elevada en cada serie. ¿Qué descanso es más apropiado entre los propuestos?',opts:['10 segundos','3 minutos','20 segundos'],right:1,why:'Los descansos largos facilitan la recuperación entre esfuerzos máximos.'},
+  {title:'VOLUMEN DE ENTRENAMIENTO',desc:'Una deportista realiza 3 series de 8 repeticiones con 40 kg. ¿Qué tonelaje total moviliza?',opts:['320 kg','480 kg','960 kg'],right:2,why:'3 × 8 × 40 = 960 kg.'}
+ ],
+ [
+  {title:'SUPERIORIDAD OFENSIVA',desc:'En un 3 contra 2, el defensor central sale hacia el portador. ¿Qué acción suele aprovechar mejor el espacio liberado?',opts:['Pasar al compañero libre','Conducir hacia el defensor','Detener el ataque'],right:0,why:'El pase al compañero libre explota la superioridad.'},
+  {title:'SALIDA ANTE PRESIÓN',desc:'Un rival presiona la zona central y deja libre el carril exterior. ¿Qué decisión favorece una salida segura?',opts:['Pase forzado por el centro','Cambio de orientación hacia banda libre','Pase al defensor'],right:1,why:'Cambiar la orientación permite evitar la zona presionada.'}
+ ],
+ [
+  {title:'CONTROL DEL LANZAMIENTO',desc:'Para mejorar la precisión de un lanzamiento, ¿qué estrategia resulta más adecuada?',opts:['Mirar al suelo','Cambiar el objetivo en el último instante','Fijar la mirada en el objetivo y coordinar el gesto'],right:2,why:'La fijación visual y la coordinación favorecen el control del lanzamiento.'},
+  {title:'CALIBRACIÓN DEL SENSOR',desc:'Un sensor marca 12 cm de desviación y el margen máximo aceptado es 15 cm. ¿Es válido el lanzamiento?',opts:['Sí, está dentro del margen','No, supera el margen','Solo si llega a 20 cm'],right:0,why:'12 cm es inferior al límite de 15 cm.'}
+ ]
+];
+function buildExtraChallenge(box){
+ const q=extraQuestions[room][taskIndex===1?0:1];$('modalTitle').textContent=q.title;$('modalDesc').textContent=q.desc;
+ const opts=create('div',{class:'options'},box);
+ q.opts.forEach((text,i)=>{const b=create('button',{class:'option',text:(i+1)+' · '+text},opts);b.onclick=()=>submit(i===q.right,q.why);});
+}
+
+function buildPhysicalChallenge(box){
+ const titles=['GRAN FONDO · CONTRARRELOJ','LABORATORIO · SALTO COMPLETO','FUERZA · AUDITORÍA DE SENTADILLA','TÁCTICA · ROMPER LA PRESIÓN','FÚTBOL · TANDA DE DEFINICIÓN'];
+ $('modalTitle').textContent=titles[room];
+ const guides=[
+ 'Tres sectores: salida, subida y esprint. Alterna A/D sin repetir, gestiona el esfuerzo con ESPACIO y llega antes de los rivales. Si te fatigas, pierdes velocidad.',
+ 'SALTO VERTICAL · Mira primero la demostración. Mantén ESPACIO para flexionar y cargar, suéltalo para saltar y pulsa S durante el descenso para amortiguar. Completa dos saltos válidos. También hay controles con ratón.',
+ 'Observa a un deportista realizando tres sentadillas animadas en el gimnasio. Identifica el error técnico durante el movimiento y aplica una corrección.',
+ 'Minipartido de tres pases: todos los atacantes deben tocar el balón. Los seis jugadores se mueven; elige líneas libres y evita intercepciones.',
+ 'Marca dos de tres lanzamientos. Arrastra desde el balón hacia un hueco de la portería; la potencia depende de la distancia. El portero anticipa la dirección.'
+ ];
+ $('modalDesc').textContent=guides[room]+' Si fallas, la estación se bloquea según las reglas del escape room.';
+ const status=create('div',{class:'small',text:'Preparando simulador…'},box);
+ status.style.cssText='padding:9px 12px;background:#123746;border-radius:9px;margin:8px 0;color:#e7f9f4;font-weight:700';
+ const canvas=create('canvas',{width:'760',height:'390',style:'display:block;width:100%;height:auto;background:#122a38;border:1px solid #52768a;border-radius:13px;touch-action:none;margin:12px 0'},box);
+ const controls=create('div',{class:'options'},box);
+ const c=canvas.getContext('2d'),W=760,H=390;
+ let ended=false,raf=0,last=performance.now(),phase=0,drag=null,frame=0,feedback='',feedbackUntil=0,elapsed=0;
+ const state={distance:0,energy:100,rivals:[0,0,0],leg:-1,strokes:0,shots:0,goals:0,keeper:0,ball:null,pass:null,choice:-1,corrected:false,passTimer:0,stage:0,road:0,speed:0,cadence:0,pedalAngle:0,jump:{mode:'demo',charge:0,x:380,y:274,vx:0,vy:0,hold:false,land:false,quality:0,rep:0,demoTime:0,landTime:0,landingPose:0,landingOk:false,tip:'Observa la demostración y pulsa EMPEZAR.'},squatClock:0,passActors:null,passLast:0,passVisited:new Set([0]),passHolder:0,passCount:0,keeperDive:null,shotKick:0,penaltyAim:null,penaltyStage:'aim',penaltyClock:0};
+ function line(x,y,X,Y,col='#d4f7f4',w=3){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function circle(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function text(t,x,y,size=17,col='#effffa',align='left'){c.fillStyle=col;c.font=`700 ${size}px system-ui`;c.textAlign=align;c.fillText(t,x,y);c.textAlign='left'}
+ function button(label,fn){const b=create('button',{class:'option',text:label},controls);b.onclick=fn;return b}
+ function update(msg){status.textContent=msg}
+ function flash(msg){feedback=msg;feedbackUntil=performance.now()+950}
+ function done(ok,msg){if(ended||!active)return;ended=true;window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',onKeyUp);cancelAnimationFrame(raf);submit(ok,msg)}
+ function stageAdvance(){phase++;state.choice=-1;state.corrected=false;controls.replaceChildren();if(phase>=3){done(true,'Has completado las tres fases del simulador.');return}setup();}
+ function fail(msg){done(false,msg)}
+ function jumpStart(){const j=state.jump;if(j.mode==='demo'||j.mode==='ready'){j.mode='ready';j.demoTime=0;j.charge=0;j.land=false;j.tip='Mantén ESPACIO o el botón IMPULSO; suelta cuando estés preparado.';setup();}}
+ function jumpCharge(){const j=state.jump;if(j.mode==='ready'){j.mode='charging';j.hold=true;j.charge=0;}}
+ function jumpRelease(){const j=state.jump;if(j.mode!=='charging')return;j.hold=false;j.mode='air';j.vy=-(285+j.charge*1.1);j.land=false;j.landTime=0;j.tip='¡En el aire! Pulsa S durante el descenso para amortiguar.';}
+ function jumpLand(){const j=state.jump;if(j.mode==='air'&&j.vy>0){j.land=true;j.landTime=performance.now();j.tip='¡Rodillas flexionadas para aterrizar!';}}
+ function onKey(e){if(ended||!active||$('modalBack').hidden)return;const k=e.key.toLowerCase();if(room===1){if([' ','arrowdown','s','enter'].includes(k))e.preventDefault();if(k==='enter'&&state.jump.mode==='demo')jumpStart();else if(k===' '&&!e.repeat)jumpCharge();else if(k==='s'||k==='arrowdown')jumpLand();return;}if(room===0&&(k==='a'||k==='d'||k===' ')){e.preventDefault();if(e.repeat)return;if(k===' ')return recover();pedal(k==='a'?0:1)} }
+ function onKeyUp(e){if(room===1&&e.code==='Space')jumpRelease()}
+ function recover(){if(state.distance>=94)return;state.energy=Math.min(100,state.energy+9);flash('Respiración controlada: +9 de energía');}
+ function pedal(leg){if(ended||room!==0)return;if(leg===state.leg)return fail('Has repetido pierna: se ha roto la coordinación del pedaleo.');state.leg=leg;state.strokes++;const sector=state.distance<32?0:state.distance<68?1:2;const cost=[2.6,5.4,7.1][sector];state.energy=Math.max(0,state.energy-cost);const boost=(state.energy>22?4.2:1.5)*(sector===1?.77:sector===2?1.24:1);state.distance+=boost;state.cadence=Math.min(1.7,state.cadence+.32);state.speed=Math.min(1.8,state.speed+.22);flash(sector===2?'¡Esprint!':sector===1?'Subida: administra la energía':'Buen ritmo de salida');if(state.distance>=100){done(state.rivals.every(x=>x<100),'Has cruzado la meta '+(state.rivals.every(x=>x<100)?'antes que los rivales.':'después de un rival.'));}}
+ function setup(){controls.replaceChildren();if(room===0){button('A · PEDAL IZQUIERDO',()=>pedal(0));button('D · PEDAL DERECHO',()=>pedal(1));button('ESPACIO · RECUPERAR',recover);update('Sector 1/3 · Alterna A y D. El ritmo y la energía deciden la carrera.');}
+ if(room===1){const j=state.jump;if(j.mode==='demo'){button('▶ VER DEMOSTRACIÓN / EMPEZAR',jumpStart);update('Demostración: observa cómo se flexionan las piernas, se produce el impulso y se amortigua la caída. Pulsa EMPEZAR para practicar.');}else{const press=button('1 · MANTENER IMPULSO (ESPACIO)',()=>{});press.addEventListener('pointerdown',e=>{e.preventDefault();jumpCharge()});press.addEventListener('pointerup',jumpRelease);press.addEventListener('pointercancel',jumpRelease);press.addEventListener('pointerleave',jumpRelease);button('2 · SOLTAR / SALTAR',jumpRelease);button('3 · AMORTIGUAR (S)',jumpLand);update('Salto '+(j.rep+1)+'/2 · Mantén ESPACIO para cargar el impulso, suelta para despegar y pulsa S durante la bajada. También puedes usar los botones.');}}
+ if(room===2){const faults=['Rodilla en valgo','Tronco excesivamente inclinado','Talón despegado'];const fixes=[['Separar las rodillas siguiendo la línea del pie','Aumentar la carga'],['Controlar la posición del tronco y bracear','Redondear más la espalda'],['Mantener apoyo completo del pie','Elevar aún más los talones']];if(!state.corrected){update('Repetición '+(phase+1)+'/3 · Detecta el fallo técnico pulsando sobre el cuerpo.');}else{button(fixes[phase][0],stageAdvance);button(fixes[phase][1],()=>fail('La corrección propuesta no resuelve el error técnico.'));update('Repetición '+(phase+1)+'/3 · Elige la corrección técnica adecuada.');}}
+ if(room===3){
+ if(!state.passActors){state.passActors={attack:[{x:118,y:190},{x:410,y:105},{x:420,y:285}],def:[{x:290,y:160},{x:315,y:265},{x:520,y:205}]};state.passLast=performance.now();state.passVisited=new Set([0]);state.passHolder=0;state.passCount=0;}
+ update('MINIPARTIDO · 3 pases. Todos los atacantes deben tocar el balón. Haz clic en un compañero móvil y evita a los defensas.');}
+ if(room===4){state.penaltyStage='aim';state.penaltyAim=null;state.penaltyClock=0;update('Tiro '+(state.shots+1)+'/3 · Primero haz clic en la zona de la portería donde quieres tirar. Después pulsa para fijar la potencia de la barra. Necesitas 2 goles.');}}
+ function rider(x,y,shirt,cycle){c.save();c.translate(x,y);const a=Math.sin(cycle),b=Math.cos(cycle);for(const wx of [-28,29]){circle(wx,23,17,'#101e27');circle(wx,23,12,'#708b95');circle(wx,23,8,'#1c323e');for(let k=0;k<6;k++){const ang=cycle+k*Math.PI/3;line(wx,23,wx+10*Math.cos(ang),23+10*Math.sin(ang),'#d3e2e7',1)}}line(-28,23,0,-6,'#a7c9d3',4);line(0,-6,29,23,'#a7c9d3',4);line(-28,23,29,23,'#a7c9d3',3);line(0,-6,-2,23,'#a7c9d3',3);line(0,-6,13,-20,'#dbe5e9',3);line(13,-20,31,-20,'#dbe5e9',3);line(-13,-11,2,-11,'#15212b',4);line(-5,-24,10,-45,shirt,12);circle(14,-53,10,'#d89a73');c.fillStyle='#223849';c.beginPath();c.ellipse(13,-59,12,5,-.2,0,Math.PI*2);c.fill();line(7,-41,25,-27,'#d89a73',5);line(25,-27,31,-20,'#d89a73',5);const hip=[-5,-24],knee1=[-9+11*a,0+7*b],knee2=[-9-11*a,0-7*b];line(...hip,...knee1,'#25313b',8);line(...knee1,1+10*a,19+6*b,'#d89a73',6);line(...hip,...knee2,'#243642',7);line(...knee2,1-10*a,19-6*b,'#d89a73',6);c.restore()}
+ function athlete(x,y,squat=0,fault=0){
+ c.save();c.translate(x,y);const b=Math.max(0,Math.min(1,squat));
+ // Gimnasio: sombra de apoyo y anatomía articulada vista frontal, con barra solidaria al tronco.
+ c.fillStyle='#20323c66';c.beginPath();c.ellipse(0,324,94,11,0,0,Math.PI*2);c.fill();
+ const hipY=205+65*b, shoulderY=112+58*b, headY=72+58*b;
+ const lean=fault===1?43*b:9*b, torsoX=lean*.52;
+ const heelLift=fault===2?15*b:0;
+ const kL=-39+(fault===0?31*b:5*b),kR=39-(fault===0?31*b:5*b);
+ const ankleL=-43,ankleR=43,footY=311;
+ const skin=c.createLinearGradient(-60,0,60,0);skin.addColorStop(0,'#a96c50');skin.addColorStop(.45,'#e6ad86');skin.addColorStop(1,'#b47759');
+ const pants=c.createLinearGradient(-40,0,40,0);pants.addColorStop(0,'#142d3b');pants.addColorStop(.5,'#34566c');pants.addColorStop(1,'#172b38');
+ // Muslos y tibias: rodillas se desplazan adelante/adentro según error.
+ for(const side of [-1,1]){
+ const kneeX=side===-1?kL:kR;
+ const hipX=torsoX+side*19;
+ const ankleX=side===-1?ankleL:ankleR;
+ line(hipX,hipY,kneeX,270-10*b,pants,25);
+ circle(kneeX,270-10*b,11,'#36556a');
+ line(kneeX,270-10*b,ankleX,footY,skin,16);
+ line(ankleX,footY-heelLift,ankleX+side*19,footY+3,'#e7eef1',13);
+ if(fault===2&&b>.4){circle(ankleX,footY-heelLift,5,'#f3bb65');line(ankleX-14,footY+5,ankleX+10,footY+5,'#ffd17c',3);}
+ }
+ // Cadera, camiseta y hombros
+ c.fillStyle=pants;c.beginPath();c.ellipse(torsoX,hipY,31,20,0,0,Math.PI*2);c.fill();
+ const jersey=c.createLinearGradient(-35,0,35,0);jersey.addColorStop(0,'#08718a');jersey.addColorStop(.5,'#27b8d0');jersey.addColorStop(1,'#07677e');
+ c.fillStyle=jersey;c.beginPath();c.moveTo(torsoX-34,shoulderY);c.quadraticCurveTo(torsoX,shoulderY-12,torsoX+34,shoulderY);c.lineTo(torsoX+25,hipY-14);c.lineTo(torsoX-25,hipY-14);c.closePath();c.fill();
+ line(torsoX-4,shoulderY+12,torsoX-3,hipY-24,'#ffffff22',3);
+ // La barra y discos se mueven a la vez que los hombros durante toda la sentadilla.
+ const barY=shoulderY-8,barX=torsoX;
+ for(const side of [-1,1]){
+ const shoulderX=torsoX+side*30;
+ line(shoulderX,shoulderY+7,barX+side*51,barY+6,skin,14);
+ circle(barX+side*51,barY+6,7,skin);
+ }
+ line(barX-117,barY,barX+117,barY,'#d8e4e9',8);
+ for(const side of [-1,1]){
+ rect(barX+side*95-5,barY-23,10,46,'#23313d');
+ rect(barX+side*107-5,barY-29,12,58,'#121d27');
+ circle(barX+side*107,barY,12,'#394a55');
+ }
+ line(torsoX,shoulderY-3,torsoX,headY+20,skin,13);
+ c.fillStyle=skin; c.beginPath();c.ellipse(torsoX,headY,20,24,0,0,Math.PI*2);c.fill();
+ c.fillStyle='#252a2e';c.beginPath();c.ellipse(torsoX,headY-15,21,11,0,Math.PI,Math.PI*2);c.fill();
+ circle(torsoX-7,headY-1,1.8,'#263039');circle(torsoX+7,headY-1,1.8,'#263039');
+ // Referencias técnicas para facilitar identificar el fallo real durante el descenso.
+ if(b>.55){c.save();c.setLineDash([5,5]);if(fault===0){line(-42,260,-42,308,'#f6ba64',2);line(42,260,42,308,'#f6ba64',2)}
+ if(fault===1){line(0,105,0,209,'#f6ba64',2)}
+ if(fault===2){line(-69,318,-18,318,'#f6ba64',2);line(18,318,69,318,'#f6ba64',2)}
+ c.restore();}
+ c.restore()}
+ function playerFigure(x,y,shirt,t){circle(x,y-20,9,'#d6a07b');line(x,y-10,x,y+13,shirt,13);line(x,y+9,x-10+Math.sin(t)*5,y+26,'#273747',6);line(x,y+9,x+10-Math.sin(t)*5,y+26,'#273747',6);line(x,y-4,x-12,y+9,'#d6a07b',5);line(x,y-4,x+12,y+9,'#d6a07b',5)}
+ function penaltyPerson(x,y,kit,t,keeper=false,angle=0){
+ c.save();c.translate(x,y);c.rotate(angle);
+ const skin='#d7a17c',shorts=keeper?'#2d3645':'#172d45';
+ // Natural alternating leg gait and kicking stride, glove extension for keeper.
+ const stride=Math.sin(t)*14;
+ c.fillStyle='#162a31aa';c.beginPath();c.ellipse(0,28,20,5,0,0,Math.PI*2);c.fill();
+ line(-7,5,-10+stride,24,shorts,10);line(7,5,10-stride,24,shorts,10);
+ line(-10+stride,24,-12+stride*1.3,31,'#d9b391',6);
+ line(10-stride,24,12-stride*1.3,31,'#d9b391',6);
+ line(-12+stride*1.3,31,-4+stride*1.3,33,'#e9f2f1',5);
+ line(12-stride*1.3,31,20-stride*1.3,33,'#e9f2f1',5);
+ c.fillStyle=kit;c.beginPath();c.moveTo(-14,-24);c.lineTo(14,-24);c.lineTo(11,5);c.lineTo(-11,5);c.closePath();c.fill();
+ line(-14,-17,-20-Math.sin(t)*5,2,skin,7);line(14,-17,20+Math.sin(t)*5,2,skin,7);
+ if(keeper){circle(-21-Math.sin(t)*5,2,7,'#f8f3e6');circle(21+Math.sin(t)*5,2,7,'#f8f3e6')}
+ line(0,-24,0,-30,skin,8);circle(0,-42,12,skin);
+ c.fillStyle='#252a30';c.beginPath();c.ellipse(0,-49,12,5,0,Math.PI,Math.PI*2);c.fill();
+ c.restore();
+ }
+ // Portero específico: desplazamiento lateral con pasos cortos, rodillas estables y estirada progresiva.
+ function drawGoalkeeper(x,y,phase,diveProgress=0,diveDirection=1){
+  c.save();c.translate(x,y);
+  const dive=Math.max(0,Math.min(1,diveProgress));
+  const smooth=dive*dive*(3-2*dive);
+  const stride=Math.sin(phase)*5*(1-smooth);
+  const bent=4+smooth*7;
+  const skin='#d5a078',sock='#e6bf51',boot='#1d2d39';
+  // Sombra del portero sobre el césped.
+  c.fillStyle='#102e2b65';c.beginPath();c.ellipse(0,34,23+smooth*15,5,0,0,Math.PI*2);c.fill();
+  // Giro controlado del torso hacia la dirección de la estirada.
+  c.rotate(diveDirection*smooth*.95);
+  // Dos piernas con rodillas y tobillos separados; el desplazamiento no altera las proporciones.
+  const leftKnee={x:-10+stride*.5,y:10+bent};
+  const rightKnee={x:10-stride*.5,y:10+bent};
+  line(-8,1,leftKnee.x,leftKnee.y,'#2a3c52',11);
+  line(8,1,rightKnee.x,rightKnee.y,'#2a3c52',11);
+  line(leftKnee.x,leftKnee.y,-13+stride,30+smooth*4,sock,8);
+  line(rightKnee.x,rightKnee.y,13-stride,30+smooth*4,sock,8);
+  line(-13+stride,30+smooth*4,-4+stride,32+smooth*4,boot,6);
+  line(13-stride,30+smooth*4,22-stride,32+smooth*4,boot,6);
+  // Camiseta, cuello y cabeza.
+  c.fillStyle='#e6b64c';c.beginPath();c.moveTo(-15,-26);c.lineTo(15,-26);c.lineTo(12,4);c.lineTo(-12,4);c.closePath();c.fill();
+  line(0,-27,0,-32,skin,8);circle(0,-43,12,skin);
+  c.fillStyle='#27323b';c.beginPath();c.ellipse(0,-50,12,5,0,Math.PI,Math.PI*2);c.fill();
+  // Durante el desplazamiento los brazos acompañan suavemente; en la estirada se extienden juntos.
+  const extension=24+smooth*25;
+  const armY=-7-smooth*19;
+  line(-14,-19,-extension,armY,skin,8);
+  line(14,-19,extension,armY,skin,8);
+  // Guantes reconocibles, con palma y dedos.
+  for(const side of [-1,1]){
+    const gx=side*extension;
+    c.save();c.translate(gx,armY);c.rotate(side*smooth*.25);
+    c.fillStyle='#f4f6ef';c.beginPath();c.roundRect(-8,-7,16,15,4);c.fill();
+    c.fillStyle='#dce3e7';for(let k=-1;k<=1;k++)c.fillRect(k*4-1,-11,3,7);
+    c.restore();
+  }
+  c.restore();
+ }
+ function draw(dt){elapsed+=dt;frame++;c.clearRect(0,0,W,H);rect(0,0,W,H,'#173d48');
+ if(room===0){state.speed+=(state.cadence*1.3-state.speed)*Math.min(1,dt*2.5);state.cadence=Math.max(0,state.cadence-dt*.55);state.road+=state.speed*dt*145;state.pedalAngle+=dt*(3+state.speed*10);rect(0,0,W,152,'#91b4bb');rect(0,95,W,58,'#4d805b');for(let i=0;i<11;i++){let x=((i*105-state.road*.38)%840+840)%840-35;rect(x,104,7,54,'#655f4c');circle(x+3,99,23,'#286b4d')}rect(0,152,W,238,'#454f59');for(let j=0;j<4;j++){const y=184+j*52;line(0,y,W,y,'#ffffff30',2);for(let x=-100;x<W+100;x+=100){const xx=x-(state.road%100);line(xx,y+26,xx+44,y+26,'#f7e7b9',3)}}const all=[...state.rivals,state.distance],colors=['#eebd45','#da6565','#9bd3ee','#38e4b8'];all.forEach((d,i)=>{const x=70+d*5.8,y=200+i*46;rider(x,y,colors[i],state.pedalAngle*(i===3?1:1.15+i*.1))});rect(650,154,8,222,'#f3f2ec');for(let y=154;y<376;y+=18)rect(650,y,8,9,'#1b2229');text('META',657,142,18);text('DISTANCIA '+Math.floor(state.distance)+'%',20,32,20);text('ENERGÍA '+Math.round(state.energy)+'%',20,62,17);rect(155,46,180,14,'#304b55');rect(155,46,state.energy*1.8,14,state.energy>25?'#53d2a4':'#e86a59');text('SECTOR: '+(state.distance<32?'SALIDA':state.distance<68?'SUBIDA':'ESPRINT'),370,33,17);if(state.distance<100){state.rivals=state.rivals.map((v,i)=>v+dt*[10.2,10.8,11.3][i]);if(state.rivals.some(v=>v>=100))fail('Un rival ha llegado antes a meta. Debes mantener un ritmo de pedaleo mayor.');}}
+ else if(room===1){const j=state.jump;
+ // Sala deportiva con profundidad, cristaleras, iluminación y colchoneta.
+ const wall=c.createLinearGradient(0,0,0,285);wall.addColorStop(0,'#263c4b');wall.addColorStop(1,'#66808b');rect(0,0,W,282,wall);rect(0,282,W,108,'#56616a');
+ for(let i=0;i<9;i++){line(i*105,282,i*105-55,390,'#87949a55',1);line(0,298+i*15,W,298+i*15,'#a3adb322',1)}
+ for(let i=0;i<3;i++){rect(75+i*230,48,155,151,'#203b49');rect(82+i*230,55,141,136,'#91b5bd');rect(82+i*230,145,141,46,'#557e85');line(151+i*230,55,151+i*230,191,'#d3e4e6',4)}
+ rect(230,309,300,37,'#193b47');rect(239,307,282,18,'#29a6a0');rect(260,307,240,10,'#71cfc0');line(380,74,380,310,'#ffffff33',2);
+ if(j.mode==='demo'){j.demoTime+=dt;const cycle=j.demoTime%3.6;j.charge=cycle<1?cycle*70:cycle<1.6?70:0;j.y=cycle<1?274:cycle<1.6?274-(cycle-1)*115:cycle<2.3?205-(cycle-1.6)*35:cycle<3?180+(cycle-2.3)*134:274;}
+ if(j.mode==='charging')j.charge=Math.min(100,j.charge+dt*70);
+ if(j.mode==='air'){j.vy+=dt*850;j.y+=j.vy*dt;if(j.y>=274){j.y=274;j.mode='landing';j.landingPose=0;j.landingOk=j.charge>=22&&j.land;j.tip=j.landingOk?'¡Recepción amortiguada: rodillas y caderas flexionadas!':'Recepción rígida: faltó pulsar S durante el descenso.';}}
+ if(j.mode==='landing'){j.landingPose=Math.min(1,j.landingPose+dt*2.5);if(j.landingPose>=1){if(j.landingOk){j.rep++;flash('¡RECEPCIÓN ESTABLE!');if(j.rep>=2)done(true,'Dos saltos verticales controlados con impulso y amortiguación.');else{j.mode='ready';j.charge=0;j.land=false;j.landingPose=0;j.tip='¡Bien! Prepara el segundo salto.';setup()}}else fail('Recepción sin amortiguación. Pulsa S durante la bajada, antes de tocar el suelo.');}}
+ // Figura articulada: flexión de cadera/rodilla, brazos, ropa y sombras.
+ const crouch=j.mode==='charging'?j.charge/100*.34:j.mode==='demo'?Math.min(.34,j.charge/100*.34):j.mode==='air'?.07:j.mode==='landing'?(j.landingOk?.65:.08)*Math.sin(j.landingPose*Math.PI*.8):0;
+ const floorY=j.y+36;const shadowScale=Math.max(.35,1-(274-j.y)/180);c.save();c.globalAlpha=.25;c.fillStyle='#091e25';c.beginPath();c.ellipse(j.x,312,44*shadowScale,8*shadowScale,0,0,Math.PI*2);c.fill();c.restore();
+ c.save();c.translate(j.x,floorY);const hip=-65+44*crouch,shoulder=-132+29*crouch,head=-169+26*crouch;
+ // Zapatillas y piernas articuladas
+ for(const side of [-1,1]){const kneeX=side*(19+19*crouch),kneeY=-30+18*crouch;line(side*15,hip,kneeX,kneeY,'#1e303c',18);line(kneeX,kneeY,side*18,-8,'#d7a07d',14);line(side*18,-8,side*32,-5,'#f4f7f8',11)}
+ // Camiseta deportiva con contorno anatómico
+ c.fillStyle='#1bacc6';c.beginPath();c.moveTo(-24,shoulder);c.lineTo(24,shoulder);c.lineTo(17,hip);c.lineTo(-17,hip);c.closePath();c.fill();rect(-17,hip-11,34,14,'#223c50');
+ const armSwing=j.mode==='air'?-24:j.mode==='charging'?25:4;
+ line(-23,shoulder+8,-38,shoulder+41+armSwing,'#d8a07d',12);line(23,shoulder+8,38,shoulder+41+armSwing,'#d8a07d',12);
+ circle(0,head,18,'#d6a07d');c.fillStyle='#263746';c.beginPath();c.arc(0,head-7,18,Math.PI,Math.PI*2);c.fill();c.restore();
+ text(j.mode==='demo'?'DEMOSTRACIÓN':`SALTO ${Math.min(2,j.rep+1)}/2`,18,34,21);
+ text(j.mode==='demo'?'Observa la secuencia de movimiento':j.mode==='air'?'EN EL AIRE · pulsa S al bajar':j.mode==='landing'?(j.landingOk?'AMORTIGUANDO · RODILLAS FLEXIONADAS':'ATERRIZAJE RÍGIDO'):j.mode==='charging'?'CARGANDO IMPULSO':'PREPARA EL SALTO',18,64,15);
+ if(j.mode!=='demo'){rect(18,81,190,12,'#19333d');rect(18,81,Math.min(190,j.charge*1.9),12,'#5dd1b3');text('IMPULSO '+Math.round(j.charge)+'%',18,116,14)}
+ rect(0,355,W,35,'#132d39');text(j.mode==='demo'?'Demostración automática · pulsa EMPEZAR o INTRO':j.mode==='air'?'S / ↓ = amortiguar antes de tocar el suelo':'ESPACIO = mantener impulso y soltar para despegar',W/2,378,15,'#e9fbf5','center');
+ }
+ else if(room===2){state.squatClock+=dt;rect(0,0,W,285,'#465d66');rect(0,285,W,105,'#63737a');for(let x=0;x<W;x+=76){line(x,285,x+30,390,'#ffffff15',1)}rect(70,58,95,190,'#263c48');rect(585,58,100,190,'#263c48');rect(83,72,69,110,'#6e8b99');rect(596,72,76,110,'#6e8b99');rect(100,210,42,10,'#c4d3d6');rect(605,210,42,10,'#c4d3d6');text('REPETICIÓN '+(phase+1)+'/3',20,36,21);const squat=(1-Math.cos(state.squatClock*2.8))/2;athlete(390,0,squat,phase);if(state.corrected)text('ERROR IDENTIFICADO · ELIGE CORRECCIÓN',380,365,17,'#a2f1d6','center');else text(phase===2?'ERROR 3: OBSERVA LOS TALONES Y PULSA EN UNO DE ELLOS':'OBSERVA EL MOVIMIENTO Y PULSA EN LA ZONA CON ERROR',380,365,15,'#e9f7f3','center')}
+ else if(room===3){
+ // Campo de fútbol en perspectiva superior: los seis jugadores se mueven continuamente.
+ for(let k=0;k<8;k++)rect(0,k*49,W,49,k%2?'#217b51':'#2c8859');
+ c.strokeStyle='#e8f5e7aa';c.lineWidth=2;c.strokeRect(22,20,716,350);line(380,20,380,370,'#e8f5e7aa',2);
+ c.beginPath();c.arc(380,195,57,0,Math.PI*2);c.stroke();
+ const a=state.passActors.attack,d=state.passActors.def;
+ const time=elapsed;
+ // Desplazamientos suaves con cambios de dirección y separación útil entre compañeros.
+ a[0].x=132+30*Math.sin(time*.72);a[0].y=195+40*Math.sin(time*.83);
+ a[1].x=430+75*Math.sin(time*.62+.6);a[1].y=96+38*Math.sin(time*.91+.4);
+ a[2].x=442+68*Math.sin(time*.68+2.4);a[2].y=284+37*Math.sin(time*.88+1.2);
+ d[0].x=300+55*Math.sin(time*.93+1);d[0].y=150+49*Math.sin(time*1.13);
+ d[1].x=323+55*Math.sin(time*.88+2);d[1].y=252+47*Math.sin(time*1.09+1);
+ d[2].x=540+55*Math.sin(time*.8+.4);d[2].y=190+55*Math.sin(time*.92+2.2);
+ // Marcadores, líneas de pase e indicadores de posesión.
+ a.forEach((p,i)=>{playerFigure(p.x,p.y,'#42b6ec',time*8+i);text(String(i+1),p.x,p.y-35,14,'#ffffff','center');if(state.passVisited.has(i)){circle(p.x+18,p.y-24,6,'#a2f7be')}});
+ d.forEach((p,i)=>playerFigure(p.x,p.y,'#e46a61',time*7+i));
+ const holder=a[state.passHolder];if(!state.pass){circle(holder.x+17,holder.y+7,8,'#fff6df');
+ a.forEach((p,i)=>{if(i!==state.passHolder){line(holder.x+14,holder.y+6,p.x,p.y,'#ffffff42',1.5)}});
+ }else{
+ const ball=state.pass,progress=Math.min(1,(performance.now()-ball.at)/650);
+ const x=ball.sx+(ball.tx-ball.sx)*progress,y=ball.sy+(ball.ty-ball.sy)*progress-13*Math.sin(progress*Math.PI);
+ circle(x,y,8,'#fff6dc');
+ if(progress>=1){state.pass=null;if(ball.intercept){fail('¡Intercepción! El defensa cortó la trayectoria. Busca otro ángulo de pase.');}
+ else{state.passHolder=ball.i;state.passVisited.add(ball.i);state.passCount++;flash('¡PASE '+state.passCount+'/3!');if(state.passCount>=3){if(state.passVisited.size===3)done(true,'Tres pases completados y los tres atacantes han participado.');else fail('Has completado tres pases, pero no han tocado el balón los tres atacantes.');}}}
+ }
+ text('PASES '+state.passCount+'/3 · JUGADORES '+state.passVisited.size+'/3',20,35,19);
+ text('Haz clic en un atacante SIN balón · los defensas interceptan las trayectorias',20,374,14);
+ }
+  else {
+ // Penaltis frontales: portería al fondo, lanzador de espaldas.
+ for(let k=0;k<10;k++)rect(0,k*39,W,39,k%2?'#267a4b':'#2e8653');
+ c.strokeStyle='#f1f7ee';c.lineWidth=2;
+ c.beginPath();c.moveTo(20,390);c.lineTo(245,55);c.lineTo(515,55);c.lineTo(740,390);c.stroke();
+ c.strokeRect(255,44,250,151);
+ c.beginPath();c.arc(380,215,65,Math.PI,2*Math.PI);c.stroke();
+ // Fondo, red y marco frontal.
+ rect(229,57,302,157,'#183e40');
+ for(let yy=60;yy<211;yy+=15)line(231,yy,529,yy,'#dcefe568',1);
+ for(let xx=233;xx<529;xx+=16)line(xx,58,xx,212,'#dcefe568',1);
+ line(228,56,532,56,'#fff',9);line(228,56,228,216,'#fff',9);line(532,56,532,216,'#fff',9);
+ line(228,216,532,216,'#ffffff',4);
+ const t=elapsed*1.75+state.shots;
+ const keeperX=380+Math.sin(t)*88;
+ const keeperY=150;
+ const dive=state.keeperDive,ball=state.ball;
+ // Portero de frente, con desplazamientos cortos de pies; estirada hacia el destino.
+ if(dive){
+  // Estirada rasante: las botas permanecen cerca del césped y el cuerpo cae hacia un costado.
+  const dp=Math.min(1,(performance.now()-dive.at)/760);
+  const e=dp*dp*(3-2*dp),dir=Math.sign(dive.targetX-dive.startX)||1;
+  const diveExtent=dive.saved?1:.35;
+  const baseX=dive.startX+dir*22*e*diveExtent;
+  const hipX=baseX+dir*34*e*diveExtent,hipY=keeperY+7+15*e;
+  const shoulderX=hipX+dir*43*e*diveExtent,shoulderY=keeperY-18+30*e;
+  const headX=shoulderX+dir*10*e,headY=shoulderY-23+12*e;
+  let handX=shoulderX+dir*(27+27*e*diveExtent),handY=shoulderY-5+(dive.targetY-keeperY)*e*.32*diveExtent;
+  // Contacto físico únicamente en una parada, sincronizado con la llegada del balón.
+  if(dive.saved&&ball){
+   const contact=Math.max(0,Math.min(1,(dp-.43)/.25));
+   const ease=contact*contact*(3-2*contact);
+   handX+=(dive.contactX-handX)*ease;
+   handY+=(dive.contactY-handY)*ease;
+  }
+  // Sombra en el suelo: el cuerpo no flota ni gira sobre su centro.
+  c.fillStyle='#102e2b66';c.beginPath();c.ellipse(hipX,keeperY+47,43+37*e,5,0,0,Math.PI*2);c.fill();
+  // Pierna de apoyo y pierna que se extiende al caer, tobillos siempre bajos.
+  line(hipX-8,hipY,baseX-dir*5,keeperY+28,'#304055',11);
+  line(baseX-dir*5,keeperY+28,baseX-dir*15,keeperY+39,'#e7c55b',8);
+  line(baseX-dir*15,keeperY+39,baseX-dir*6,keeperY+42,'#25313c',6);
+  line(hipX+8,hipY,hipX-dir*13,keeperY+29,'#304055',11);
+  line(hipX-dir*13,keeperY+29,hipX+dir*4,keeperY+41,'#e7c55b',8);
+  line(hipX+dir*4,keeperY+41,hipX+dir*15,keeperY+42,'#25313c',6);
+  // Tronco inclinado progresivamente, cabeza y brazo que busca el balón.
+  line(hipX,hipY,shoulderX,shoulderY,'#e5b64b',26);
+  line(shoulderX,shoulderY,headX,headY+9,'#d5a078',9);
+  circle(headX,headY,12,'#d5a078');
+  line(shoulderX,shoulderY,handX,handY,'#d5a078',9);
+  circle(handX,handY,9,'#f7f7ef');
+  line(shoulderX-dir*6,shoulderY+4,shoulderX-dir*20,shoulderY+20,'#d5a078',8);
+  circle(shoulderX-dir*20,shoulderY+20,8,'#f7f7ef');
+ }else{
+  // Desplazamiento de pies corto y controlado antes del disparo.
+  drawGoalkeeper(keeperX,keeperY,t*2.2);
+ }
+
+ // Lanzador visto desde atrás, centrado y encarando la portería.
+ const shotProgress=ball?Math.min(1,(performance.now()-ball.at)/1200):0;
+ // Dos pasos suaves y alternos; después pie izquierdo plantado y golpeo con derecho.
+ const approach=ball?Math.min(1,shotProgress/.40):0;
+ const kickPhase=ball?Math.max(0,Math.min(1,(shotProgress-.36)/.18)):0;
+ const kick=Math.sin(kickPhase*Math.PI);
+ const step=ball?Math.sin(approach*Math.PI*3)*Math.sin(approach*Math.PI)*7:0;
+ const px=380,py=320-approach*73;
+ c.save();c.translate(px,py);
+ c.fillStyle='#173c34aa';c.beginPath();c.ellipse(0,36,25,5,0,0,Math.PI*2);c.fill();
+ // Ambas piernas avanzan coordinadamente, sin oscilaciones de gran amplitud.
+ const leftX=-12+step,rightX=12-step;
+ line(-10,8,leftX,28,'#233b55',12);
+ line(10,8,rightX+kick*9,28-kick*13,'#233b55',12);
+ line(leftX,28,leftX-1,38,'#c89b78',8);
+ line(rightX+kick*9,28-kick*13,rightX+kick*16,38-kick*22,'#c89b78',8);
+ line(leftX-1,38,leftX+9,40,'#f1f5f3',7);
+ line(rightX+kick*16,38-kick*22,rightX+kick*25,40-kick*22,'#f1f5f3',7);
+ rect(-19,-34,38,44,'#43bce8');rect(-16,-34,32,7,'#2d96c4');
+ line(-19,-25,-25+step*.15,3,'#c89b78',10);
+ line(19,-25,25-step*.15,3,'#c89b78',10);
+ circle(0,-49,15,'#c89b78');c.fillStyle='#242c32';c.beginPath();c.ellipse(0,-55,15,7,0,Math.PI,2*Math.PI);c.fill();
+ text('9',0,-8,17,'#ffffff','center');
+ c.restore();
+ if(!ball)circle(380,290,11,'#fff8e8');
+ text('GOLES '+state.goals+'/2 · TIROS '+state.shots+'/3',18,29,19);
+ if(state.penaltyStage==='aim'){
+  text('1. ELIGE LA DIRECCIÓN: PULSA EN LA PORTERÍA',380,251,18,'#fff','center');
+  if(state.penaltyAim){circle(state.penaltyAim.x,state.penaltyAim.y,9,'#f8df74')}
+ }else if(state.penaltyStage==='power'){
+  state.penaltyClock+=dt;
+  const strength=50+95*(.5+.5*Math.sin(state.penaltyClock*3.4-Math.PI/2));
+  state.penaltyPower=strength;
+  text('2. PULSA PARA FIJAR LA POTENCIA',380,252,18,'#fff','center');
+  rect(220,266,320,23,'#153b3b');
+  rect(224,270,312*(strength/145),15,strength>=75&&strength<=113?'#8de6a7':'#ed9b78');
+  line(224+312*75/145,267,224+312*75/145,291,'#ffffff',2);
+  line(224+312*113/145,267,224+312*113/145,291,'#ffffff',2);
+  text('SUAVE',219,306,12);text('FUERTE',489,306,12);
+  circle(state.penaltyAim.x,state.penaltyAim.y,9,'#ffe388');
+ }else if(ball){
+  const flight=Math.max(0,Math.min(1,(shotProgress-.39)/.61));
+  const reach=ball.power<75?Math.min(.65,ball.power/110):1;
+  const pos=flight*reach;
+  const bx=380+(ball.x-380)*pos;
+  // Los tiros altos pasan por encima del larguero (y siguen hacia el fondo).
+  const excess=Math.max(0,ball.power-113);
+  const by=290+(ball.y-290)*pos-excess*15*flight*flight;
+  const saveContact=ball.saved&&flight>=.68;
+  const shownX=saveContact?ball.contactX:bx;
+  const shownY=saveContact?ball.contactY:by;
+  const ballSize=saveContact?5:11-7*pos;
+  circle(shownX,shownY,ballSize,'#fff9e9');circle(shownX-1,shownY-1,1.5,'#39494b');
+  if(saveContact){text('¡PARADA!',380,230,18,'#ffe7a1','center')}
+  if(excess>0&&flight>.58){line(bx,Math.max(0,by+45),bx,Math.max(0,by+10),'#fff9e988',3);text('¡POR ENCIMA DEL LARGUERO!',380,228,18,'#ffe7a1','center')}
+  if(shotProgress>=1){
+   const success=ball.ok,reason=ball.reason;
+   state.ball=null;state.keeperDive=null;state.shots++;
+   if(success)state.goals++;
+   if(state.goals>=2)done(true,'Has marcado dos goles ante un portero en movimiento.');
+   else if(state.shots>=3)fail('No has marcado los dos goles necesarios.');
+   else{flash(success?'¡GOL!':reason);setup()}
+  }
+ }
+ }
+ if(feedback&&performance.now()<feedbackUntil)text(feedback,W/2,80,18,'#ffe29d','center');if(!ended&&active)raf=requestAnimationFrame(loop);}
+ function loop(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;draw(dt)}
+ function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+ canvas.addEventListener('pointerdown',e=>{if(ended||!active||room!==4)return;
+ const p=point(e);
+ if(state.penaltyStage==='aim'){
+  if(p.x<233||p.x>527||p.y<60||p.y>211){flash('Elige un punto dentro de la portería.');return}
+  state.penaltyAim={x:p.x,y:p.y};state.penaltyStage='power';state.penaltyClock=0;
+ }else if(state.penaltyStage==='power'){
+  const power=state.penaltyPower||50,aim=state.penaltyAim;
+  const currentX=380+Math.sin(elapsed*1.75+state.shots)*88;
+  const dx=aim.x-currentX,dy=aim.y-150;
+  // El guante alcanza solo balones que cruzan su zona de alcance real.
+  const reach=88, saved=Math.hypot(dx,dy)<reach;
+  const short=power<75,high=power>113;
+  const actualSave=!short&&!high&&saved;
+  const ok=!short&&!high&&!actualSave;
+  const reason=short?'¡EL BALÓN NO LLEGA!':high?'¡POR ENCIMA DEL LARGUERO!':saved?'¡PARADA CON EL GUANTE!':'¡GOL!';
+  state.keeperDive={at:performance.now(),startX:currentX,targetX:aim.x,targetY:aim.y,saved:actualSave,contactX:aim.x,contactY:aim.y};
+  state.ball={x:aim.x,y:aim.y,power,ok,reason,saved:actualSave,contactX:aim.x,contactY:aim.y,at:performance.now()};
+  state.penaltyStage='flight';
+ }
+ });
+ canvas.addEventListener('click',e=>{if(ended||!active)return;const p=point(e);if(room===2&&!state.corrected){const target=phase===0?[390,244]:phase===1?[421,181]:[347,307];if((phase===2&&(Math.hypot(p.x-347,p.y-307)<40||Math.hypot(p.x-433,p.y-307)<40))||Math.hypot(p.x-target[0],p.y-target[1])<42){state.corrected=true;setup()}else fail('No has identificado el error técnico de esta repetición.')}else if(room===3&&!state.pass){
+ const a=state.passActors.attack,d=state.passActors.def,holder=a[state.passHolder];
+ const i=a.findIndex((q,j)=>j!==state.passHolder&&Math.hypot(p.x-q.x,p.y-q.y)<38);
+ if(i>=0){
+ const target=a[i],sx=holder.x+17,sy=holder.y+7,tx=target.x,ty=target.y;
+ // Distancia mínima del defensor a la línea de pase, en el instante del golpeo.
+ const blocked=d.some(q=>{const dx=tx-sx,dy=ty-sy;const t=Math.max(0,Math.min(1,((q.x-sx)*dx+(q.y-sy)*dy)/(dx*dx+dy*dy)));return t>.12&&t<.91&&Math.hypot(q.x-(sx+t*dx),q.y-(sy+t*dy))<29;});
+ state.pass={i,sx,sy,tx,ty,intercept:blocked,at:performance.now()};
+ }
+ }});
+ const oldClose=$('modalClose').onclick;$('modalClose').onclick=()=>{ended=true;window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',onKeyUp);cancelAnimationFrame(raf);if(oldClose)oldClose()};
+ window.addEventListener('keydown',onKey);window.addEventListener('keyup',onKeyUp);setup();raf=requestAnimationFrame(loop);
+}
+function buildPrecision(box){
+ $('modalTitle').textContent='PETANCA · LANZAMIENTO DE PRECISIÓN';
+ $('modalDesc').textContent='Acerca tu bola metálica al boliche amarillo. Ajusta dirección y fuerza, observa cómo rueda y consigue que se detenga a menos de 28 cm (escala del campo).';
+ const wrap=create('div',{style:'max-width:680px;margin:0 auto'},box);
+ const cv=create('canvas',{width:680,height:320,style:'width:100%;height:auto;border-radius:14px;display:block;background:#b49b74;border:2px solid #e0c79a'},wrap);
+ const ctx=cv.getContext('2d');
+ const row1=create('div',{class:'slider-row',style:'margin-top:14px'},wrap);
+ create('label',{text:'Dirección'},row1);
+ const dir=create('input',{type:'range',min:-35,max:35,value:0,step:1,'aria-label':'Dirección de la petanca'},row1);
+ const dirText=create('output',{text:'0°'},row1);
+ const row2=create('div',{class:'slider-row'},wrap);
+ create('label',{text:'Fuerza'},row2);
+ const pow=create('input',{type:'range',min:0,max:100,value:60,step:1,'aria-label':'Fuerza de la petanca'},row2);
+ const powText=create('output',{text:'60 %'},row2);
+ const status=create('p',{text:'Selecciona dirección y fuerza. El boliche amarillo es el objetivo.',style:'font-weight:600;text-align:center'},wrap);
+ const fire=create('button',{class:'btn primary',text:'LANZAR BOLA DE PETANCA'},wrap);
+ fire.style.marginTop='10px';
+ let fired=false,animation=0,ballX=340,ballY=281,goalX=384,goalY=80,finalX=340,finalY=281,flight=0,settled=false,throwPhase=0;
+ function draw(){
+  ctx.clearRect(0,0,680,320);
+  ctx.fillStyle='#bba17a';ctx.fillRect(0,0,680,320);
+  // Textura de grava y límites de la pista.
+  for(let i=0;i<110;i++){let x=(i*139+31)%680,y=(i*71+13)%320;ctx.fillStyle=i%3?'#a78d6a':'#d4bb94';ctx.fillRect(x,y,3,2)}
+  ctx.strokeStyle='#f5e4c7';ctx.lineWidth=3;ctx.strokeRect(35,15,610,290);
+  ctx.strokeStyle='#e6d3ae';ctx.beginPath();ctx.arc(340,280,23,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#ffe05e';ctx.beginPath();ctx.arc(goalX,goalY,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8e651f';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff9e5';ctx.font='bold 13px sans-serif';ctx.fillText('BOLICHE',goalX+14,goalY-9);
+  if(!fired){const a=Number(dir.value)*Math.PI/180;ctx.setLineDash([8,7]);ctx.strokeStyle='#fff8d9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(340,280);ctx.lineTo(340+Math.sin(a)*210,280-Math.cos(a)*210);ctx.stroke();ctx.setLineDash([])}
+  // Deportista de perfil, con proporciones humanas, flexión de rodillas y lanzamiento por debajo del brazo.
+  const phase=throwPhase;
+  const crouch=phase<.42?Math.sin(phase/.42*Math.PI)*9:0;
+  const follow=phase>.42?Math.min(1,(phase-.42)/.36):0;
+  const hipX=267,hipY=237+crouch;
+  function limb(x1,y1,x2,y2,color,w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+  function oval(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+  // Piernas y zapatillas: una adelantada para estabilizar el lanzamiento.
+  limb(hipX-8,hipY,249,260,'#26374a',16);limb(249,260,242,284,'#c79671',11);
+  limb(hipX+8,hipY,281,263,'#26374a',16);limb(281,263,291,283,'#c79671',11);
+  oval(239,287,17,6,'#e8edf0');oval(293,287,17,6,'#e8edf0');
+  // Tronco con camiseta, cuello y cabeza con cabello.
+  ctx.fillStyle='#378ab1';ctx.beginPath();ctx.moveTo(251,hipY-56);ctx.lineTo(279,hipY-58);ctx.lineTo(284,hipY-4);ctx.lineTo(253,hipY-3);ctx.closePath();ctx.fill();
+  limb(267,hipY-55,268,hipY-67,'#c79671',11);oval(269,hipY-79,14,17,'#c79671');
+  ctx.fillStyle='#2b2927';ctx.beginPath();ctx.ellipse(267,hipY-88,14,8,-.18,Math.PI,2*Math.PI);ctx.fill();
+  // Brazo izquierdo acompaña y equilibra el cuerpo.
+  limb(253,hipY-47,243,hipY-28,'#c79671',10);limb(243,hipY-28,253,hipY-12,'#c79671',9);
+  // Brazo derecho realiza balanceo atrás, extensión y suelta hacia la pista.
+  const shoulderX=280,shoulderY=hipY-45;
+  const elbowX=phase<.42?300-16*Math.sin(phase/.42*Math.PI):302+15*follow;
+  const elbowY=phase<.42?hipY-19:hipY-19-30*follow;
+  const handX=phase<.42?315-14*Math.sin(phase/.42*Math.PI):317+24*follow;
+  const handY=phase<.42?hipY-3:hipY-3-70*follow;
+  limb(shoulderX,shoulderY,elbowX,elbowY,'#c79671',11);
+  limb(elbowX,elbowY,handX,handY,'#c79671',9);oval(handX,handY,6,6,'#c79671');
+  // Antes de soltar, la bola está realmente en la mano, no en el suelo.
+  const holding=!fired||phase<.42;
+  if(holding){ballX=handX+7;ballY=handY+2;}
+  if(!fired){ctx.fillStyle='#f8eed5';ctx.font='12px sans-serif';ctx.fillText('LANZADOR',217,112)}
+  if(!holding){ctx.fillStyle='#493f38';ctx.beginPath();ctx.ellipse(ballX+3,ballY+5,13,5,0,0,Math.PI*2);ctx.fill();}
+  const gr=ctx.createRadialGradient(ballX-5,ballY-5,2,ballX,ballY,14);gr.addColorStop(0,'#f7f9f9');gr.addColorStop(.55,'#a8b5bb');gr.addColorStop(1,'#52626a');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(ballX,ballY,12,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#edf3f3';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ballX,ballY,8,.5,2.5);ctx.stroke();
+  if(settled){ctx.strokeStyle='#fff8dc';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ballX,ballY);ctx.lineTo(goalX,goalY);ctx.stroke();ctx.setLineDash([])}
+ }
+ dir.oninput=()=>{dirText.textContent=dir.value+'°';draw()};
+ pow.oninput=()=>{powText.textContent=pow.value+' %';draw()};
+ draw();
+ fire.onclick=()=>{
+  if(fired)return;
+  fired=true;fire.disabled=true;dir.disabled=true;pow.disabled=true;
+  const angle=Number(dir.value)*Math.PI/180,force=Number(pow.value);
+  // Distancia progresiva y desviación lateral, sin resultado predeterminado.
+  const distance=force*3.25;
+  finalX=340+Math.sin(angle)*distance;finalY=280-Math.cos(angle)*distance;
+  const begin=performance.now();
+  function animate(now){
+   if(!document.body.contains(cv))return;
+   const t=Math.min(1,(now-begin)/2200);throwPhase=Math.min(1,t/.35);
+   const travel=Math.max(0,Math.min(1,(t-.147)/.853));
+   const e=1-Math.pow(1-travel,2.3);
+   if(t>=.147){ballX=340+(finalX-340)*e;ballY=280+(finalY-280)*e-32*Math.sin(Math.PI*travel)*Math.pow(1-travel,.5);}
+   draw();
+   if(t<1){animation=requestAnimationFrame(animate);return}
+   settled=true;draw();
+   const distanceToJack=Math.hypot(finalX-goalX,finalY-goalY);
+   status.textContent='Distancia al boliche: '+Math.round(distanceToJack)+' cm (escala del campo).';
+   const ok=distanceToJack<=28;
+   setTimeout(()=>{if(document.body.contains(cv))submit(ok,ok?'¡Excelente lanzamiento de petanca! Bola muy próxima al boliche.':'La bola ha quedado demasiado lejos del boliche. Ajusta mejor la dirección y la fuerza en otro intento.');},850);
+  }
+  animation=requestAnimationFrame(animate);
+ };
+}
+function finish(){clearInterval(tick);round++;active=false;$('game').hidden=true;$('results').hidden=false;$('topClock').textContent='ESCAPE';$('finalHits').textContent=hits;$('finalErrors').textContent=errors;const avg=records.reduce((s,r)=>s+r.time+r.penalty,0)/(records.length||1);$('finalAvg').textContent=fmt(avg);$('resultsRows').replaceChildren();records.forEach(r=>{const tr=create('tr',{},$('resultsRows'));[r.name,String(r.correct),String(r.errors),fmt(r.time),r.penalty+' s'].forEach(v=>create('td',{text:v},tr));});$('finalDetails').textContent='Tiempo total de exploración: '+fmt(totalElapsed())+' · Anticipaciones y penalizaciones: '+penalty+' s · Tiempo medio calculado sobre los intentos registrados (incluidos fallos).';}
+$('start').onclick=begin;$('restart').onclick=()=>{ $('modalClose').onclick=closeModal;begin();};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modalBack').hidden){if(!active)closeModal();}});
+
+</script></body></html>

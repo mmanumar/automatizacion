@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memoria visual | Reto de figuras</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #667085;
+    --accent: #5b5ce2;
+    --accent-dark: #4445c7;
+    --line: #e2e7f0;
+    --good: #16865c;
+    --bad: #c43d4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 24px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--ink); background: radial-gradient(circle at top, #e8eaff, var(--bg) 48%);
+    display: flex; justify-content: center; align-items: center;
+  }
+  .app { width: min(850px, 100%); }
+  header { text-align: center; margin-bottom: 20px; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 7px 0 8px; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .subtitle { margin: 0 auto; max-width: 600px; color: var(--muted); line-height: 1.5; }
+  .card {
+    background: var(--card); border: 1px solid rgba(226,231,240,.9);
+    border-radius: 22px; padding: clamp(18px, 4vw, 32px);
+    box-shadow: 0 18px 55px rgba(37, 46, 90, .10);
+  }
+  .topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .pill { background: #f0f0ff; color: var(--accent-dark); padding: 7px 12px; border-radius: 99px; font-size: .86rem; font-weight: 750; }
+  .progress { height: 8px; background: #edf0f6; border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+  .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #7778ff, #45b8ad); transition: width .25s ease; }
+  .instructions { color: var(--muted); line-height: 1.55; }
+  .btn {
+    border: 0; border-radius: 12px; background: var(--accent); color: white;
+    padding: 12px 19px; font-size: 1rem; font-weight: 750; cursor: pointer;
+    box-shadow: 0 7px 15px rgba(91,92,226,.22); transition: transform .12s, background .12s;
+  }
+  .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .btn:focus-visible, .shape-option:focus-visible { outline: 3px solid #9b9cff; outline-offset: 3px; }
+  .btn.secondary { background: #eef0f7; color: var(--ink); box-shadow: none; }
+  .center { text-align: center; }
+  .memory-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+    margin: 22px 0;
+  }
+  .tile {
+    min-height: 130px; border-radius: 16px; background: #f8f9fc; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shape { width: 54px; height: 54px; display: block; }
+  .circle { border-radius: 50%; }
+  .square { border-radius: 8px; }
+  .triangle { width: 0; height: 0; border-left: 29px solid transparent; border-right: 29px solid transparent; border-bottom: 54px solid var(--shape-color); }
+  .diamond { width: 42px; height: 42px; transform: rotate(45deg); border-radius: 5px; }
+  .hexagon { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+  .pentagon { clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%); }
+  .oval { border-radius: 50%; transform: scaleX(1.3); }
+  .parallelogram { transform: skew(-22deg); border-radius: 4px; }
+  .cross { position: relative; background: transparent !important; }
+  .cross::before { content: ""; position: absolute; left: 35%; top: 0; width: 30%; height: 100%; background: var(--shape-color); border-radius: 3px; }
+  .cross::after { content: ""; position: absolute; left: 0; top: 35%; width: 100%; height: 30%; background: var(--shape-color); border-radius: 3px; }
+  .star { font-size: 60px; line-height: 1; }
+  .memory-timer { font-size: 1rem; color: var(--muted); font-weight: 700; }
+  .choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+  .shape-option {
+    position: relative; min-height: 130px; border: 2px solid var(--line); border-radius: 16px;
+    background: #fff; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; padding: 10px 5px;
+    color: var(--muted); font-weight: 700;
+  }
+  .shape-option.selected { border-color: var(--accent); background: #f3f3ff; color: var(--accent-dark); }
+  .shape-option.selected::after {
+    content: "✓"; position: absolute; top: 7px; right: 9px; width: 23px; height: 23px;
+    display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: white; font-size: .85rem;
+  }
+  .shape-option .shape { width: 43px; height: 43px; }
+  .shape-option .triangle { border-left-width: 23px; border-right-width: 23px; border-bottom-width: 43px; }
+  .shape-option .star { font-size: 48px; }
+  .shape-option .diamond { width: 34px; height: 34px; }
+  .shape-option .cross { width: 43px; height: 43px; }
+  .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0; }
+  .stat { background: #f7f8fc; border: 1px solid var(--line); border-radius: 15px; padding: 17px 10px; text-align: center; }
+  .stat strong { display: block; font-size: 1.8rem; }
+  .stat span { color: var(--muted); font-size: .9rem; }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+  .feedback { border-radius: 12px; padding: 12px 15px; background: #f0faf5; color: #176647; line-height: 1.45; }
+  .hidden { display: none !important; }
+  .record { margin-top: 20px; }
+  .record h2 { font-size: 1.05rem; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 750; }
+  .empty { color: var(--muted); font-size: .92rem; }
+  @media (max-width: 620px) {
+    body { padding: 13px; align-items: flex-start; }
+    .memory-grid, .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile, .shape-option { min-height: 105px; }
+    .stats { gap: 7px; }
+    .stat strong { font-size: 1.45rem; }
+    th, td { padding: 9px 5px; font-size: .82rem; }
+  }
+</style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+<main class="app">
+  <header>
+    <div class="eyebrow">Entrenamiento cognitivo</div>
+    <h1>Reto de memoria visual</h1>
+    <p class="subtitle">Observa las figuras, memoriza cuáles aparecen y selecciónalas cuando desaparezcan.</p>
+  </header>
+
+  <section class="card">
+    <div class="topline">
+      <span class="pill" id="phasePill">Listo para empezar</span>
+      <span class="memory-timer" id="timerLabel">5 figuras · 5 segundos</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <div id="intro" class="center">
+      <h2>¿Cuánto puedes recordar?</h2>
+      <p class="instructions">Verás cinco figuras de distintos colores durante unos segundos. Después aparecerán diez opciones. Selecciona las cinco figuras que has visto y pulsa «Comprobar respuestas».</p>
+      <p class="instructions"><strong>Consejo:</strong> intenta recordar tanto la forma como el color.</p>
+      <button class="btn" id="startBtn">Comenzar reto</button>
+    </div>
+
+    <div id="memorize" class="hidden center">
+      <h2>¡Memoriza las figuras!</h2>
+      <p class="instructions">Observa las cinco figuras antes de que termine el tiempo.</p>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <p class="memory-timer" id="countdown">Quedan 5 segundos</p>
+    </div>
+
+    <div id="select" class="hidden center">
+      <h2>¿Qué figuras recuerdas?</h2>
+      <p class="instructions">Selecciona las cinco figuras que aparecieron. Puedes cambiar tu selección antes de comprobar.</p>
+      <div class="choices" id="choicesGrid"></div>
+      <p id="selectionCount" class="memory-timer">Seleccionadas: 0 de 5</p>
+      <div class="actions">
+        <button class="btn" id="checkBtn">Comprobar respuestas</button>
+      </div>
+    </div>
+
+    <div id="results" class="hidden center">
+      <h2 id="resultTitle">Resultado del reto</h2>
+      <p id="resultMessage" class="instructions"></p>
+      <div class="stats">
+        <div class="stat"><strong id="scoreValue">0%</strong><span>Puntuación</span></div>
+        <div class="stat"><strong id="hitsValue" class="good">0</strong><span>Aciertos</span></div>
+        <div class="stat"><strong id="errorsValue" class="bad">0</strong><span>Errores</span></div>
+      </div>
+      <div id="feedback" class="feedback"></div>
+      <div class="actions">
+        <button class="btn" id="againBtn">Volver a jugar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card record">
+    <div class="topline">
+      <h2 style="margin:0">Registro de resultados</h2>
+      <button class="btn secondary" id="clearBtn" type="button">Borrar registro</button>
+    </div>
+    <p class="empty" id="emptyRecord">Tus resultados aparecerán aquí cuando completes un reto.</p>
+    <div style="overflow-x:auto">
+      <table id="recordTable" class="hidden">
+        <thead><tr><th>Intento</th><th>Puntuación</th><th>Aciertos</th><th>Errores</th></tr></thead>
+        <tbody id="recordBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const shapes = [
+    { type: "circle", name: "Círculo", color: "#f04f78" },
+    { type: "square", name: "Cuadrado", color: "#3285e8" },
+    { type: "triangle", name: "Triángulo", color: "#f3a62b" },
+    { type: "diamond", name: "Rombo", color: "#20a987" },
+    { type: "star", name: "Estrella", color: "#9b62d8" },
+    { type: "hexagon", name: "Hexágono", color: "#20a987" },
+    { type: "pentagon", name: "Pentágono", color: "#f04f78" },
+    { type: "oval", name: "Óvalo", color: "#3285e8" },
+    { type: "parallelogram", name: "Paralelogramo", color: "#f3a62b" },
+    { type: "cross", name: "Cruz", color: "#9b62d8" }
+  ];
+  const $ = id => document.getElementById(id);
+  const panels = ["intro", "memorize", "select", "results"];
+  let target = [], selected = new Set(), round = 0, record = [], countdownInterval = null;
+  let memorizationSeconds = 5;
+
+  function shuffle(items) {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function showPanel(id) {
+    panels.forEach(panel => $(panel).classList.toggle("hidden", panel !== id));
+  }
+  function iconFor(item, small = false) {
+    if (item.type === "star") {
+      const star = document.createElement("span");
+      star.className = "shape star";
+      star.style.color = item.color;
+      star.textContent = "★";
+      return star;
+    }
+    const shape = document.createElement("span");
+    shape.className = "shape " + item.type;
+    shape.style.setProperty("--shape-color", item.color);
+    if (item.type === "triangle") {
+      shape.style.borderBottomColor = item.color;
+      shape.style.borderLeftColor = "transparent";
+      shape.style.borderRightColor = "transparent";
+    } else {
+      shape.style.backgroundColor = item.color;
+    }
+    shape.setAttribute("aria-hidden", "true");
+    return shape;
+  }
+  function drawMemoryFigures() {
+    const grid = $("memoryGrid");
+    grid.innerHTML = "";
+    target.forEach(item => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.appendChild(iconFor(item));
+      grid.appendChild(tile);
+    });
+  }
+  function drawChoices() {
+    const grid = $("choicesGrid");
+    grid.innerHTML = "";
+    shapes.forEach((item, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "shape-option";
+      button.setAttribute("aria-label", item.name + ", color " + item.color);
+      button.setAttribute("aria-pressed", "false");
+      button.appendChild(iconFor(item, true));
+      const label = document.createElement("span");
+      const colorNames = {
+        "#f04f78": "Rosa",
+        "#3285e8": "Azul",
+        "#f3a62b": "Naranja",
+        "#20a987": "Verde",
+        "#9b62d8": "Morado"
+      };
+      label.textContent = `${item.name} ${colorNames[item.color] || ""}`;
+      button.appendChild(label);
+      const colorDot = document.createElement("span");
+      colorDot.style.cssText = `width:10px;height:10px;border-radius:50%;background:${item.color};display:block`;
+      colorDot.setAttribute("aria-hidden", "true");
+      button.appendChild(colorDot);
+      button.addEventListener("click", () => {
+        if (selected.has(index)) selected.delete(index);
+        else if (selected.size < 5) selected.add(index);
+        updateSelection();
+      });
+      grid.appendChild(button);
+    });
+    updateSelection();
+  }
+  function updateSelection() {
+    [...$("choicesGrid").children].forEach((button, index) => {
+      const active = selected.has(index);
+      button.classList.toggle("selected", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    $("selectionCount").textContent = `Seleccionadas: ${selected.size} de 5`;
+    $("checkBtn").disabled = selected.size !== 5;
+    $("checkBtn").style.opacity = selected.size !== 5 ? ".55" : "1";
+    $("checkBtn").style.cursor = selected.size !== 5 ? "not-allowed" : "pointer";
+  }
+  function startRound() {
+    clearInterval(countdownInterval);
+    selected = new Set();
+    target = shuffle(shapes).slice(0, 5);
+    drawMemoryFigures();
+    $("phasePill").textContent = "Fase 1 · Memorización";
+    $("timerLabel").textContent = `Tiempo de observación: ${memorizationSeconds} segundo${memorizationSeconds === 1 ? "" : "s"}`;
+    $("progressBar").style.width = "0%";
+    showPanel("memorize");
+    let remaining = memorizationSeconds;
+    if (remaining === 0) {
+      $("countdown").textContent = "¡Reto sin tiempo de memorización!";
+      $("progressBar").style.width = "100%";
+      setTimeout(() => {
+        $("phasePill").textContent = "Fase 2 · Selección";
+        $("timerLabel").textContent = "Elige 5 figuras";
+        drawChoices();
+        showPanel("select");
+      }, 700);
+      return;
+    }
+    $("countdown").textContent = remaining === 1 ? "Queda 1 segundo" : `Quedan ${remaining} segundos`;
+    countdownInterval = setInterval(() => {
+      remaining--;
+      $("countdown").textContent = remaining > 0
+        ? (remaining === 1 ? "Queda 1 segundo" : `Quedan ${remaining} segundos`)
+        : "¡Tiempo!";
+      $("progressBar").style.width = `${((memorizationSeconds - remaining) / memorizationSeconds) * 100}%`;
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        setTimeout(() => {
+          $("phasePill").textContent = "Fase 2 · Selección";
+          $("timerLabel").textContent = "Elige 5 figuras";
+          $("progressBar").style.width = "100%";
+          drawChoices();
+          showPanel("select");
+        }, 250);
+      }
+    }, 1000);
+  }
+  function checkAnswers() {
+    if (selected.size !== 5) return;
+    const targetKeys = new Set(target.map(item => shapes.findIndex(s => s.type === item.type && s.color === item.color)));
+    let hits = 0;
+    selected.forEach(index => { if (targetKeys.has(index)) hits++; });
+    const errors = 5 - hits;
+    const score = Math.round((hits / 5) * 100);
+    round++;
+    record.unshift({ round, score, hits, errors });
+    if (score === 100) {
+      memorizationSeconds = Math.max(0, memorizationSeconds - 1);
+    } else {
+      memorizationSeconds = 5;
+    }
+    $("scoreValue").textContent = score + "%";
+    $("hitsValue").textContent = hits;
+    $("errorsValue").textContent = errors;
+    $("resultTitle").textContent = score === 100 ? "¡Memoria excelente!" : score >= 60 ? "¡Buen trabajo!" : "¡Sigue practicando!";
+    $("resultMessage").textContent = `Has recordado correctamente ${hits} de las 5 figuras que aparecieron.`;
+    const colorNames = {
+      "#f04f78": "Rosa",
+      "#3285e8": "Azul",
+      "#f3a62b": "Naranja",
+      "#20a987": "Verde",
+      "#9b62d8": "Morado"
+    };
+    const targetIndexes = target.map(item =>
+      shapes.findIndex(s => s.type === item.type && s.color === item.color)
+    );
+    const missed = target
+      .map((item, index) => ({ item, position: index + 1, optionIndex: targetIndexes[index] }))
+      .filter(entry => !selected.has(entry.optionIndex));
+    const wrongSelections = [...selected]
+      .filter(index => !targetKeys.has(index))
+      .map(index => shapes[index]);
+
+    if (score === 100) {
+      $("feedback").textContent = "¡Perfecto! Has identificado todas las figuras y sus colores.";
+    } else {
+      const missedText = missed.length
+        ? "Figuras que no seleccionaste: " + missed.map(entry =>
+            `puesto ${entry.position}: ${entry.item.name} ${colorNames[entry.item.color] || ""}`
+          ).join("; ") + "."
+        : "";
+      const wrongText = wrongSelections.length
+        ? " Selecciones incorrectas: " + wrongSelections.map(item =>
+            `${item.name} ${colorNames[item.color] || ""}`
+          ).join("; ") + "."
+        : "";
+      $("feedback").textContent =
+        `Has tenido ${hits} acierto${hits !== 1 ? "s" : ""} y ${errors} error${errors !== 1 ? "es" : ""}. ` +
+        missedText + wrongText;
+    }
+    $("phasePill").textContent = "Resultado";
+    $("timerLabel").textContent = "Reto completado";
+    $("progressBar").style.width = "100%";
+    renderRecord();
+    showPanel("results");
+  }
+  function renderRecord() {
+    $("recordBody").innerHTML = "";
+    record.forEach(item => {
+      const tr = document.createElement("tr");
+      [item.round, item.score + "%", item.hits, item.errors].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      $("recordBody").appendChild(tr);
+    });
+    $("emptyRecord").classList.toggle("hidden", record.length > 0);
+    $("recordTable").classList.toggle("hidden", record.length === 0);
+  }
+  $("startBtn").addEventListener("click", startRound);
+  $("checkBtn").addEventListener("click", checkAnswers);
+  $("againBtn").addEventListener("click", startRound);
+  $("clearBtn").addEventListener("click", () => { record = []; round = 0; renderRecord(); });
+  renderRecord();
+})();
+</script>
+</body>
+</html>
