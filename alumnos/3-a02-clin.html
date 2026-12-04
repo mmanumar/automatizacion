@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAFYD AI Clinic — Prescripción Clínica Semanal (Lunes–Domingo)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        .chip-checkbox:checked + .chip-label {
+            background-color: #2563eb; color: #ffffff; border-color: #2563eb;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+        }
+        .audit-mode-active .editable-section {
+            outline: 2px dashed #f59e0b; background-color: #fffbeb !important;
+            border-radius: 0.5rem; padding: 0.35rem 0.5rem; transition: all 0.2s ease;
+        }
+        .audit-mode-active .editable-section:focus {
+            outline: 2px solid #d97706; background-color: #ffffff !important;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @media print { .no-print { display: none !important; } body { background: #ffffff; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased"><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1A: PANTALLA DE ACCESO (INICIAR SESIÓN / CREAR CUENTA / DEMO)   -->
+    <!-- ===================================================================== -->
+    <section id="view-auth" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-blue-50/50 to-emerald-50/40">
+        <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md mb-3">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">CAFYD AI Clinic</h1>
+                <p class="text-xs text-slate-500 font-medium mt-1">Prescripción Clínica de Ejercicio · Ciclo Semanal Lunes–Domingo</p>
+            </div>
+
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
+                <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">Iniciar Sesión</button>
+                <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Crear Cuenta</button>
+            </div>
+
+            <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+            <form id="form-login" class="space-y-4">
+                <div>
+                    <label for="login-user" class="block text-xs font-semibold text-slate-700 mb-1">Usuario</label>
+                    <input type="text" id="login-user" required placeholder="Ej. grad.cafyd" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label for="login-pass" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">Entrar al Hub Clínico</button>
+            </form>
+
+            <form id="form-register" class="hidden space-y-3.5">
+                <div>
+                    <label for="reg-fullname" class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo del profesional</label>
+                    <input type="text" id="reg-fullname" required placeholder="Ej. Álvaro Ruiz (Graduado CAFYD)" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label for="reg-user" class="block text-xs font-semibold text-slate-700 mb-1">Usuario</label>
+                    <input type="text" id="reg-user" required placeholder="Ej. alvaro.cafyd" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="reg-pass" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+                        <input type="password" id="reg-pass" required minlength="4" placeholder="Mín. 4 caracteres" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="reg-pass2" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar</label>
+                        <input type="password" id="reg-pass2" required minlength="4" placeholder="Repite contraseña" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">Crear Cuenta Profesional</button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                <button type="button" onclick="loginDemoAccount()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                    Entrar con Cuenta Demo (Graduado CAFYD)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1B: MENÚ PRINCIPAL (HUB CLÍNICO)                                -->
+    <!-- ===================================================================== -->
+    <section id="view-hub" class="hidden min-h-screen flex flex-col">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-slate-900 leading-none">CAFYD AI Clinic</h1>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Menú Principal · Hub de Seguimiento Semanal</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="hub-user-name">Graduado CAFYD</span>
+                    </span>
+                    <button type="button" onclick="openApiModal()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">Ajustes API (Gemini opcional)</button>
+                    <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition">Cerrar Sesión</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7 flex-1">
+            <!-- 4 Tarjetas de Resumen -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pacientes Activos</span>
+                    <p id="stat-patients" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Semanas Planificadas</span>
+                    <p id="stat-weeks" class="text-3xl font-extrabold text-blue-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Auditorías IA Registradas</span>
+                    <p id="stat-audits" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Adherencia Semanal Media</span>
+                    <p id="stat-adherence" class="text-3xl font-extrabold text-emerald-600 mt-1">—</p>
+                </div>
+            </div>
+
+            <!-- 3 Accesos Directos Principales -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <button type="button" onclick="openNewPatientWorkspace()" class="text-left bg-blue-600 hover:bg-blue-700 text-white rounded-2xl p-5 shadow-md transition flex flex-col justify-between">
+                    <span class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase mb-2">Evaluación Inicial</span>
+                    <div>
+                        <h2 class="text-lg font-extrabold">+ Nuevo Paciente (Iniciar Semana 1)</h2>
+                        <p class="text-xs text-blue-100 mt-1">Crea la ficha clínica y genera su primer plan detallado de Lunes a Domingo.</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openExampleCaseFromHub()" class="text-left bg-white hover:bg-slate-50 border-2 border-blue-200 rounded-2xl p-5 shadow-sm transition flex flex-col justify-between">
+                    <span class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold uppercase mb-2">Demostración Rápida</span>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Cargar Caso de Ejemplo (Mujer 63 años - HTA)</h2>
+                        <p class="text-xs text-slate-500 mt-1">Precarga el caso clínico con hipertensión controlada con betabloqueantes y lumbalgia.</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openMondayReviewFromHub()" class="text-left bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl p-5 shadow-md transition flex flex-col justify-between">
+                    <span class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase mb-2">Ciclo Adaptativo Semanal</span>
+                    <div>
+                        <h2 class="text-lg font-extrabold">📅 Revisión del Lunes (Subir Informe Semanal)</h2>
+                        <p class="text-xs text-emerald-100 mt-1">Importa o revisa el cumplimiento Lunes–Domingo de la semana anterior y genera la Semana N+1.</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Historial Persistente de Pacientes -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Historial Clínico de Pacientes</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Seguimiento semana a semana (Lunes–Domingo), evolución ponderal y estado de validación médica.</p>
+                    </div>
+                    <input type="text" id="hub-search-input" oninput="renderHubHistory()" placeholder="Buscar por nombre o patología..." class="w-full sm:w-72 px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div id="hub-history-container" class="space-y-3"></div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: ESPACIO DE TRABAJO CLÍNICO (PLAN LUNES-DOMINGO Y SEGUIMIENTO)-->
+    <!-- ===================================================================== -->
+    <section id="view-workspace" class="hidden min-h-screen flex flex-col">
+        <!-- Barra Superior Fija -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <button type="button" onclick="goToHub()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+                        &larr; Menú Principal
+                    </button>
+                    <span class="text-sm font-extrabold text-slate-900">CAFYD AI Clinic</span>
+                    <span id="ws-user-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Profesional</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openMondayReviewModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                        📅 Revisión del Lunes (Subir Informe y Generar Siguiente Semana)
+                    </button>
+                    <button type="button" onclick="downloadMondayPackage()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+                        Descargar Paquete del Lunes (.json)
+                    </button>
+                    <button type="button" onclick="exportClinicalPDF()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                        Informe Clínico Semanal (PDF)
+                    </button>
+                    <button type="button" onclick="exportMemoryPDF()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+                        Memoria Proyecto Tema 8 (PDF)
+                    </button>
+                    <button type="button" onclick="openApiModal()" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+                        Ajustes API (Gemini opcional)
+                    </button>
+                    <button type="button" onclick="logoutUser()" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition">
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+            <!-- PANEL LATERAL IZQUIERDO: FORMULARIO CLÍNICO (SEMANA 1) -->
+            <aside class="w-full lg:w-[385px] shrink-0 no-print">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-20 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
+                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3">Ficha Clínica del Paciente (Semana 1)</h2>
+
+                    <button type="button" onclick="loadExampleCaseInForm(true)" class="w-full mb-4 py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition">
+                        Cargar Caso de Ejemplo (Mujer 63 años - HTA)
+                    </button>
+
+                    <form id="patient-form" class="space-y-3.5">
+                        <div>
+                            <label for="f-nombre" class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo *</label>
+                            <input type="text" id="f-nombre" required placeholder="Ej. María Carmen López" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="f-edad" class="block text-xs font-semibold text-slate-600 mb-1">Edad (años) *</label>
+                                <input type="number" id="f-edad" required min="12" max="105" value="63" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="f-sexo" class="block text-xs font-semibold text-slate-600 mb-1">Sexo</label>
+                                <select id="f-sexo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="Mujer">Mujer</option>
+                                    <option value="Hombre">Hombre</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Peso, Altura e IMC OMS en tiempo real -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="f-peso" class="block text-xs font-semibold text-slate-600 mb-1">Peso (kg) *</label>
+                                    <input type="number" id="f-peso" required min="25" max="250" step="0.1" value="72" oninput="updateBMI()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                                <div>
+                                    <label for="f-altura" class="block text-xs font-semibold text-slate-600 mb-1">Altura (cm) *</label>
+                                    <input type="number" id="f-altura" required min="100" max="230" step="1" value="162" oninput="updateBMI()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200">
+                                <span class="text-xs font-semibold text-slate-500">IMC (OMS):</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="bmi-value" class="text-xs font-extrabold text-slate-800">27.4 kg/m²</span>
+                                    <span id="bmi-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Sobrepeso</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="f-nivel" class="block text-xs font-semibold text-slate-600 mb-1">Nivel de actividad previa</label>
+                            <select id="f-nivel" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Sedentario">Sedentario</option>
+                                <option value="Ligero">Ligero</option>
+                                <option value="Moderado">Moderado</option>
+                                <option value="Activo">Activo</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Patologías y condiciones de salud</label>
+                            <div class="flex flex-wrap gap-1.5 mb-2" id="patologias-chips-container"></div>
+                            <input type="text" id="f-patologias-extra" placeholder="Otra patología, medicación (ej. betabloqueantes) o limitación..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label for="f-observaciones" class="block text-xs font-semibold text-slate-600 mb-1">Observaciones y contexto del día a día</label>
+                            <textarea id="f-observaciones" rows="2" placeholder="Horarios, trabajo, dolores habituales, qué le impide hacer la patología..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Entorno y Material Disponible</label>
+                            <div id="material-groups-container" class="space-y-2"></div>
+                        </div>
+
+                        <button type="submit" id="btn-generate" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
+                            Generar Semana 1 (Lunes a Domingo)
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- PANEL PRINCIPAL DERECHO (4 PESTAÑAS) -->
+            <main class="flex-1 min-w-0 flex flex-col gap-4">
+                <nav class="bg-white rounded-2xl border border-slate-200 p-1.5 flex flex-wrap gap-1 shadow-sm no-print">
+                    <button type="button" onclick="switchTab('tab-plan')" data-tab="tab-plan" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-sm">
+                        1. Plan Semanal (Lunes–Domingo)
+                    </button>
+                    <button type="button" onclick="switchTab('tab-parq')" data-tab="tab-parq" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100">
+                        2. Cribado PAR-Q+ y Validación Médica
+                    </button>
+                    <button type="button" onclick="switchTab('tab-bio')" data-tab="tab-bio" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100">
+                        3. Monitoreo Biométrico y Dolor EVA
+                    </button>
+                    <button type="button" onclick="switchTab('tab-audit')" data-tab="tab-audit" class="tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100">
+                        4. Auditoría de IA (Tema 8)
+                        <span id="audit-count-badge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+                    </button>
+                </nav>
+
+                <!-- Banner Modo Revisión del Profesional -->
+                <div id="review-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+                    <span class="text-xs text-amber-900"><strong>Modo Revisión del Profesional activo:</strong> Haz clic en cualquier bloque del plan semanal para editarlo y luego pulsa <em>"Guardar Corrección"</em>.</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openSaveCorrectionModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Guardar Corrección</button>
+                        <button type="button" onclick="toggleReviewMode(false)" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold">Cancelar</button>
+                    </div>
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="plan-empty-state" class="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+                    <h3 class="text-base font-extrabold text-slate-900">Ninguna semana generada todavía</h3>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Rellena los datos del paciente en el formulario izquierdo (o pulsa en "Cargar Caso de Ejemplo") para generar la <strong>Semana 1 de Lunes a Domingo</strong>.</p>
+                </div>
+
+                <!-- PESTAÑA 1: PLAN SEMANAL (LUNES–DOMINGO) -->
+                <section id="tab-plan" class="tab-panel hidden space-y-5">
+                    <!-- Cabecera del Paciente y Selector de Semanas -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Prescripción Semanal Individualizada</span>
+                                <h2 id="p-title" class="text-xl font-extrabold text-slate-900 mt-0.5">—</h2>
+                                <p id="p-subtitle" class="text-xs text-slate-500 mt-1">—</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="p-imc-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">IMC: —</span>
+                                <span id="p-adherence-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Cumplimiento: 0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Selector de Semanas + Botón Revisión del Lunes -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
+                            <div class="flex flex-wrap items-center gap-1.5" id="week-selector-container"></div>
+                            <button type="button" onclick="openMondayReviewModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                                📅 Revisión del Lunes (Cerrar Semana y Generar Siguiente)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bloque Ajustes Clínicos Aplicados tras la Revisión del Lunes -->
+                    <div id="monday-adjustments-card" class="bg-blue-50/80 rounded-2xl border border-blue-200 shadow-sm p-4">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 block mb-1">Ajustes Clínicos Aplicados tras la Revisión del Lunes</span>
+                        <p id="week-adjustments-text" data-field="adjustmentsNote" class="editable-section text-xs sm:text-sm text-slate-800 leading-relaxed">—</p>
+                    </div>
+
+                    <!-- Tarjetas de los 7 Días (Lunes a Domingo) -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Planificación Día a Día (Lunes a Domingo) y Registro del Paciente</h3>
+                            <span class="text-[11px] text-slate-500 font-medium">Los registros diarios se guardan automáticamente</span>
+                        </div>
+                        <div id="days-grid-container" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <!-- Precauciones, Límites PA y Señales de Alarma -->
+                    <div class="bg-red-50/70 rounded-2xl border border-red-200 shadow-sm p-5">
+                        <h3 class="text-sm font-bold text-red-900 uppercase tracking-wider mb-3">Precauciones Clínicas, Límites de Presión Arterial y Señales de Alarma</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-white p-3.5 rounded-xl border border-red-200">
+                                <span class="font-extrabold text-red-800 uppercase block mb-1">Límites de PA</span>
+                                <p id="seg-limites" data-field="seguridad.limitesPA" class="editable-section text-slate-700 leading-relaxed">—</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-red-200">
+                                <span class="font-extrabold text-red-800 uppercase block mb-1">Contraindicaciones</span>
+                                <p id="seg-contras" data-field="seguridad.contraindicaciones" class="editable-section text-slate-700 leading-relaxed">—</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-red-200">
+                                <span class="font-extrabold text-red-800 uppercase block mb-1">Señales de Alarma</span>
+                                <p id="seg-alarmas" data-field="seguridad.alarmas" class="editable-section text-slate-700 leading-relaxed">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Referencias Científicas ACSM/OMS -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-2">Referencias Científicas Oficiales (ACSM / OMS)</h3>
+                        <ul id="plan-referencias-list" class="space-y-1 text-xs text-slate-600 list-disc pl-5"></ul>
+                    </div>
+                </section>
+
+                <!-- PESTAÑA 2: CRIBADO PAR-Q+ Y VALIDACIÓN MÉDICA -->
+                <section id="tab-parq" class="tab-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Cuestionario Oficial PAR-Q+ (7 Preguntas)</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Cribado pre-participativo de seguridad cardiovascular y osteoarticular.</p>
+                            </div>
+                            <span id="parq-status-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Apto para inicio progresivo</span>
+                        </div>
+                        <div id="parq-questions-list" class="space-y-2.5"></div>
+                        <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="parq-consent" onchange="evaluatePARQ(true)" class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600">
+                                <span class="text-xs text-slate-700"><strong>Consentimiento Informado Electrónico:</strong> El paciente confirma la veracidad de sus respuestas y comprende el protocolo de revisión semanal los lunes.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Checklist Sanitario de Derivación Médica (5 Puntos)</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Validación médica requerida para confirmar el Apto Deportivo.</p>
+                            </div>
+                            <span id="checklist-progress-text" class="text-xs font-bold text-blue-700">0 / 5 validados</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                            <div id="checklist-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div id="medical-checklist" class="space-y-2.5"></div>
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                            <p id="apto-status-msg" class="text-xs font-medium text-slate-500">Valida los 5 puntos sanitarios para firmar el Apto Deportivo.</p>
+                            <button id="btn-confirm-apto" type="button" disabled onclick="confirmMedicalClearance()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed transition">
+                                Firmar Apto Deportivo
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PESTAÑA 3: MONITOREO BIOMÉTRICO Y DOLOR EVA -->
+                <section id="tab-bio" class="tab-panel hidden space-y-5">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                        <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3">Registrar Medición Biométrica</h2>
+                            <form id="bio-form" class="space-y-3">
+                                <div>
+                                    <label for="bio-label" class="block text-xs font-semibold text-slate-600 mb-1">Momento / Semana</label>
+                                    <input type="text" id="bio-label" required placeholder="Ej. Lunes Sem 2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label for="bio-peso" class="block text-xs font-semibold text-slate-600 mb-1">Peso (kg)</label>
+                                        <input type="number" id="bio-peso" required step="0.1" value="71.6" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                    </div>
+                                    <div>
+                                        <label for="bio-pas" class="block text-xs font-semibold text-slate-600 mb-1">PAS</label>
+                                        <input type="number" id="bio-pas" required min="70" max="250" value="134" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                    </div>
+                                    <div>
+                                        <label for="bio-pad" class="block text-xs font-semibold text-slate-600 mb-1">PAD</label>
+                                        <input type="number" id="bio-pad" required min="40" max="150" value="82" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                        <label for="bio-rpe">RPE Medio (0-10)</label>
+                                        <span id="bio-rpe-val" class="font-bold text-blue-600">4 / 10</span>
+                                    </div>
+                                    <input type="range" id="bio-rpe" min="0" max="10" value="4" oninput="document.getElementById('bio-rpe-val').textContent = this.value + ' / 10'" class="w-full accent-blue-600">
+                                </div>
+
+                                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label for="bio-eva" class="text-xs font-bold text-slate-700">Semáforo Dolor EVA</label>
+                                        <span id="eva-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">2 — Verde</span>
+                                    </div>
+                                    <input type="range" id="bio-eva" min="0" max="10" value="2" oninput="updateEvaUI(this.value)" class="w-full accent-emerald-600">
+                                    <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1">
+                                        <span>0-3 Verde</span><span>4-5 Amarillo</span><span>6-10 Rojo</span>
+                                    </div>
+                                    <div id="eva-red-alert" class="hidden mt-2 p-2 rounded-lg bg-red-100 border border-red-300 text-red-900 text-xs font-semibold">
+                                        ALERTA CLÍNICA (EVA &ge; 6): Dolor elevado. Suspender cargas y adaptar ejercicios.
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="bio-note" class="block text-xs font-semibold text-slate-600 mb-1">Diario de Sensaciones</label>
+                                    <input type="text" id="bio-note" placeholder="Ej. Descanso reparador, sin rigidez..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+                                    Registrar en Gráfica
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+                            <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-1">Evolución Semanal: Peso (kg), Tensión Arterial, RPE y Dolor EVA</h2>
+                            <p class="text-xs text-slate-500 mb-3">Se actualiza automáticamente cada Lunes tras la revisión semanal o al registrar nuevas mediciones.</p>
+                            <div class="relative flex-1 min-h-[290px]">
+                                <canvas id="biometric-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3">Historial de Registros Biométricos</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-y border-slate-200 text-slate-600 uppercase">
+                                        <th class="py-2.5 px-3 font-bold">Momento</th>
+                                        <th class="py-2.5 px-3 font-bold">Peso (kg)</th>
+                                        <th class="py-2.5 px-3 font-bold">PA (mmHg)</th>
+                                        <th class="py-2.5 px-3 font-bold">RPE</th>
+                                        <th class="py-2.5 px-3 font-bold">Dolor EVA</th>
+                                        <th class="py-2.5 px-3 font-bold">Diario de Sensaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bio-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PESTAÑA 4: AUDITORÍA DE IA (TEMA 8) -->
+                <section id="tab-audit" class="tab-panel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Auditoría de IA y Control de Alucinaciones (Tema 8)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Activa el modo revisión para editar directamente los ejercicios o pautas de la semana y documentar tus correcciones.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleReviewMode(true)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+                                Activar Modo Revisión del Profesional
+                            </button>
+                            <button type="button" onclick="openSaveCorrectionModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
+                                Guardar Corrección
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Prompt Clínico de la Semana Activa</h3>
+                            <span id="audit-engine-used" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Motor Clínico Local</span>
+                        </div>
+                        <pre id="audit-prompt-display" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed">—</pre>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-3">Historial de Correcciones Clínicas (Antes vs. Después)</h3>
+                        <div id="audit-log-container" class="space-y-3"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: REVISIÓN CLÍNICA DE LOS LUNES (FLUJO ADAPTATIVO SEMANAL)       -->
+    <!-- ===================================================================== -->
+    <div id="modal-monday" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Control Semanal Obligatorio</span>
+                    <h3 id="monday-modal-title" class="text-lg font-extrabold">📅 Revisión Clínica del Lunes — Generar Siguiente Semana</h3>
+                </div>
+                <button type="button" onclick="closeMondayReviewModal()" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 text-xs">
+                <!-- Selector de Paciente (si se abre desde el Hub) y Subida de Archivo -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <label for="monday-patient-select" class="block font-bold text-slate-700 mb-1">Paciente en seguimiento</label>
+                        <select id="monday-patient-select" onchange="onMondayPatientChange()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+                    </div>
+                    <div>
+                        <label for="monday-file-upload" class="block font-bold text-slate-700 mb-1">Subir Informe Semanal (.json / .txt) — Opcional</label>
+                        <input type="file" id="monday-file-upload" accept=".json,.txt" onchange="handleMondayFileUpload(event)" class="w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200">
+                    </div>
+                </div>
+
+                <!-- Resumen Automático de Cumplimiento de la Semana Anterior -->
+                <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 id="monday-prev-week-title" class="font-extrabold text-slate-900 text-sm">Resumen Automático de la Semana Anterior (Lunes a Domingo)</h4>
+                        <span id="monday-adherence-badge" class="px-2.5 py-1 rounded-full font-bold bg-blue-100 text-blue-800">Adherencia: —</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                        <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                            <span class="block text-[10px] font-bold text-emerald-700 uppercase">Entrenos Completados</span>
+                            <strong id="m-stat-done" class="text-base font-extrabold text-emerald-900">0 / 0</strong>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <span class="block text-[10px] font-bold text-slate-600 uppercase">Descansos Cumplidos</span>
+                            <strong id="m-stat-rest" class="text-base font-extrabold text-slate-800">0 / 0</strong>
+                        </div>
+                        <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-200">
+                            <span class="block text-[10px] font-bold text-blue-700 uppercase">RPE Medio Semanal</span>
+                            <strong id="m-stat-rpe" class="text-base font-extrabold text-blue-900">—</strong>
+                        </div>
+                        <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                            <span class="block text-[10px] font-bold text-amber-700 uppercase">Dolor EVA Máximo</span>
+                            <strong id="m-stat-eva" class="text-base font-extrabold text-amber-900">—</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-700 block mb-1">Observaciones día a día recopiladas:</span>
+                        <div id="monday-daily-notes-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 max-h-28 overflow-y-auto text-slate-700 space-y-1"></div>
+                    </div>
+                </div>
+
+                <!-- Formulario de Actualización del Lunes -->
+                <form id="monday-review-form" class="space-y-4">
+                    <h4 class="font-extrabold text-slate-900 text-sm">Datos Biométricos y Estado del Lunes</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label for="m-peso" class="block font-semibold text-slate-600 mb-1">Peso actual Lunes (kg) *</label>
+                            <input type="number" id="m-peso" required step="0.1" oninput="updateMondayWeightDiff()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <span id="m-peso-diff" class="text-[11px] font-bold text-slate-500 mt-0.5 block">Sin cambios</span>
+                        </div>
+                        <div>
+                            <label for="m-pas" class="block font-semibold text-slate-600 mb-1">PA Sistólica (mmHg) *</label>
+                            <input type="number" id="m-pas" required min="70" max="250" value="134" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="m-pad" class="block font-semibold text-slate-600 mb-1">PA Diastólica (mmHg) *</label>
+                            <input type="number" id="m-pad" required min="40" max="150" value="82" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="m-fatiga" class="block font-semibold text-slate-600 mb-1">Fatiga / Descanso</label>
+                            <select id="m-fatiga" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="Bien descansado y con energía">Bien descansado</option>
+                                <option value="Fatiga leve normal">Fatiga leve normal</option>
+                                <option value="Cansancio acumulado / mal sueño">Cansancio acumulado</option>
+                                <option value="Molestia articular o lumbar">Molestia física localizada</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="m-obs" class="block font-semibold text-slate-600 mb-1">Observaciones clave para ajustar la nueva semana</label>
+                        <textarea id="m-obs" rows="2" placeholder="Ej. Me sentí muy bien en la bici pero noté ligera sobrecarga lumbar el viernes..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeMondayReviewModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                        <button type="submit" id="btn-submit-monday" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition">
+                            Analizar Cumplimiento y Generar Semana N+1 (Lunes a Domingo)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: AJUSTES API ==================== -->
+    <div id="modal-api" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-slate-900">Ajustes API (Gemini opcional)</h3>
+                <button type="button" onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4 leading-relaxed">Introduce tu clave de Google Gemini (<code class="bg-slate-100 px-1 rounded">gemini-2.5-flash</code>). Si está vacía o sin conexión, el <strong>Motor Clínico Local</strong> funciona al 100% sin errores.</p>
+            <input type="password" id="input-api-key" placeholder="AIzaSy..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none mb-4">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50">Borrar</button>
+                <button type="button" onclick="closeApiModal()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: GUARDAR CORRECCIÓN AUDITORÍA ==================== -->
+    <div id="modal-correction" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-slate-900">Documentar Corrección Clínica (Tema 8)</h3>
+                <button type="button" onclick="closeSaveCorrectionModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">Describe la alucinación o error detectado en la prescripción semanal y su justificación científica:</p>
+            <textarea id="correction-justification-input" rows="3" placeholder="Ej. Se sustituye ejercicio con carga axial por trabajo en descarga y se refuerza pauta respiratoria anti-Valsalva..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none mb-4"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeSaveCorrectionModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button type="button" onclick="confirmSaveCorrection()" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700">Registrar Corrección</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAR ELIMINACIÓN ==================== -->
+    <div id="modal-delete" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-2">Eliminar Paciente del Historial</h3>
+            <p id="delete-modal-desc" class="text-xs text-slate-600 mb-5">¿Seguro que deseas eliminar este expediente?</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button type="button" onclick="confirmDeletePatient()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white hover:bg-red-700">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOASTS ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT                                                            -->
+    <!-- ===================================================================== -->
+    <script>
+        // ==================== CATÁLOGOS ====================
+        const STORAGE_USERS_KEY = 'cafyd_weekly_users_v1';
+        const STORAGE_SESSION_KEY = 'cafyd_weekly_session_v1';
+        const STORAGE_API_KEY = 'cafyd_gemini_api_key';
+
+        const PATOLOGIAS_LIST = [
+            'Hipertensión Arterial', 'Lumbalgia Crónica', 'Diabetes Tipo 2', 'Artrosis de Rodilla',
+            'Obesidad / Síndrome Metabólico', 'EPOC / Asma', 'Osteoporosis', 'Cardiopatía Isquémica',
+            'Fibromialgia', 'Ansiedad / Estrés'
+        ];
+
+        const MATERIAL_GROUPS = [
+            { title: '1) Entornos', name: 'entorno', items: ['Casa', 'Gimnasio / Polideportivo', 'Parque / Aire Libre', 'Piscina / Medio Acuático', 'Centro Clínico'] },
+            { title: '2) Cardio', name: 'material', items: ['Cinta de correr', 'Bicicleta estática / reclinada', 'Elíptica', 'Remo ergómetro'] },
+            { title: '3) Fuerza', name: 'material', items: ['Máquinas guiadas', 'Mancuernas', 'Barras y discos', 'Kettlebells / Pesas rusas'] },
+            { title: '4) Funcional y Clínico', name: 'material', items: ['Bandas elásticas', 'Silla estable', 'Fitball', 'TRX / Suspensión', 'Bosu / Superficie inestable', 'Colchoneta / Esterilla'] }
+        ];
+
+        const PARQ_QUESTIONS = [
+            '1. ¿Alguna vez su médico le ha indicado que tiene un problema cardíaco o hipertensión arterial?',
+            '2. ¿Siente dolor en el pecho en reposo, durante sus actividades diarias o al hacer actividad física?',
+            '3. ¿Pierde el equilibrio por mareos o ha perdido el conocimiento en los últimos 12 meses?',
+            '4. ¿Le han diagnosticado alguna otra enfermedad crónica (ej. diabetes, EPOC, osteoporosis)?',
+            '5. ¿Toma actualmente medicación prescrita para una enfermedad crónica (ej. betabloqueantes, insulina)?',
+            '6. ¿Tiene actualmente un problema óseo, articular o lumbar que empeore con el ejercicio?',
+            '7. ¿Le ha indicado su médico que solo debe realizar actividad física bajo supervisión médica?'
+        ];
+
+        const MEDICAL_CHECKLIST_ITEMS = [
+            { title: 'Estratificación de riesgo cardiovascular', desc: 'Descartar daño en órganos diana (hipertrofia ventricular, nefropatía, retinopatía).' },
+            { title: 'Valoración de prueba de esfuerzo (Ergometría)', desc: 'Confirmar si se requiere ergometría previa al ejercicio moderado.' },
+            { title: 'Ajuste y horario farmacológico', desc: 'Verificar interacción de medicación (betabloqueantes/insulina) con el esfuerzo.' },
+            { title: 'Autorización para trabajo de fuerza-resistencia', desc: 'Validar cargas dinámicas ligeras-moderadas sin maniobra de Valsalva.' },
+            { title: 'Restricciones articulares y lumbares', desc: 'Confirmar rangos de movimiento seguros y descarga articular.' }
+        ];
+
+        const DAYS_ORDER = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+        // ==================== ESTADO GLOBAL ====================
+        let currentUser = null;
+        let currentRecord = null; // Expediente completo del paciente activo
+        let selectedWeekIdx = 0;  // Índice de semana visible en currentRecord.weeks
+        let reviewModeActive = false;
+        let snapshotBeforeReview = null;
+        let pendingDeleteId = null;
+        let bioChartInstance = null;
+
+        // ==================== INICIALIZACIÓN ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderFormChips();
+            renderPARQStructure();
+            renderMedicalChecklistStructure();
+            checkSessionAndRoute();
+        });
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-white', error: 'bg-red-600 text-white', info: 'bg-slate-800 text-white' };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+        }
+
+        // ==================== AUTENTICACIÓN EN LOCALSTORAGE ====================
+        function getUsers() { try { return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || []; } catch { return []; } }
+        function saveUsers(u) { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(u)); }
+        function getRecordsKey(username) { return `cafyd_weekly_records_${username}`; }
+        function getUserRecords(username) { try { return JSON.parse(localStorage.getItem(getRecordsKey(username))) || []; } catch { return []; } }
+        function saveUserRecords(username, list) { localStorage.setItem(getRecordsKey(username), JSON.stringify(list)); }
+
+        function switchAuthTab(tab) {
+            document.getElementById('auth-error-box').classList.add('hidden');
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-tab-login').className = isLogin ? 'py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+            document.getElementById('auth-tab-register').className = !isLogin ? 'py-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+        }
+
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value.trim().toLowerCase();
+            const p = document.getElementById('login-pass').value;
+            const found = getUsers().find(x => x.username === u && x.password === p);
+            if (!found) {
+                const box = document.getElementById('auth-error-box');
+                box.textContent = 'Usuario o contraseña incorrectos.';
+                box.classList.remove('hidden');
+                return;
+            }
+            setSession({ username: found.username, fullName: found.fullName });
+        });
+
+        document.getElementById('form-register').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-user').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-pass').value;
+            const pass2 = document.getElementById('reg-pass2').value;
+            const box = document.getElementById('auth-error-box');
+            if (pass !== pass2) { box.textContent = 'Las contraseñas no coinciden.'; box.classList.remove('hidden'); return; }
+            const users = getUsers();
+            if (users.some(x => x.username === username)) { box.textContent = 'El usuario ya está registrado.'; box.classList.remove('hidden'); return; }
+            users.push({ username, fullName, password: pass });
+            saveUsers(users);
+            setSession({ username, fullName });
+            showToast('Cuenta creada correctamente.', 'success');
+        });
+
+        function loginDemoAccount() {
+            const users = getUsers();
+            if (!users.some(x => x.username === 'demo')) {
+                users.push({ username: 'demo', fullName: 'Graduado CAFYD (Demo)', password: 'demo' });
+                saveUsers(users);
+            }
+            setSession({ username: 'demo', fullName: 'Graduado CAFYD (Demo)' });
+            showToast('Bienvenido al Hub Clínico (Cuenta Demo).', 'success');
+        }
+
+        function setSession(userObj) {
+            currentUser = userObj;
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(userObj));
+            goToHub();
+        }
+
+        function logoutUser() {
+            currentUser = null; currentRecord = null;
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            showView('view-auth');
+        }
+
+        function checkSessionAndRoute() {
+            try {
+                const s = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY));
+                if (s && s.username) { currentUser = s; goToHub(); return; }
+            } catch {}
+            showView('view-auth');
+        }
+
+        // ==================== NAVEGACIÓN HUB <-> WORKSPACE ====================
+        function showView(id) {
+            ['view-auth', 'view-hub', 'view-workspace'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function goToHub() {
+            if (!currentUser) return showView('view-auth');
+            toggleReviewMode(false);
+            document.getElementById('hub-user-name').textContent = currentUser.fullName;
+            updateHubMetrics();
+            renderHubHistory();
+            showView('view-hub');
+        }
+
+        function computeWeekAdherence(weekObj) {
+            if (!weekObj || !weekObj.days) return 0;
+            let total = 0, done = 0;
+            weekObj.days.forEach(d => {
+                total++;
+                if (d.log.status === 'Completado' || d.log.status === 'Descanso cumplido') done += 1;
+                else if (d.log.status === 'Parcial') done += 0.5;
+            });
+            return total ? Math.round((done / total) * 100) : 0;
+        }
+
+        function updateHubMetrics() {
+            const records = getUserRecords(currentUser.username);
+            let totalWeeks = 0, totalAudits = 0, adhSum = 0, adhCount = 0;
+            records.forEach(r => {
+                totalWeeks += (r.weeks || []).length;
+                totalAudits += (r.auditLog || []).length;
+                (r.weeks || []).forEach(w => { adhSum += computeWeekAdherence(w); adhCount++; });
+            });
+            document.getElementById('stat-patients').textContent = records.length;
+            document.getElementById('stat-weeks').textContent = totalWeeks;
+            document.getElementById('stat-audits').textContent = totalAudits;
+            document.getElementById('stat-adherence').textContent = adhCount ? `${Math.round(adhSum / adhCount)}%` : '—';
+        }
+
+        function renderHubHistory() {
+            const container = document.getElementById('hub-history-container');
+            const q = (document.getElementById('hub-search-input').value || '').trim().toLowerCase();
+            const records = getUserRecords(currentUser.username).filter(r =>
+                !q || r.patient.nombre.toLowerCase().includes(q) || r.patient.patologiasTexto.toLowerCase().includes(q)
+            );
+
+            if (!records.length) {
+                container.innerHTML = `<div class="text-center py-10 border-2 border-dashed border-slate-200 rounded-2xl">
+                    <p class="text-sm font-bold text-slate-700">No hay pacientes registrados todavía</p>
+                    <p class="text-xs text-slate-500 mt-1 mb-4">Inicia la Semana 1 de un nuevo paciente o carga el caso de ejemplo.</p>
+                    <button type="button" onclick="openNewPatientWorkspace()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Nuevo Paciente (Iniciar Semana 1)</button>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = records.map(r => {
+                const latestWeek = r.weeks[r.weeks.length - 1];
+                const initialW = r.patient.pesoInicial;
+                const currentW = r.patient.peso;
+                const diff = (currentW - initialW).toFixed(1);
+                const diffText = diff == 0 ? 'Sin cambio' : (diff > 0 ? `+${diff} kg` : `${diff} kg`);
+                const aptoBadge = r.medicalCleared
+                    ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Apto Validado</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pendiente Validación</span>';
+
+                return `
+                <div class="p-4 rounded-2xl border border-slate-200 hover:border-blue-300 bg-slate-50/40 hover:bg-white transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-sm font-extrabold text-slate-900">${r.patient.nombre}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Semana ${latestWeek.weekNumber}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.patient.bmi.color}">IMC ${r.patient.bmi.value} (${r.patient.bmi.label})</span>
+                            ${aptoBadge}
+                        </div>
+                        <p class="text-xs text-slate-600"><strong>${r.patient.edad} años</strong> · Peso: ${initialW} kg &rarr; <strong>${currentW} kg</strong> (${diffText}) · ${r.patient.patologiasTexto}</p>
+                        <p class="text-[11px] text-slate-400">Cumplimiento Semana ${latestWeek.weekNumber}: ${computeWeekAdherence(latestWeek)}% · Actualizado: ${r.updatedAt}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" onclick="openPatientRecord('${r.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">Abrir Plan Lunes–Domingo</button>
+                        <button type="button" onclick="openMondayReviewForRecord('${r.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Revisión del Lunes</button>
+                        <button type="button" onclick="openDeleteModal('${r.id}', '${r.patient.nombre.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">Eliminar</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openDeleteModal(id, name) {
+            pendingDeleteId = id;
+            document.getElementById('delete-modal-desc').textContent = `¿Seguro que deseas eliminar el expediente completo de "${name}"?`;
+            document.getElementById('modal-delete').classList.remove('hidden');
+        }
+        function closeDeleteModal() { pendingDeleteId = null; document.getElementById('modal-delete').classList.add('hidden'); }
+        function confirmDeletePatient() {
+            if (!pendingDeleteId || !currentUser) return;
+            saveUserRecords(currentUser.username, getUserRecords(currentUser.username).filter(r => r.id !== pendingDeleteId));
+            closeDeleteModal(); updateHubMetrics(); renderHubHistory();
+            showToast('Paciente eliminado del historial.', 'info');
+        }
+
+        // ==================== FORMULARIO E IMC OMS ====================
+        function renderFormChips() {
+            document.getElementById('patologias-chips-container').innerHTML = PATOLOGIAS_LIST.map((p, i) => `
+                <div>
+                    <input type="checkbox" id="pat-${i}" name="patologia" value="${p}" class="chip-checkbox hidden">
+                    <label for="pat-${i}" class="chip-label cursor-pointer inline-block px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-semibold hover:bg-slate-100 transition select-none">${p}</label>
+                </div>`).join('');
+
+            document.getElementById('material-groups-container').innerHTML = MATERIAL_GROUPS.map((g, gi) => `
+                <div>
+                    <span class="block text-[11px] font-bold text-slate-500 mb-1">${g.title}</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${g.items.map((item, ii) => `
+                            <div>
+                                <input type="checkbox" id="mat-${gi}-${ii}" name="${g.name}" value="${item}" class="chip-checkbox hidden">
+                                <label for="mat-${gi}-${ii}" class="chip-label cursor-pointer inline-block px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-[11px] font-medium hover:bg-slate-50 transition select-none">${item}</label>
+                            </div>`).join('')}
+                    </div>
+                </div>`).join('');
+        }
+
+        function calculateBMI(peso, alturaCm) {
+            if (!peso || !alturaCm || alturaCm <= 0) return { value: 0, label: '—', color: 'bg-slate-100 text-slate-600' };
+            const v = parseFloat((peso / ((alturaCm / 100) ** 2)).toFixed(1));
+            if (v < 18.5) return { value: v, label: 'Bajo peso', color: 'bg-sky-100 text-sky-800' };
+            if (v < 25) return { value: v, label: 'Normopeso', color: 'bg-emerald-100 text-emerald-800' };
+            if (v < 30) return { value: v, label: 'Sobrepeso', color: 'bg-amber-100 text-amber-800' };
+            if (v < 35) return { value: v, label: 'Obesidad I', color: 'bg-orange-100 text-orange-800' };
+            if (v < 40) return { value: v, label: 'Obesidad II', color: 'bg-red-100 text-red-800' };
+            return { value: v, label: 'Obesidad III', color: 'bg-red-200 text-red-900' };
+        }
+
+        function updateBMI() {
+            const res = calculateBMI(parseFloat(document.getElementById('f-peso').value) || 0, parseFloat(document.getElementById('f-altura').value) || 0);
+            document.getElementById('bmi-value').textContent = res.value ? `${res.value} kg/m²` : '—';
+            const badge = document.getElementById('bmi-badge');
+            badge.textContent = res.label;
+            badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${res.color}`;
+        }
+
+        function openNewPatientWorkspace() {
+            currentRecord = null; selectedWeekIdx = 0;
+            document.getElementById('patient-form').reset();
+            document.getElementById('f-edad').value = 60;
+            document.getElementById('f-peso').value = 72;
+            document.getElementById('f-altura').value = 166;
+            document.querySelectorAll('.chip-checkbox').forEach(c => c.checked = false);
+            updateBMI();
+            document.getElementById('ws-user-badge').textContent = currentUser.fullName;
+            switchTab('tab-plan');
+            showView('view-workspace');
+        }
+
+        function openExampleCaseFromHub() {
+            openNewPatientWorkspace();
+            loadExampleCaseInForm(true);
+        }
+
+        function loadExampleCaseInForm(autoGen = false) {
+            document.getElementById('f-nombre').value = 'María Carmen López';
+            document.getElementById('f-edad').value = 63;
+            document.getElementById('f-sexo').value = 'Mujer';
+            document.getElementById('f-peso').value = 72;
+            document.getElementById('f-altura').value = 162;
+            document.getElementById('f-nivel').value = 'Sedentario';
+            document.getElementById('f-patologias-extra').value = 'Hipertensión arterial controlada con betabloqueantes';
+            document.getElementById('f-observaciones').value = 'Trabaja sentada, rigidez lumbar por las mañanas y fatiga al subir cuestas.';
+            document.querySelectorAll('.chip-checkbox').forEach(c => c.checked = false);
+            ['Hipertensión Arterial', 'Lumbalgia Crónica'].forEach(v => { const el = document.querySelector(`input[name="patologia"][value="${v}"]`); if (el) el.checked = true; });
+            ['Casa', 'Parque / Aire Libre'].forEach(v => { const el = document.querySelector(`input[name="entorno"][value="${v}"]`); if (el) el.checked = true; });
+            ['Bicicleta estática / reclinada', 'Bandas elásticas', 'Silla estable', 'Colchoneta / Esterilla'].forEach(v => { const el = document.querySelector(`input[name="material"][value="${v}"]`); if (el) el.checked = true; });
+            updateBMI();
+            if (autoGen) generateWeek1();
+        }
+
+        function collectPatientForm() {
+            const nombre = document.getElementById('f-nombre').value.trim() || 'Paciente';
+            const edad = parseInt(document.getElementById('f-edad').value, 10) || 60;
+            const sexo = document.getElementById('f-sexo').value;
+            const peso = parseFloat(document.getElementById('f-peso').value) || 70;
+            const altura = parseFloat(document.getElementById('f-altura').value) || 165;
+            const bmi = calculateBMI(peso, altura);
+            const nivel = document.getElementById('f-nivel').value;
+            const patChips = Array.from(document.querySelectorAll('input[name="patologia"]:checked')).map(c => c.value);
+            const patExtra = document.getElementById('f-patologias-extra').value.trim();
+            const patologiasTexto = [...patChips, ...(patExtra ? [patExtra] : [])].join(', ') || 'Acondicionamiento saludable general';
+            const observaciones = document.getElementById('f-observaciones').value.trim() || 'Sin limitaciones adicionales referidas.';
+            const entornos = Array.from(document.querySelectorAll('input[name="entorno"]:checked')).map(c => c.value);
+            const materiales = Array.from(document.querySelectorAll('input[name="material"]:checked')).map(c => c.value);
+            return {
+                nombre, edad, sexo, peso, pesoInicial: peso, altura, bmi, nivel,
+                patChips, patExtra, patologiasTexto, observaciones,
+                entornos: entornos.length ? entornos : ['Casa'],
+                materiales: materiales.length ? materiales : ['Autocarga']
+            };
+        }
+
+        function openPatientRecord(recordId) {
+            const found = getUserRecords(currentUser.username).find(r => r.id === recordId);
+            if (!found) return;
+            currentRecord = JSON.parse(JSON.stringify(found));
+            selectedWeekIdx = currentRecord.weeks.length - 1;
+            document.getElementById('ws-user-badge').textContent = currentUser.fullName;
+            // Rellenar formulario izquierdo
+            const p = currentRecord.patient;
+            document.getElementById('f-nombre').value = p.nombre;
+            document.getElementById('f-edad').value = p.edad;
+            document.getElementById('f-sexo').value = p.sexo;
+            document.getElementById('f-peso').value = p.peso;
+            document.getElementById('f-altura').value = p.altura;
+            document.getElementById('f-nivel').value = p.nivel;
+            document.getElementById('f-patologias-extra').value = p.patExtra || '';
+            document.getElementById('f-observaciones').value = p.observaciones || '';
+            document.querySelectorAll('.chip-checkbox').forEach(c => c.checked = false);
+            (p.patChips || []).forEach(v => { const el = document.querySelector(`input[name="patologia"][value="${v}"]`); if (el) el.checked = true; });
+            (p.entornos || []).forEach(v => { const el = document.querySelector(`input[name="entorno"][value="${v}"]`); if (el) el.checked = true; });
+            (p.materiales || []).forEach(v => { const el = document.querySelector(`input[name="material"][value="${v}"]`); if (el) el.checked = true; });
+            updateBMI();
+            renderWorkspace();
+            switchTab('tab-plan');
+            showView('view-workspace');
+        }
+
+        function persistCurrentRecord() {
+            if (!currentUser || !currentRecord) return;
+            currentRecord.updatedAt = new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+            const list = getUserRecords(currentUser.username);
+            const idx = list.findIndex(r => r.id === currentRecord.id);
+            if (idx >= 0) list[idx] = currentRecord;
+            else list.unshift(currentRecord);
+            saveUserRecords(currentUser.username, list);
+        }
+
+        // ==================== MOTOR GENERADOR DE SEMANA LUNES-DOMINGO ====================
+        function buildWeeklyPrompt(patient, weekNumber, mondayContext) {
+            return `Actúa como Especialista en Ejercicio Clínico (CAFYD). Genera ÚNICAMENTE la Semana ${weekNumber} estructurada día por día de Lunes a Domingo (incluido días de entrenamiento y días de descanso explícitos). Devuelve SOLO JSON válido sin markdown:
+Paciente: ${patient.nombre} (${patient.edad} años, ${patient.sexo}, Peso actual: ${patient.peso} kg, Altura: ${patient.altura} cm, IMC: ${patient.bmi.value} ${patient.bmi.label}, Nivel: ${patient.nivel}).
+Patologías/Medicación: ${patient.patologiasTexto}. Contexto: ${patient.observaciones}.
+Entornos: ${patient.entornos.join(', ')}. Material: ${patient.materiales.join(', ')}.
+Revisión del Lunes: ${mondayContext ? JSON.stringify(mondayContext) : 'Inicio Semana 1'}.
+Esquema JSON exacto:
+{"adjustmentsNote":"","days":[{"day":"Lunes","isRest":false,"sessionType":"Cardio + Movilidad","warmup":"","mainBlock":"","cooldown":"","intensity":"","breathing":""},{"day":"Martes","isRest":false,"sessionType":"Fuerza-Resistencia","warmup":"","mainBlock":"","cooldown":"","intensity":"","breathing":""},{"day":"Miércoles","isRest":true,"sessionType":"Descanso Activo Suave","warmup":"—","mainBlock":"","cooldown":"—","intensity":"RPE 1-2","breathing":"Respiración diafragmática relajada"},{"day":"Jueves","isRest":false,"sessionType":"Cardio + Equilibrio","warmup":"","mainBlock":"","cooldown":"","intensity":"","breathing":""},{"day":"Viernes","isRest":false,"sessionType":"Fuerza-Resistencia","warmup":"","mainBlock":"","cooldown":"","intensity":"","breathing":""},{"day":"Sábado","isRest":false,"sessionType":"Aeróbico Funcional","warmup":"","mainBlock":"","cooldown":"","intensity":"","breathing":""},{"day":"Domingo","isRest":true,"sessionType":"Descanso Total","warmup":"—","mainBlock":"","cooldown":"—","intensity":"Reposo","breathing":"Descanso fisiológico"}],"seguridad":{"limitesPA":"","contraindicaciones":"","alarmas":""},"referencias":[""]}`;
+        }
+
+        function generateLocalWeekPlan(patient, weekNumber, mondayContext) {
+            const txt = patient.patologiasTexto.toLowerCase();
+            const hasHTA = /hipertens|hta|betabloq/.test(txt);
+            const hasLumbar = /lumbal|espalda|artrosis/.test(txt) || (mondayContext && /lumbar|dolor|rodilla/.test((mondayContext.notes || '').toLowerCase()));
+            const hasObes = /obesidad/.test(txt) || patient.bmi.value >= 30;
+            const highPainPrev = mondayContext && mondayContext.maxEva >= 5;
+            const lowAdherencePrev = mondayContext && mondayContext.adherence < 70;
+
+            // Factor de progresión seguro según revisión del lunes
+            const progStep = (weekNumber === 1 || highPainPrev || lowAdherencePrev) ? 0 : Math.min(weekNumber - 1, 5);
+            const cardioMin = 20 + progStep * 3;
+            const sets = (weekNumber === 1 || highPainPrev) ? 2 : (weekNumber >= 4 && !lowAdherencePrev ? 3 : 2);
+            const reps = lowAdherencePrev ? '10-12 rep' : `${10 + Math.min(progStep, 4)}-${12 + Math.min(progStep, 4)} rep`;
+
+            const cardioTool = patient.materiales.includes('Bicicleta estática / reclinada')
+                ? 'Bicicleta estática/reclinada (sin impacto)'
+                : (patient.entornos.includes('Piscina / Medio Acuático') ? 'Marcha acuática / Aquagym' : 'Caminata continua en terreno llano');
+
+            const strengthTool = patient.materiales.includes('Bandas elásticas')
+                ? 'bandas elásticas'
+                : (patient.materiales.includes('Mancuernas') ? 'mancuernas ligeras' : 'autocarga y silla estable');
+
+            let adjustmentsNote = 'Semana 1 inicial: prescripción base progresiva con 5 días de actividad controlada y 2 días de descanso estructurado (Miércoles y Domingo) para favorecer la supercompensación.';
+            if (mondayContext) {
+                const reasons = [];
+                if (highPainPrev) reasons.push(`Dolor EVA máximo de ${mondayContext.maxEva}/10 en la semana previa → se reducen cargas axiales y se prioriza descarga articular.`);
+                else if (lowAdherencePrev) reasons.push(`Adherencia previa del ${mondayContext.adherence}% → se consolida volumen y repeticiones antes de aumentar intensidad.`);
+                else reasons.push(`Buena adherencia (${mondayContext.adherence}%) y dolor controlado (EVA máx ${mondayContext.maxEva}/10) → se progresa +3 min aeróbicos y volumen de repeticiones (${reps}).`);
+
+                if (mondayContext.weightDiff !== 0) {
+                    reasons.push(`Variación ponderal registrada el lunes: ${mondayContext.weightDiff > 0 ? '+' : ''}${mondayContext.weightDiff} kg (Peso actual: ${patient.peso} kg, IMC ${patient.bmi.value}).`);
+                }
+                if (mondayContext.pas > 145 || mondayContext.pad > 92) {
+                    reasons.push(`PA del lunes elevada (${mondayContext.pas}/${mondayContext.pad} mmHg) → se refuerza calentamiento de 15 min y vuelta a la calma prolongada.`);
+                }
+                adjustmentsNote = reasons.join(' ');
+            }
+
+            const breathingRule = hasHTA
+                ? 'PROHIBIDA maniobra de Valsalva: inhalar al relajar y exhalar contando en voz alta durante todo el esfuerzo.'
+                : 'Respiración fluida y continua sin apneas durante las repeticiones.';
+
+            const rpeTarget = hasHTA ? 'RPE Borg 3–4/10 + Test del Habla fluido (sin usar %FCmáx por medicación)' : 'RPE Borg 3–5/10 (Test del Habla confortable)';
+
+            const days = [
+                {
+                    day: 'Lunes', isRest: false, sessionType: 'Cardio Bajo Impacto + Movilidad Pélvica',
+                    warmup: '12 min: movilidad articular suave cuello-hombros-cadera-tobillos + marcha muy suave.',
+                    mainBlock: `1) ${cardioTool}: ${cardioMin} min continuos (o 2 bloques de ${Math.round(cardioMin/2)} min con 2 min pausa). 2) Movilidad pélvica en silla o cuadrupedia: 2x10 basculaciones suaves.`,
+                    cooldown: '12 min: reducción progresiva del ritmo + estiramientos suaves de isquiosurales, gemelos y pectoral (20s/lado).',
+                    intensity: rpeTarget,
+                    breathing: 'Respiración nasal-bucal rítmica; exhalar al movilizar pelvis.'
+                },
+                {
+                    day: 'Martes', isRest: false, sessionType: 'Fuerza-Resistencia Global (Sin Impacto)',
+                    warmup: '10 min: activación articular completa + 5 min marcha suave en el sitio.',
+                    mainBlock: `Circuito dinámico (${sets} series x ${reps}, descanso 75s): 1) Sentadilla controlada a silla estable. 2) Remo sentado con ${strengthTool}. 3) Press pectoral horizontal con ${strengthTool} (sin elevar sobre la cabeza). 4) Puente de glúteo dinámico en esterilla.`,
+                    cooldown: '10 min: paseo muy lento para retorno venoso + estiramientos suaves de cadena posterior.',
+                    intensity: 'RPE Borg 3–4/10 (dejar 3-4 repeticiones en recámara)',
+                    breathing: breathingRule
+                },
+                {
+                    day: 'Miércoles', isRest: true, sessionType: 'DÍA DE DESCANSO (Recuperación Activa Suave)',
+                    warmup: 'No requiere calentamiento estructurado.',
+                    mainBlock: hasLumbar
+                        ? 'Descanso de cargas estructuradas. Pauta: evitar permanecer sentado >45 min seguidos, realizar 3 pausas de 5 min de caminata suave por casa y estiramiento suave de psoas/glúteo.'
+                        : 'Descanso muscular programado. Pauta: hidratación adecuada (1.5-2 L), paseo recreativo opcional de 15 min a ritmo muy cómodo (RPE 1-2) y sueño reparador.',
+                    cooldown: 'Respiración diafragmática tumbado/sentado durante 5 minutos.',
+                    intensity: 'RPE 1–2/10 (Reposo regenerativo)',
+                    breathing: 'Inhalación profunda 4s + exhalación lenta 6s.'
+                },
+                {
+                    day: 'Jueves', isRest: false, sessionType: 'Cardio + Equilibrio y Prevención de Caídas',
+                    warmup: '12 min: movilidad de tobillos y caderas + marcha progresiva.',
+                    mainBlock: `1) ${cardioTool}: ${cardioMin} min a ritmo constante. 2) Bloque de Equilibrio (2 rondas): apoyo monopodal cerca de pared/silla (15s/pierna), marcha en tándem (10 pasos) y elevación controlada de talones (12 rep).`,
+                    cooldown: '12 min: vuelta a la calma progresiva + movilidad torácica sentado.',
+                    intensity: rpeTarget,
+                    breathing: 'Evitar contener la respiración durante los ejercicios de equilibrio.'
+                },
+                {
+                    day: 'Viernes', isRest: false, sessionType: 'Fuerza-Resistencia Funcional + Core Estable',
+                    warmup: '10 min: movilidad articular global + activación suave con banda/autocarga.',
+                    mainBlock: `Circuito (${sets} series x ${reps}, descanso 75s): 1) Elevación de talones apoyado en silla. 2) Jalón frontal al pecho con ${strengthTool} (codos abajo, sin press sobre cabeza). 3) Apertura horizontal de espalda (pájaros sentado). 4) Plancha inclinada dinámica manos en pared/mesa (8-10 repeticiones cortas, sin isometría prolongada).`,
+                    cooldown: '10 min: caminata suave + estiramientos respiratorios.',
+                    intensity: 'RPE Borg 3–4/10',
+                    breathing: breathingRule
+                },
+                {
+                    day: 'Sábado', isRest: false, sessionType: 'Aeróbico Recreativo y Amplitud Articular',
+                    warmup: '10 min: caminata suave progresiva.',
+                    mainBlock: `Actividad aeróbica continua de bajo impacto (${cardioMin + 5} min) en ${patient.entornos[0]} + 10 min de movilidad articular global (rotaciones suaves de hombros, flexo-extensión de rodilla sentado y movilidad de tobillo).`,
+                    cooldown: '10 min: descenso progresivo de ritmo y relajación.',
+                    intensity: rpeTarget,
+                    breathing: 'Mantener conversación fluida durante toda la sesión (Test del Habla).'
+                },
+                {
+                    day: 'Domingo', isRest: true, sessionType: 'DÍA DE DESCANSO TOTAL Y PREPARACIÓN DEL LUNES',
+                    warmup: 'Reposo completo.',
+                    mainBlock: 'Descanso físico total para consolidar adaptaciones cardiovasculares y neuromusculares. Revisar registros diarios de la semana (Lunes a Sábado), pesarse en ayunas al despertar el Lunes y preparar la Revisión Clínica del Lunes.',
+                    cooldown: 'Higiene postural y descanso nocturno de 7-8 horas.',
+                    intensity: 'Reposo (RPE 0–1/10)',
+                    breathing: 'Respiración natural relajada.'
+                }
+            ];
+
+            return {
+                adjustmentsNote,
+                days,
+                seguridad: {
+                    limitesPA: 'No iniciar sesión si PA reposo > 160/100 mmHg o < 90/60 mmHg. Detener si intra-esfuerzo supera 220/105 mmHg.',
+                    contraindicaciones: `${hasHTA ? 'Prohibida maniobra de Valsalva, isométricos sostenidos y cargas por encima de la cabeza. ' : ''}${hasLumbar || hasObes ? 'Evitar saltos, impactos, flexión lumbar cargada y rotaciones bruscas.' : 'Evitar incrementos bruscos de carga.'}`,
+                    alarmas: 'Detener de inmediato ante dolor/opresión torácica, mareo, disnea desproporcionada, sudoración fría, palpitaciones o dolor EVA ≥ 6/10.'
+                },
+                referencias: [
+                    'ACSM (2022). Guidelines for Exercise Testing and Prescription (11th ed.). Wolters Kluwer.',
+                    'OMS (2020). Directrices de la OMS sobre actividad física y hábitos sedentarios.',
+                    'Pescatello, L. S., et al. (2019). Exercise and Hypertension: ACSM Position Stand.'
+                ]
+            };
+        }
+
+        function attachDefaultLogsToDays(days) {
+            return days.map(d => ({
+                ...d,
+                log: d.log || {
+                    status: d.isRest ? 'Descanso cumplido' : 'Pendiente',
+                    rpe: d.isRest ? 1 : 4,
+                    eva: 1,
+                    note: ''
+                }
+            }));
+        }
+
+        document.getElementById('patient-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            generateWeek1();
+        });
+
+        async function callAIOrFallback(patient, weekNumber, mondayContext) {
+            const prompt = buildWeeklyPrompt(patient, weekNumber, mondayContext);
+            const apiKey = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+            let plan = null;
+            let engineUsed = 'Motor Clínico Local';
+
+            if (apiKey) {
+                try {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 12000);
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+                    });
+                    clearTimeout(t);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (text) {
+                            const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+                            if (parsed && Array.isArray(parsed.days) && parsed.days.length === 7) {
+                                plan = parsed;
+                                engineUsed = 'Gemini API (gemini-2.5-flash)';
+                            }
+                        }
+                    }
+                } catch {}
+            }
+            if (!plan) plan = generateLocalWeekPlan(patient, weekNumber, mondayContext);
+            plan.days = attachDefaultLogsToDays(plan.days);
+            return { plan, prompt, engineUsed };
+        }
+
+        async function generateWeek1() {
+            const patient = collectPatientForm();
+            const btn = document.getElementById('btn-generate');
+            const orig = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Generando Semana 1 (Lunes–Domingo)...';
+
+            const { plan, prompt, engineUsed } = await callAIOrFallback(patient, 1, null);
+
+            currentRecord = {
+                id: 'pat_' + Date.now(),
+                updatedAt: new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }),
+                patient,
+                weeks: [{
+                    weekNumber: 1,
+                    createdAt: new Date().toLocaleDateString('es-ES'),
+                    promptSent: prompt,
+                    engineUsed,
+                    mondayReviewSummary: null,
+                    ...plan
+                }],
+                parqAnswers: Array(7).fill('NO'),
+                parqConsent: false,
+                parqStatus: 'Apto para inicio progresivo',
+                medChecklist: Array(5).fill(false),
+                medicalCleared: false,
+                bioRecords: [{
+                    label: 'Inicio Sem 1',
+                    peso: patient.peso,
+                    pas: 138,
+                    pad: 86,
+                    rpe: 4,
+                    eva: 2,
+                    note: 'Evaluación inicial Semana 1'
+                }],
+                auditLog: []
+            };
+
+            selectedWeekIdx = 0;
+            persistCurrentRecord();
+            renderWorkspace();
+            btn.disabled = false; btn.textContent = orig;
+            switchTab('tab-plan');
+            showToast(`Semana 1 (Lunes–Domingo) generada y guardada.`, 'success');
+        }
+
+        // ==================== RENDERIZADO DEL WORKSPACE ====================
+        function renderWorkspace() {
+            if (!currentRecord) return;
+            document.getElementById('plan-empty-state').classList.add('hidden');
+            const p = currentRecord.patient;
+            const week = currentRecord.weeks[selectedWeekIdx];
+
+            document.getElementById('p-title').textContent = `${p.nombre} — Semana ${week.weekNumber} (Lunes a Domingo)`;
+            document.getElementById('p-subtitle').textContent = `${p.edad} años · ${p.sexo} · Peso actual: ${p.peso} kg (Inicial: ${p.pesoInicial} kg) · Altura: ${p.altura} cm · ${p.patologiasTexto}`;
+            const imcPill = document.getElementById('p-imc-pill');
+            imcPill.textContent = `IMC: ${p.bmi.value} kg/m² (${p.bmi.label})`;
+            imcPill.className = `px-3 py-1 rounded-full text-xs font-bold ${p.bmi.color}`;
+
+            const adh = computeWeekAdherence(week);
+            document.getElementById('p-adherence-pill').textContent = `Cumplimiento Sem ${week.weekNumber}: ${adh}%`;
+
+            // Selector de semanas
+            document.getElementById('week-selector-container').innerHTML = currentRecord.weeks.map((w, idx) => `
+                <button type="button" onclick="selectWeek(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${idx === selectedWeekIdx ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    Semana ${w.weekNumber}
+                </button>`).join('');
+
+            document.getElementById('week-adjustments-text').textContent = week.adjustmentsNote || '';
+
+            // Tarjetas de Lunes a Domingo
+            document.getElementById('days-grid-container').innerHTML = week.days.map((d, dayIdx) => {
+                const badgeClass = d.isRest
+                    ? 'bg-slate-200 text-slate-800'
+                    : 'bg-blue-600 text-white';
+                const badgeLabel = d.isRest ? 'DÍA DE DESCANSO' : 'DÍA DE ENTRENAMIENTO';
+                const cardBorder = d.isRest ? 'border-slate-300 bg-slate-50/70' : 'border-slate-200 bg-white';
+                const statusColor = d.log.status === 'Completado' || d.log.status === 'Descanso cumplido'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                    : (d.log.status === 'Parcial' ? 'border-amber-300 bg-amber-50 text-amber-900'
+                    : (d.log.status === 'No realizado' ? 'border-red-300 bg-red-50 text-red-900' : 'border-slate-300 bg-white text-slate-800'));
+
+                return `
+                <div class="rounded-2xl border ${cardBorder} shadow-sm p-4 flex flex-col justify-between space-y-3">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-extrabold text-slate-900">${d.day}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${badgeClass}">${badgeLabel}</span>
+                            </div>
+                            <span class="text-xs font-bold text-blue-700">${d.sessionType}</span>
+                        </div>
+
+                        ${!d.isRest ? `
+                        <div class="space-y-1.5 text-xs text-slate-700">
+                            <p><strong class="text-slate-900">Calentamiento:</strong> <span data-field="day.${dayIdx}.warmup" class="editable-section">${d.warmup}</span></p>
+                            <p><strong class="text-slate-900">Bloque Principal (Ejercicios / Series / Rep):</strong> <span data-field="day.${dayIdx}.mainBlock" class="editable-section">${d.mainBlock}</span></p>
+                            <p><strong class="text-slate-900">Vuelta a la Calma:</strong> <span data-field="day.${dayIdx}.cooldown" class="editable-section">${d.cooldown}</span></p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <div class="bg-blue-50/70 px-2.5 py-1.5 rounded-lg border border-blue-100"><strong class="text-blue-900">Intensidad:</strong> <span data-field="day.${dayIdx}.intensity" class="editable-section">${d.intensity}</span></div>
+                                <div class="bg-emerald-50/70 px-2.5 py-1.5 rounded-lg border border-emerald-100"><strong class="text-emerald-900">Respiración:</strong> <span data-field="day.${dayIdx}.breathing" class="editable-section">${d.breathing}</span></div>
+                            </div>
+                        </div>` : `
+                        <div class="space-y-1.5 text-xs text-slate-700">
+                            <p><strong class="text-slate-900">Pauta de Descanso y Recuperación:</strong> <span data-field="day.${dayIdx}.mainBlock" class="editable-section">${d.mainBlock}</span></p>
+                            <p><strong class="text-slate-900">Respiración / Relajación:</strong> <span data-field="day.${dayIdx}.breathing" class="editable-section">${d.breathing}</span></p>
+                        </div>`}
+                    </div>
+
+                    <!-- Registro Diario Interactivo del Paciente -->
+                    <div class="pt-3 border-t border-slate-200/80 bg-slate-50/90 -mx-4 -mb-4 px-4 py-3 rounded-b-2xl space-y-2 no-print">
+                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Registro Diario del Paciente (${d.day})</span>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Estado</label>
+                                <select onchange="updateDayLog(${dayIdx}, 'status', this.value)" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold outline-none ${statusColor}">
+                                    <option value="Pendiente" ${d.log.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                                    <option value="Completado" ${d.log.status === 'Completado' ? 'selected' : ''}>Completado</option>
+                                    <option value="Parcial" ${d.log.status === 'Parcial' ? 'selected' : ''}>Parcial</option>
+                                    <option value="No realizado" ${d.log.status === 'No realizado' ? 'selected' : ''}>No realizado</option>
+                                    <option value="Descanso cumplido" ${d.log.status === 'Descanso cumplido' ? 'selected' : ''}>Descanso cumplido</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">RPE Real (0-10)</label>
+                                <input type="number" min="0" max="10" value="${d.log.rpe}" onchange="updateDayLog(${dayIdx}, 'rpe', parseInt(this.value,10)||0)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Dolor EVA (0-10)</label>
+                                <input type="number" min="0" max="10" value="${d.log.eva}" onchange="updateDayLog(${dayIdx}, 'eva', parseInt(this.value,10)||0)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none ${d.log.eva >= 6 ? 'border-red-400 bg-red-50 text-red-800' : ''}">
+                            </div>
+                        </div>
+                        <input type="text" value="${(d.log.note || '').replace(/"/g, '&quot;')}" placeholder="Observaciones del ${d.day.toLowerCase()} (ej. molestia lumbar al final, buenas sensaciones)..." onchange="updateDayLog(${dayIdx}, 'note', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('seg-limites').textContent = week.seguridad.limitesPA || '';
+            document.getElementById('seg-contras').textContent = week.seguridad.contraindicaciones || '';
+            document.getElementById('seg-alarmas').textContent = week.seguridad.alarmas || '';
+            document.getElementById('plan-referencias-list').innerHTML = (week.referencias || []).map(r => `<li>${r}</li>`).join('');
+
+            // PAR-Q+ y Checklist
+            (currentRecord.parqAnswers || []).forEach((v, i) => {
+                const radio = document.querySelector(`input[name="parq-${i}"][value="${v}"]`);
+                if (radio) radio.checked = true;
+            });
+            document.getElementById('parq-consent').checked = !!currentRecord.parqConsent;
+            evaluatePARQ(false);
+
+            const chks = document.querySelectorAll('.med-chk');
+            (currentRecord.medChecklist || []).forEach((v, i) => { if (chks[i]) chks[i].checked = !!v; });
+            updateChecklistProgress(false);
+
+            // Biometría y Auditoría
+            renderBiometricChart();
+            renderBioTable();
+            document.getElementById('audit-prompt-display').textContent = week.promptSent || '';
+            document.getElementById('audit-engine-used').textContent = week.engineUsed || 'Motor Clínico Local';
+            renderAuditLog();
+        }
+
+        function selectWeek(idx) {
+            selectedWeekIdx = idx;
+            toggleReviewMode(false);
+            renderWorkspace();
+        }
+
+        function updateDayLog(dayIdx, field, value) {
+            if (!currentRecord) return;
+            const week = currentRecord.weeks[selectedWeekIdx];
+            week.days[dayIdx].log[field] = value;
+            persistCurrentRecord();
+            document.getElementById('p-adherence-pill').textContent = `Cumplimiento Sem ${week.weekNumber}: ${computeWeekAdherence(week)}%`;
+            if (field === 'status' || field === 'eva') renderWorkspace();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            if (tabId === 'tab-plan' && !currentRecord) {
+                document.getElementById('plan-empty-state').classList.remove('hidden');
+            } else {
+                document.getElementById('plan-empty-state').classList.add('hidden');
+                document.getElementById(tabId).classList.remove('hidden');
+            }
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = btn.dataset.tab === tabId
+                    ? 'tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-sm'
+                    : 'tab-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100';
+            });
+            if (tabId === 'tab-bio' && bioChartInstance) setTimeout(() => bioChartInstance.resize(), 50);
+        }
+
+        // ==================== REVISIÓN CLÍNICA DE LOS LUNES ====================
+        function openMondayReviewFromHub() {
+            const records = getUserRecords(currentUser.username);
+            if (!records.length) {
+                showToast('Primero crea al menos un paciente en Semana 1.', 'warning');
+                return;
+            }
+            openMondayReviewModal(records[0].id);
+        }
+
+        function openMondayReviewForRecord(recordId) {
+            openMondayReviewModal(recordId);
+        }
+
+        function openMondayReviewModal(preselectId = null) {
+            const records = getUserRecords(currentUser.username);
+            if (!records.length && !currentRecord) {
+                return showToast('Genera primero la Semana 1 de un paciente.', 'warning');
+            }
+            const select = document.getElementById('monday-patient-select');
+            select.innerHTML = records.map(r => `<option value="${r.id}">${r.patient.nombre} (Actual: Semana ${r.weeks[r.weeks.length - 1].weekNumber})</option>`).join('');
+
+            const targetId = preselectId || (currentRecord ? currentRecord.id : records[0].id);
+            select.value = targetId;
+            onMondayPatientChange();
+            document.getElementById('modal-monday').classList.remove('hidden');
+        }
+
+        function closeMondayReviewModal() {
+            document.getElementById('modal-monday').classList.add('hidden');
+        }
+
+        function onMondayPatientChange() {
+            const id = document.getElementById('monday-patient-select').value;
+            const rec = getUserRecords(currentUser.username).find(r => r.id === id) || currentRecord;
+            if (!rec) return;
+            const lastWeek = rec.weeks[rec.weeks.length - 1];
+            populateMondaySummaryFromWeek(rec, lastWeek);
+        }
+
+        function populateMondaySummaryFromWeek(rec, weekObj) {
+            const nextWeekNum = weekObj.weekNumber + 1;
+            document.getElementById('monday-modal-title').textContent = `📅 Revisión del Lunes — ${rec.patient.nombre} → Generar Semana ${nextWeekNum}`;
+            document.getElementById('monday-prev-week-title').textContent = `Resumen de Cumplimiento de Semana ${weekObj.weekNumber} (Lunes a Domingo)`;
+
+            let trainTotal = 0, trainDone = 0, restTotal = 0, restDone = 0, rpeSum = 0, rpeCount = 0, maxEva = 0;
+            const notesHtml = [];
+
+            weekObj.days.forEach(d => {
+                if (d.isRest) {
+                    restTotal++;
+                    if (d.log.status === 'Descanso cumplido' || d.log.status === 'Completado') restDone++;
+                } else {
+                    trainTotal++;
+                    if (d.log.status === 'Completado') trainDone += 1;
+                    else if (d.log.status === 'Parcial') trainDone += 0.5;
+                    rpeSum += (Number(d.log.rpe) || 0); rpeCount++;
+                }
+                if ((Number(d.log.eva) || 0) > maxEva) maxEva = Number(d.log.eva) || 0;
+                notesHtml.push(`<div><strong>${d.day} (${d.log.status}, RPE ${d.log.rpe}, EVA ${d.log.eva}):</strong> ${d.log.note || 'Sin incidencias.'}</div>`);
+            });
+
+            const adh = computeWeekAdherence(weekObj);
+            document.getElementById('monday-adherence-badge').textContent = `Adherencia: ${adh}%`;
+            document.getElementById('m-stat-done').textContent = `${trainDone} / ${trainTotal}`;
+            document.getElementById('m-stat-rest').textContent = `${restDone} / ${restTotal}`;
+            document.getElementById('m-stat-rpe').textContent = rpeCount ? `${(rpeSum / rpeCount).toFixed(1)} / 10` : '—';
+            document.getElementById('m-stat-eva').textContent = `${maxEva} / 10`;
+            document.getElementById('monday-daily-notes-box').innerHTML = notesHtml.join('');
+
+            document.getElementById('m-peso').value = rec.patient.peso;
+            updateMondayWeightDiff();
+        }
+
+        function updateMondayWeightDiff() {
+            const id = document.getElementById('monday-patient-select').value;
+            const rec = getUserRecords(currentUser.username).find(r => r.id === id) || currentRecord;
+            if (!rec) return;
+            const newW = parseFloat(document.getElementById('m-peso').value) || rec.patient.peso;
+            const diff = (newW - rec.patient.peso).toFixed(1);
+            const el = document.getElementById('m-peso-diff');
+            el.textContent = diff == 0 ? 'Igual que semana previa' : (diff > 0 ? `+${diff} kg vs semana previa` : `${diff} kg vs semana previa`);
+        }
+
+        function handleMondayFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.week && Array.isArray(parsed.week.days)) {
+                        const id = document.getElementById('monday-patient-select').value;
+                        const rec = getUserRecords(currentUser.username).find(r => r.id === id) || currentRecord;
+                        if (rec) {
+                            populateMondaySummaryFromWeek(rec, parsed.week);
+                            if (parsed.patient && parsed.patient.peso) document.getElementById('m-peso').value = parsed.patient.peso;
+                            showToast('Paquete semanal (.json) importado correctamente.', 'success');
+                        }
+                    } else {
+                        document.getElementById('m-obs').value = String(e.target.result).slice(0, 400);
+                        showToast('Informe de texto cargado en observaciones del Lunes.', 'info');
+                    }
+                } catch {
+                    document.getElementById('m-obs').value = String(e.target.result).slice(0, 400);
+                    showToast('Archivo de texto cargado en observaciones del Lunes.', 'info');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        document.getElementById('monday-review-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('monday-patient-select').value;
+            const records = getUserRecords(currentUser.username);
+            const rec = records.find(r => r.id === id) || currentRecord;
+            if (!rec) return;
+
+            const prevWeek = rec.weeks[rec.weeks.length - 1];
+            const prevPeso = rec.patient.peso;
+            const newPeso = parseFloat(document.getElementById('m-peso').value) || prevPeso;
+            const weightDiff = parseFloat((newPeso - prevPeso).toFixed(1));
+            const pas = parseInt(document.getElementById('m-pas').value, 10) || 134;
+            const pad = parseInt(document.getElementById('m-pad').value, 10) || 82;
+            const fatiga = document.getElementById('m-fatiga').value;
+            const obsLunes = document.getElementById('m-obs').value.trim();
+
+            // Actualizar peso e IMC en ficha del paciente
+            rec.patient.peso = newPeso;
+            rec.patient.bmi = calculateBMI(newPeso, rec.patient.altura);
+
+            // Recopilar métricas de la semana previa
+            let rpeSum = 0, rpeCount = 0, maxEva = 0;
+            const dailyNotes = [];
+            prevWeek.days.forEach(d => {
+                if (!d.isRest) { rpeSum += (Number(d.log.rpe) || 0); rpeCount++; }
+                if ((Number(d.log.eva) || 0) > maxEva) maxEva = Number(d.log.eva) || 0;
+                if (d.log.note) dailyNotes.push(`${d.day}: ${d.log.note}`);
+            });
+
+            const mondayContext = {
+                prevWeekNumber: prevWeek.weekNumber,
+                adherence: computeWeekAdherence(prevWeek),
+                avgRpe: rpeCount ? parseFloat((rpeSum / rpeCount).toFixed(1)) : 3,
+                maxEva,
+                weightDiff,
+                pas, pad, fatiga,
+                notes: `${dailyNotes.join(' | ')} ${obsLunes}`.trim()
+            };
+
+            const btn = document.getElementById('btn-submit-monday');
+            const orig = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Analizando semana y generando Semana ' + (prevWeek.weekNumber + 1) + '...';
+
+            const nextWeekNum = prevWeek.weekNumber + 1;
+            const { plan, prompt, engineUsed } = await callAIOrFallback(rec.patient, nextWeekNum, mondayContext);
+
+            rec.weeks.push({
+                weekNumber: nextWeekNum,
+                createdAt: new Date().toLocaleDateString('es-ES'),
+                promptSent: prompt,
+                engineUsed,
+                mondayReviewSummary: mondayContext,
+                ...plan
+            });
+
+            rec.bioRecords.push({
+                label: `Lunes Sem ${nextWeekNum}`,
+                peso: newPeso,
+                pas, pad,
+                rpe: Math.round(mondayContext.avgRpe),
+                eva: maxEva,
+                note: `Rev. Lunes: ${fatiga}${obsLunes ? ' - ' + obsLunes : ''}`
+            });
+
+            currentRecord = rec;
+            selectedWeekIdx = rec.weeks.length - 1;
+            persistCurrentRecord();
+
+            btn.disabled = false; btn.textContent = orig;
+            closeMondayReviewModal();
+            renderWorkspace();
+            switchTab('tab-plan');
+            showView('view-workspace');
+            showToast(`Semana ${nextWeekNum} (Lunes–Domingo) generada tras Revisión del Lunes.`, 'success');
+        });
+
+        function downloadMondayPackage() {
+            if (!currentRecord) return showToast('Abre o genera una semana primero.', 'warning');
+            const week = currentRecord.weeks[selectedWeekIdx];
+            const payload = {
+                app: 'CAFYD AI Clinic',
+                exportedAt: new Date().toISOString(),
+                patient: currentRecord.patient,
+                week
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Paquete_Lunes_${currentRecord.patient.nombre.replace(/\s+/g, '_')}_Semana${week.weekNumber}.json`;
+            a.click();
+            showToast(`Paquete de Semana ${week.weekNumber} descargado (.json).`, 'success');
+        }
+
+        // ==================== PAR-Q+ Y CHECKLIST MÉDICO ====================
+        function renderPARQStructure() {
+            document.getElementById('parq-questions-list').innerHTML = PARQ_QUESTIONS.map((q, i) => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                    <span class="text-slate-800 font-medium">${q}</span>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold"><input type="radio" name="parq-${i}" value="SI" onchange="evaluatePARQ(true)"> Sí</label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold"><input type="radio" name="parq-${i}" value="NO" checked onchange="evaluatePARQ(true)"> No</label>
+                    </div>
+                </div>`).join('');
+        }
+
+        function evaluatePARQ(shouldSave) {
+            let anyYes = false;
+            const answers = [];
+            PARQ_QUESTIONS.forEach((_, i) => {
+                const c = document.querySelector(`input[name="parq-${i}"]:checked`);
+                const v = c ? c.value : 'NO';
+                answers.push(v);
+                if (v === 'SI') anyYes = true;
+            });
+            const consent = document.getElementById('parq-consent').checked;
+            const status = anyYes ? 'Requiere Validación Médica' : (consent ? 'Apto (Firmado)' : 'Apto para inicio progresivo');
+            const badge = document.getElementById('parq-status-badge');
+            badge.textContent = status;
+            badge.className = anyYes ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900' : 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+            if (currentRecord) {
+                currentRecord.parqAnswers = answers; currentRecord.parqConsent = consent; currentRecord.parqStatus = status;
+                if (shouldSave) persistCurrentRecord();
+            }
+        }
+
+        function renderMedicalChecklistStructure() {
+            document.getElementById('medical-checklist').innerHTML = MEDICAL_CHECKLIST_ITEMS.map(item => `
+                <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                    <input type="checkbox" class="med-chk mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600" onchange="updateChecklistProgress(true)">
+                    <div class="text-xs"><span class="font-bold text-slate-800 block">${item.title}</span><span class="text-slate-500">${item.desc}</span></div>
+                </label>`).join('');
+        }
+
+        function updateChecklistProgress(shouldSave) {
+            const chks = Array.from(document.querySelectorAll('.med-chk'));
+            const count = chks.filter(c => c.checked).length;
+            document.getElementById('checklist-progress-text').textContent = `${count} / ${chks.length} validados`;
+            document.getElementById('checklist-progress-bar').style.width = `${(count / chks.length) * 100}%`;
+            const btn = document.getElementById('btn-confirm-apto');
+            const all = count === chks.length;
+            btn.disabled = !all;
+            btn.className = all ? 'px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer transition' : 'px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed transition';
+            if (currentRecord) {
+                currentRecord.medChecklist = chks.map(c => c.checked);
+                if (currentRecord.medicalCleared) document.getElementById('apto-status-msg').innerHTML = '<span class="text-emerald-700 font-bold">Apto Deportivo firmado y guardado.</span>';
+                if (shouldSave) persistCurrentRecord();
+            }
+        }
+
+        function confirmMedicalClearance() {
+            if (!currentRecord) return;
+            currentRecord.medicalCleared = true;
+            persistCurrentRecord();
+            document.getElementById('apto-status-msg').innerHTML = `<span class="text-emerald-700 font-bold">Apto Deportivo firmado el ${new Date().toLocaleDateString('es-ES')}.</span>`;
+            showToast('Apto Deportivo confirmado.', 'success');
+        }
+
+        // ==================== MONITOREO BIOMÉTRICO Y DOLOR EVA ====================
+        function updateEvaUI(val) {
+            const v = parseInt(val, 10);
+            const badge = document.getElementById('eva-badge');
+            const alertBox = document.getElementById('eva-red-alert');
+            const slider = document.getElementById('bio-eva');
+            if (v <= 3) { badge.textContent = `${v} — Verde`; badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'; slider.className = 'w-full accent-emerald-600'; alertBox.classList.add('hidden'); }
+            else if (v <= 5) { badge.textContent = `${v} — Amarillo`; badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800'; slider.className = 'w-full accent-amber-500'; alertBox.classList.add('hidden'); }
+            else { badge.textContent = `${v} — Rojo`; badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800'; slider.className = 'w-full accent-red-600'; alertBox.classList.remove('hidden'); }
+        }
+
+        function renderBiometricChart() {
+            if (!currentRecord || typeof Chart === 'undefined') return;
+            const ctx = document.getElementById('biometric-chart').getContext('2d');
+            if (bioChartInstance) bioChartInstance.destroy();
+            const recs = currentRecord.bioRecords || [];
+            bioChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: recs.map(r => r.note ? [r.label, r.note.slice(0, 22)] : r.label),
+                    datasets: [
+                        { label: 'PA Sistólica (mmHg)', data: recs.map(r => r.pas), borderColor: '#ef4444', yAxisID: 'y', tension: 0.3 },
+                        { label: 'PA Diastólica (mmHg)', data: recs.map(r => r.pad), borderColor: '#3b82f6', yAxisID: 'y', tension: 0.3 },
+                        { label: 'Peso (kg)', data: recs.map(r => r.peso), borderColor: '#8b5cf6', yAxisID: 'y', tension: 0.3 },
+                        { label: 'RPE (0-10)', data: recs.map(r => r.rpe), borderColor: '#10b981', yAxisID: 'y1', tension: 0.3, borderDash: [4, 4] },
+                        { label: 'Dolor EVA (0-10)', data: recs.map(r => r.eva), borderColor: '#f59e0b', yAxisID: 'y1', tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: {
+                        y: { type: 'linear', position: 'left', title: { display: true, text: 'PA (mmHg) / Peso (kg)' } },
+                        y1: { type: 'linear', position: 'right', title: { display: true, text: 'RPE / EVA (0-10)' }, min: 0, max: 10, grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+        }
+
+        function renderBioTable() {
+            if (!currentRecord) return;
+            document.getElementById('bio-table-body').innerHTML = (currentRecord.bioRecords || []).map(r => {
+                const c = r.eva <= 3 ? 'bg-emerald-100 text-emerald-800' : (r.eva <= 5 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
+                return `<tr><td class="py-2.5 px-3 font-bold">${r.label}</td><td class="py-2.5 px-3 font-semibold">${r.peso} kg</td><td class="py-2.5 px-3">${r.pas}/${r.pad} mmHg</td><td class="py-2.5 px-3">${r.rpe}/10</td><td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full font-bold ${c}">${r.eva}/10</span></td><td class="py-2.5 px-3 text-slate-600">${r.note || '—'}</td></tr>`;
+            }).join('');
+        }
+
+        document.getElementById('bio-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentRecord) return showToast('Genera primero un paciente.', 'warning');
+            const peso = parseFloat(document.getElementById('bio-peso').value) || currentRecord.patient.peso;
+            currentRecord.patient.peso = peso;
+            currentRecord.patient.bmi = calculateBMI(peso, currentRecord.patient.altura);
+            currentRecord.bioRecords.push({
+                label: document.getElementById('bio-label').value.trim(),
+                peso,
+                pas: parseInt(document.getElementById('bio-pas').value, 10),
+                pad: parseInt(document.getElementById('bio-pad').value, 10),
+                rpe: parseInt(document.getElementById('bio-rpe').value, 10),
+                eva: parseInt(document.getElementById('bio-eva').value, 10),
+                note: document.getElementById('bio-note').value.trim()
+            });
+            persistCurrentRecord(); renderBiometricChart(); renderBioTable();
+            document.getElementById('bio-label').value = ''; document.getElementById('bio-note').value = '';
+            showToast('Medición biométrica guardada.', 'success');
+        });
+
+        // ==================== AUDITORÍA DE IA (TEMA 8) ====================
+        function captureEditableFields() {
+            const out = {};
+            document.querySelectorAll('.editable-section').forEach(el => { out[el.dataset.field] = el.textContent.trim(); });
+            return out;
+        }
+
+        function toggleReviewMode(enable) {
+            if (enable && !currentRecord) return showToast('Genera primero una semana para auditarla.', 'warning');
+            reviewModeActive = enable;
+            document.body.classList.toggle('audit-mode-active', enable);
+            document.getElementById('review-banner').classList.toggle('hidden', !enable);
+            document.querySelectorAll('.editable-section').forEach(el => { el.contentEditable = enable ? 'true' : 'false'; });
+            if (enable) {
+                snapshotBeforeReview = captureEditableFields();
+                switchTab('tab-plan');
+                showToast('Modo Revisión activado. Edita cualquier texto y pulsa "Guardar Corrección".', 'warning');
+            }
+        }
+
+        function openSaveCorrectionModal() {
+            if (!currentRecord || !reviewModeActive) return showToast('Activa primero el Modo Revisión del Profesional.', 'warning');
+            document.getElementById('correction-justification-input').value = '';
+            document.getElementById('modal-correction').classList.remove('hidden');
+        }
+        function closeSaveCorrectionModal() { document.getElementById('modal-correction').classList.add('hidden'); }
+
+        function confirmSaveCorrection() {
+            const justification = document.getElementById('correction-justification-input').value.trim();
+            if (!justification) return showToast('Escribe la justificación clínica.', 'warning');
+            const after = captureEditableFields();
+            const week = currentRecord.weeks[selectedWeekIdx];
+            const changes = [];
+
+            Object.keys(after).forEach(field => {
+                if (snapshotBeforeReview && snapshotBeforeReview[field] !== after[field]) {
+                    changes.push({ field: `Sem ${week.weekNumber} · ${field}`, before: snapshotBeforeReview[field], after: after[field] });
+                    if (field === 'adjustmentsNote') week.adjustmentsNote = after[field];
+                    else if (field.startsWith('seguridad.')) week.seguridad[field.split('.')[1]] = after[field];
+                    else if (field.startsWith('day.')) {
+                        const [, idx, prop] = field.split('.');
+                        week.days[parseInt(idx, 10)][prop] = after[field];
+                    }
+                }
+            });
+
+            if (!changes.length) { closeSaveCorrectionModal(); toggleReviewMode(false); return showToast('No se detectaron cambios.', 'info'); }
+
+            currentRecord.auditLog.unshift({
+                time: new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }),
+                justification, changes
+            });
+            persistCurrentRecord(); renderAuditLog(); closeSaveCorrectionModal(); toggleReviewMode(false); switchTab('tab-audit');
+            showToast('Corrección guardada en Auditoría IA.', 'success');
+        }
+
+        function renderAuditLog() {
+            const logs = (currentRecord && currentRecord.auditLog) ? currentRecord.auditLog : [];
+            document.getElementById('audit-count-badge').textContent = logs.length;
+            const container = document.getElementById('audit-log-container');
+            if (!logs.length) { container.innerHTML = '<p class="text-xs text-slate-500 italic">No hay correcciones registradas todavía.</p>'; return; }
+            container.innerHTML = logs.map((e, i) => `
+                <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-2 text-xs">
+                    <div class="flex justify-between font-bold"><span class="text-amber-900">Auditoría #${logs.length - i}</span><span class="text-slate-500">${e.time}</span></div>
+                    <p><strong>Justificación clínica:</strong> ${e.justification}</p>
+                    ${e.changes.map(c => `<div class="grid grid-cols-1 md:grid-cols-2 gap-2"><div class="p-2 rounded bg-red-50 border border-red-200"><strong class="text-red-700 block">Antes (${c.field}):</strong>${c.before}</div><div class="p-2 rounded bg-emerald-50 border border-emerald-200"><strong class="text-emerald-700 block">Después:</strong>${c.after}</div></div>`).join('')}
+                </div>`).join('');
+        }
+
+        // ==================== API MODAL & EXPORTACIÓN DUAL PDF ====================
+        function openApiModal() { document.getElementById('input-api-key').value = localStorage.getItem(STORAGE_API_KEY) || ''; document.getElementById('modal-api').classList.remove('hidden'); }
+        function closeApiModal() { document.getElementById('modal-api').classList.add('hidden'); }
+        function saveApiKey() { localStorage.setItem(STORAGE_API_KEY, document.getElementById('input-api-key').value.trim()); closeApiModal(); showToast('Clave API guardada.', 'success'); }
+        function clearApiKey() { localStorage.removeItem(STORAGE_API_KEY); document.getElementById('input-api-key').value = ''; closeApiModal(); showToast('Clave API borrada.', 'info'); }
+
+        function triggerPDFOrPrint(htmlContent, filename) {
+            if (typeof html2pdf !== 'undefined') {
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = htmlContent;
+                showToast('Generando documento PDF...', 'info');
+                html2pdf().set({ margin: 10, filename, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } })
+                    .from(wrapper).save().then(() => showToast(`Descargado: ${filename}`, 'success')).catch(() => openPrintFallback(htmlContent, filename));
+            } else { openPrintFallback(htmlContent, filename); }
+        }
+
+        function openPrintFallback(htmlContent, title) {
+            const win = window.open('', '_blank');
+            if (!win) return showToast('Permite ventanas emergentes para imprimir.', 'warning');
+            win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:11px;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #cbd5e1;padding:5px;text-align:left;}</style></head><body>${htmlContent}</body></html>`);
+            win.document.close(); win.focus(); setTimeout(() => win.print(), 350);
+        }
+
+        function exportClinicalPDF() {
+            if (!currentRecord) return showToast('Genera o abre un paciente primero.', 'warning');
+            const p = currentRecord.patient;
+            const week = currentRecord.weeks[selectedWeekIdx];
+            let chartImg = '';
+            try {
+                const c = document.getElementById('biometric-chart');
+                if (c) chartImg = `<div style="margin-top:10px;"><h3 style="font-size:12px;color:#1e3a8a;">Evolución Biométrica (Peso, PA, RPE, EVA)</h3><img src="${c.toDataURL('image/png')}" style="width:100%;max-height:200px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:4px;"/></div>`;
+            } catch {}
+
+            const html = `
+                <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;font-size:10.5px;line-height:1.4;">
+                    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:10px;">
+                        <div><h1 style="margin:0;font-size:16px;color:#1e3a8a;">CAFYD AI Clinic — Informe Clínico Semanal (Semana ${week.weekNumber})</h1><p style="margin:2px 0 0;font-size:10px;color:#64748b;">Graduado CAFYD: ${currentUser ? currentUser.fullName : ''}</p></div>
+                        <div style="text-align:right;font-size:10px;"><strong>Fecha:</strong> ${new Date().toLocaleDateString('es-ES')}<br><strong>Adherencia:</strong> ${computeWeekAdherence(week)}%</div>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;margin-bottom:8px;">
+                        <strong>Paciente:</strong> ${p.nombre} (${p.edad} años, ${p.sexo}) | <strong>Peso Inicial:</strong> ${p.pesoInicial} kg &rarr; <strong>Actual:</strong> ${p.peso} kg | <strong>IMC:</strong> ${p.bmi.value} kg/m² (${p.bmi.label})<br>
+                        <strong>Patologías:</strong> ${p.patologiasTexto} | <strong>PAR-Q+:</strong> ${currentRecord.parqStatus}
+                    </div>
+                    <p style="background:#eff6ff;border:1px solid #bfdbfe;padding:7px;border-radius:6px;"><strong>Ajustes Clínicos de la Semana:</strong> ${week.adjustmentsNote}</p>
+                    <table style="width:100%;border-collapse:collapse;font-size:9.5px;margin-top:8px;">
+                        <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:4px;">Día</th><th style="border:1px solid #cbd5e1;padding:4px;">Tipo</th><th style="border:1px solid #cbd5e1;padding:4px;">Prescripción Detallada</th><th style="border:1px solid #cbd5e1;padding:4px;">Intensidad / Respiración</th><th style="border:1px solid #cbd5e1;padding:4px;">Registro Paciente</th></tr></thead>
+                        <tbody>${week.days.map(d => `<tr><td style="border:1px solid #cbd5e1;padding:4px;font-weight:bold;">${d.day}</td><td style="border:1px solid #cbd5e1;padding:4px;">${d.isRest ? 'DESCANSO' : 'ENTRENO'}<br>${d.sessionType}</td><td style="border:1px solid #cbd5e1;padding:4px;">${d.isRest ? d.mainBlock : '<strong>Calent:</strong> '+d.warmup+'<br><strong>Principal:</strong> '+d.mainBlock+'<br><strong>Calma:</strong> '+d.cooldown}</td><td style="border:1px solid #cbd5e1;padding:4px;">${d.intensity}<br><em>${d.breathing}</em></td><td style="border:1px solid #cbd5e1;padding:4px;">${d.log.status} (RPE ${d.log.rpe}, EVA ${d.log.eva})<br>${d.log.note || ''}</td></tr>`).join('')}</tbody>
+                    </table>
+                    ${chartImg}
+                    <div style="display:flex;justify-content:space-between;gap:24px;margin-top:22px;">
+                        <div style="flex:1;border-top:1px solid #64748b;padding-top:5px;text-align:center;font-size:10px;">Firma Graduado en CAFYD (${currentUser ? currentUser.fullName : ''})</div>
+                        <div style="flex:1;border-top:1px solid #64748b;padding-top:5px;text-align:center;font-size:10px;">Firma Médico / Cardiólogo (Validación Sanitaria)</div>
+                    </div>
+                </div>`;
+            triggerPDFOrPrint(html, `Informe_Semanal_${p.nombre.replace(/\s+/g, '_')}_Semana${week.weekNumber}.pdf`);
+        }
+
+        function exportMemoryPDF() {
+            if (!currentRecord) return showToast('Genera o abre un paciente primero.', 'warning');
+            const p = currentRecord.patient;
+            const weeksSummary = currentRecord.weeks.map(w => `
+                <div style="border:1px solid #cbd5e1;border-radius:6px;padding:7px;margin-bottom:6px;">
+                    <strong>Semana ${w.weekNumber} (${w.createdAt})</strong> · Motor: ${w.engineUsed} · Adherencia: ${computeWeekAdherence(w)}%<br>
+                    <em>Decisión clínica:</em> ${w.adjustmentsNote}
+                </div>`).join('');
+            const logs = currentRecord.auditLog || [];
+            const logsHtml = logs.length ? logs.map((e, i) => `
+                <div style="border:1px solid #fcd34d;background:#fffbeb;border-radius:6px;padding:8px;margin-bottom:8px;">
+                    <strong>Auditoría #${i + 1} (${e.time})</strong> — <em>${e.justification}</em>
+                    ${e.changes.map(c => `<div style="margin-top:4px;font-size:10px;"><span style="color:#991b1b;"><strong>Antes (${c.field}):</strong> ${c.before}</span><br><span style="color:#065f46;"><strong>Después:</strong> ${c.after}</span></div>`).join('')}
+                </div>`).join('') : '<p style="font-style:italic;color:#64748b;">Sin correcciones manuales registradas.</p>';
+
+            const html = `
+                <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;font-size:11px;line-height:1.45;">
+                    <h1 style="font-size:16px;border-bottom:2px solid #0f172a;padding-bottom:6px;">Memoria Proyecto Tema 8 — Evolución Semanal y Auditoría IA</h1>
+                    <p><strong>Profesional:</strong> ${currentUser ? currentUser.fullName : ''} | <strong>Paciente:</strong> ${p.nombre} (${p.edad} años, Peso ${p.pesoInicial} &rarr; ${p.peso} kg)</p>
+                    <h2 style="font-size:13px;color:#1e3a8a;">1. Evolución de Semanas y Revisiones de los Lunes</h2>
+                    ${weeksSummary}
+                    <h2 style="font-size:13px;color:#1e3a8a;">2. Prompt Clínico (Semana ${currentRecord.weeks[selectedWeekIdx].weekNumber})</h2>
+                    <pre style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px;border-radius:6px;white-space:pre-wrap;font-size:9.5px;">${currentRecord.weeks[selectedWeekIdx].promptSent}</pre>
+                    <h2 style="font-size:13px;color:#1e3a8a;">3. Auditoría de Errores / Alucinaciones Corregidos</h2>
+                    ${logsHtml}
+                </div>`;
+            triggerPDFOrPrint(html, `Memoria_Tema8_${p.nombre.replace(/\s+/g, '_')}.pdf`);
+        }
+    </script>
+</body>
+</html>
