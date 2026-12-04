@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shooter Supervivencia: Asfalto y Sangre</title>
+    <style>
+        :root {
+            --bg-color: #111;
+            --ui-bg: rgba(15, 15, 15, 0.85);
+            --primary: #d4af37; 
+            --danger: #ff3333;  
+            --dark-danger: #8b0000;
+            --success: #27ae60;
+            --text: #f0f0f0;
+        }
+
+        body {
+            margin: 0; padding: 0; overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text); cursor: crosshair; user-select: none;
+        }
+
+        canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+
+        /* SISTEMA DE PANTALLAS */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(20,0,0,0.8) 100%);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100;
+        }
+        .screen.active { display: flex; }
+
+        /* TÍTULO ANIMADO (PORTADA DINÁMICA) */
+        @keyframes pulse-glow {
+            0% { text-shadow: 0 0 10px var(--dark-danger), 0 0 20px var(--dark-danger); transform: scale(1); }
+            50% { text-shadow: 0 0 20px var(--danger), 0 0 40px var(--danger); transform: scale(1.02); }
+            100% { text-shadow: 0 0 10px var(--dark-danger), 0 0 20px var(--dark-danger); transform: scale(1); }
+        }
+
+        h1.main-title { 
+            color: #fff; font-size: 5rem; text-transform: uppercase; letter-spacing: 5px; 
+            margin-bottom: 40px; text-align: center;
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        /* INICIO DE SESIÓN */
+        .login-box {
+            background: rgba(10, 10, 10, 0.9); border: 2px solid var(--primary);
+            padding: 40px; border-radius: 10px; text-align: center;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        .login-box input {
+            background: #222; border: 1px solid #555; color: #fff;
+            padding: 15px; font-size: 1.2rem; width: 80%; border-radius: 5px;
+            margin: 20px 0; text-align: center; outline: none; transition: border 0.3s;
+        }
+        .login-box input:focus { border-color: var(--primary); }
+
+        #player-profile {
+            position: absolute; top: 20px; right: 20px;
+            background: var(--ui-bg); padding: 10px 20px; border-radius: 5px;
+            border-bottom: 3px solid var(--primary); font-weight: bold; display: none; z-index: 105;
+        }
+        
+        /* BOTONES GLOBALES */
+        .btn {
+            background: rgba(30,30,30,0.8); color: white; border: 2px solid #555; padding: 15px 40px;
+            font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer;
+            margin: 10px; width: 320px; text-transform: uppercase; transition: all 0.2s; backdrop-filter: blur(5px);
+        }
+        .btn:hover { background: #444; border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .btn-primary { background: var(--primary); color: #000; border-color: var(--primary); }
+        .btn-primary:hover { background: #ebd575; border-color: #fff; }
+        .btn-glow { box-shadow: 0 0 15px var(--primary); animation: pulse-border 2s infinite; }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 10px var(--primary); }
+            50% { box-shadow: 0 0 25px var(--primary); }
+            100% { box-shadow: 0 0 10px var(--primary); }
+        }
+
+        /* MENÚ OPCIONES */
+        .settings-box { background: rgba(20,20,20,0.9); border: 2px solid #333; border-radius: 10px; padding: 30px; width: 450px; margin-bottom: 20px; backdrop-filter: blur(5px); }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .setting-row label { font-weight: bold; font-size: 1.1rem; }
+        .setting-row select, .setting-row input[type="range"] { width: 180px; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 4px; }
+
+        /* SELECCIÓN PERSONAJE */
+        .character-container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .char-card {
+            background: rgba(30,30,30,0.9); border: 2px solid #444; border-radius: 8px;
+            padding: 20px; width: 220px; text-align: center; cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+        }
+        .char-card:hover { transform: translateY(-10px) scale(1.05); border-color: var(--primary); }
+        .char-card h2 { margin-top: 0; color: #fff; font-size: 1.2rem;}
+        .char-card p { font-size: 0.85rem; color: #aaa; margin: 10px 0; }
+        .weapon-tag { font-weight: bold; color: var(--primary); }
+
+        /* HUD EN JUEGO */
+        #game-ui { display: none; z-index: 10; pointer-events: none; position: absolute; width: 100%; height: 100%;}
+        #stats-panel {
+            position: absolute; top: 20px; left: 20px; background: var(--ui-bg); padding: 15px 20px;
+            border-radius: 8px; border-left: 4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .stat-line { font-size: 1.2rem; font-weight: bold; margin: 5px 0; }
+        #coin-count { color: var(--primary); }
+        #difficulty-indicator { font-size: 0.9rem; color: #ff6666; margin-top: 10px; font-style: italic; }
+        #health-bar-container { width: 200px; height: 15px; background: #333; margin-top: 10px; border-radius: 3px; overflow: hidden; border: 1px solid #111; }
+        #health-bar { width: 100%; height: 100%; background: var(--success); transition: width 0.2s, background-color 0.2s; }
+        #pause-hint { position: absolute; bottom: 20px; right: 20px; background: var(--ui-bg); padding: 10px 15px; border-radius: 5px; font-weight: bold; color: #aaa;}
+
+        /* TIENDA (PAUSA) */
+        .shop-container h2 { color: var(--primary); margin-top: 0; text-align: center; border-bottom: 1px solid #333; padding-bottom: 10px;}
+        .upgrade-btn {
+            display: flex; justify-content: space-between; align-items: center; width: 100%; 
+            background: #2a2a2a; color: white; border: 1px solid #555; padding: 15px; 
+            margin-bottom: 15px; cursor: pointer; border-radius: 5px; transition: background 0.2s; font-size: 1.1rem;
+        }
+        .upgrade-btn:hover:not(:disabled) { background: #3a3a3a; border-color: var(--primary);}
+        .upgrade-btn:disabled { background: #111; color: #555; cursor: not-allowed; border-color: #222;}
+        .cost { color: var(--primary); font-weight: bold; background: #000; padding: 5px 10px; border-radius: 3px;}
+        .upgrade-btn:disabled .cost { color: #555; }
+        .special-weapon { border-color: #ffaa00; background: #2a1a00; }
+        .special-weapon:hover:not(:disabled) { background: #4a2a00; border-color: #ffcc00;}
+        
+        #game-over-screen { border: 4px solid var(--danger); background: rgba(20,0,0,0.95); }
+        #game-over-screen h1 { color: var(--danger); font-size: 5rem; margin-top: 0; text-shadow: 0 0 20px #f00;}
+    </style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+
+    <!-- INDICADOR PERFIL -->
+    <div id="player-profile">👤 <span id="profile-name"></span></div>
+
+    <!-- PANTALLA 1: LOGIN -->
+    <div id="login-screen" class="screen active">
+        <h1 class="main-title">Asfalto y Sangre</h1>
+        <div class="login-box">
+            <h3 data-i18n="loginDesc" style="margin-top:0; color: #aaa;">Identificación de Sobreviviente</h3>
+            <input type="text" id="username-input" placeholder="Introduce tu nombre..." autocomplete="off">
+            <br>
+            <button class="btn btn-primary" id="btn-login" data-i18n="loginBtn">Acceder al Refugio</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: MENÚ PRINCIPAL -->
+    <div id="main-screen" class="screen">
+        <h1 class="main-title" data-i18n="title">Asfalto y Sangre</h1>
+        <button class="btn btn-primary btn-glow" id="btn-load-game" style="display: none;" data-i18n="loadGame">Continuar Partida</button>
+        <button class="btn" id="nav-new-game" data-i18n="newGame">Nueva Partida</button>
+        <button class="btn" id="nav-settings" data-i18n="settings">Opciones</button>
+        <button class="btn" id="nav-logout" style="border-color: #666; font-size: 1rem;" data-i18n="logout">Cambiar Usuario</button>
+    </div>
+
+    <!-- PANTALLA 3: OPCIONES -->
+    <div id="settings-screen" class="screen">
+        <h1 class="main-title" data-i18n="settings" style="font-size: 3rem; animation: none;">Opciones</h1>
+        <div class="settings-box">
+            <div class="setting-row">
+                <label data-i18n="language">Idioma:</label>
+                <select id="cfg-lang">
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label data-i18n="graphics">Gráficos (Fondo):</label>
+                <select id="cfg-gfx">
+                    <option value="high" data-i18n="gfxHigh">Alto (Cenizas, Sombras)</option>
+                    <option value="low" data-i18n="gfxLow">Bajo (Rendimiento)</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn" onclick="showScreen('main-screen')" data-i18n="back">Volver</button>
+    </div>
+
+    <!-- PANTALLA 4: SELECCIÓN PERSONAJE -->
+    <div id="char-screen" class="screen">
+        <h1 class="main-title" data-i18n="chooseChar" style="font-size: 3rem; animation: none;">Elige Sobreviviente</h1>
+        <div class="character-container">
+            <div class="char-card" data-clase="policia">
+                <h2 data-i18n="charPolice">Oficial Policía</h2>
+                <div style="width:50px; height:50px; background:#1c3d5a; border-radius:50%; margin: 0 auto; box-shadow: inset 0 0 10px #000;"></div>
+                <p>Arma: <span class="weapon-tag">Pistola Auto</span></p>
+            </div>
+            <div class="char-card" data-clase="cazador">
+                <h2 data-i18n="charHunter">Cazador</h2>
+                <div style="width:50px; height:50px; background:#2c5e2e; border-radius:50%; margin: 0 auto; box-shadow: inset 0 0 10px #000;"></div>
+                <p>Arma: <span class="weapon-tag">Rifle Auto</span></p>
+            </div>
+            <div class="char-card" data-clase="mercenario">
+                <h2 data-i18n="charMerc">Mercenario</h2>
+                <div style="width:50px; height:50px; background:#595959; border-radius:50%; margin: 0 auto; box-shadow: inset 0 0 10px #000;"></div>
+                <p>Arma: <span class="weapon-tag">Escopeta Auto</span></p>
+            </div>
+        </div>
+        <button class="btn" onclick="showScreen('main-screen')" data-i18n="back" style="margin-top: 40px; width: 200px;">Volver</button>
+    </div>
+
+    <!-- HUD EN PARTIDA -->
+    <div id="game-ui">
+        <div id="stats-panel">
+            <div class="stat-line"><span data-i18n="money">Dinero</span>: $<span id="coin-count">0</span></div>
+            <div class="stat-line"><span data-i18n="kills">Bajas</span>: <span id="kill-count">0</span></div>
+            <div id="health-bar-container"><div id="health-bar"></div></div>
+            <div id="difficulty-indicator"><span data-i18n="threat">Amenaza: Nivel</span> <span id="diff-level">1</span></div>
+        </div>
+        <div id="pause-hint" data-i18n="pauseHint">[ESC / P] Pausa y Tienda</div>
+    </div>
+
+    <!-- PANTALLA PAUSA -->
+    <div id="pause-screen" class="screen" style="background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);">
+        <h1 class="main-title" data-i18n="paused" style="animation: none;">PAUSA</h1>
+        <div class="settings-box shop-container">
+            <h2 data-i18n="blackMarket">MERCADO NEGRO</h2>
+            <div style="text-align: right; margin-bottom: 10px; color: var(--primary); font-weight: bold;">Fondos: $<span id="shop-coins">0</span></div>
+            
+            <button class="upgrade-btn" id="btn-upg-weapon">
+                <span data-i18n="upgWeapon">Daño de Arma (+40%)</span> <span class="cost">$<span id="cost-weapon">50</span></span>
+            </button>
+            <button class="upgrade-btn" id="btn-upg-armor">
+                <span data-i18n="upgArmor">Chaleco (+25 Vida Max)</span> <span class="cost">$<span id="cost-armor">50</span></span>
+            </button>
+            <button class="upgrade-btn special-weapon" id="btn-buy-smg">
+                <span data-i18n="buySmg">Comprar Subfusil (Cadencia++)</span> <span class="cost">$250</span>
+            </button>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 600px;">
+            <button class="btn btn-primary" id="btn-resume" style="width: 250px;" data-i18n="resume">Reanudar</button>
+            <button class="btn" id="btn-save" style="width: 250px; background: #2980b9; border-color: #2980b9;" data-i18n="saveGame">Guardar Partida</button>
+            <button class="btn" onclick="returnToMainMenu()" style="width: 520px; background: var(--dark-danger); border-color: var(--danger);" data-i18n="exit">Salir al Menú</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA FIN DE PARTIDA -->
+    <div id="game-over-screen" class="screen">
+        <h1 data-i18n="died">Has Muerto</h1>
+        <p style="font-size: 1.5rem; margin-bottom: 30px;"><span data-i18n="survived">Sobreviviste a</span> <span id="final-kills" style="color: var(--danger); font-weight: bold; font-size: 2.5rem;">0</span> <span data-i18n="enemies">enemigos.</span></p>
+        <button class="btn btn-primary" onclick="returnToMainMenu()" data-i18n="backMenu">Volver al Menú</button>
+    </div>
+
+    <!-- LIENZO PRINCIPAL -->
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        // DICCIONARIO
+        const dict = {
+            es: {
+                title: "Asfalto y Sangre", loginDesc: "Identificación de Sobreviviente", loginBtn: "Acceder al Refugio", logout: "Cambiar Usuario",
+                newGame: "Nueva Partida", loadGame: "Continuar Partida", settings: "Opciones",
+                language: "Idioma:", graphics: "Gráficos (Fondo):", gfxHigh: "Alto (Cenizas, Sombras)", gfxLow: "Bajo (Rendimiento)",
+                back: "Volver", chooseChar: "Elige Sobreviviente", charPolice: "Oficial Policía", charHunter: "Cazador", charMerc: "Mercenario",
+                money: "Dinero", kills: "Bajas", threat: "Amenaza: Nivel", pauseHint: "[ESC / P] Pausa y Tienda",
+                paused: "PAUSA", blackMarket: "MERCADO NEGRO", upgWeapon: "Daño de Arma (+40%)", upgArmor: "Chaleco (+25 Vida Max)",
+                buySmg: "Comprar Subfusil (Cadencia++)", resume: "Reanudar", saveGame: "Guardar Partida", exit: "Salir al Menú",
+                died: "Has Muerto", survived: "Sobreviviste a", enemies: "enemigos.", backMenu: "Volver al Menú"
+            },
+            en: {
+                title: "Asphalt & Blood", loginDesc: "Survivor Identification", loginBtn: "Enter Shelter", logout: "Change User",
+                newGame: "New Game", loadGame: "Continue Game", settings: "Settings",
+                language: "Language:", graphics: "Graphics (Bg):", gfxHigh: "High (Embers, Shadows)", gfxLow: "Low (Performance)",
+                back: "Back", chooseChar: "Choose Survivor", charPolice: "Police Officer", charHunter: "Hunter", charMerc: "Mercenary",
+                money: "Money", kills: "Kills", threat: "Threat: Level", pauseHint: "[ESC / P] Pause & Shop",
+                paused: "PAUSED", blackMarket: "BLACK MARKET", upgWeapon: "Weapon Damage (+40%)", upgArmor: "Armor (+25 Max HP)",
+                buySmg: "Buy SMG (Fire Rate++)", resume: "Resume", saveGame: "Save Game", exit: "Exit to Menu",
+                died: "You Died", survived: "You survived", enemies: "enemies.", backMenu: "Back to Menu"
+            }
+        };
+
+        let config = { lang: 'es', gfx: 'high' };
+        let currentScreenId = 'login-screen';
+        let currentUser = "";
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            if(screenId) {
+                document.getElementById(screenId).classList.add('active');
+                currentScreenId = screenId;
+            }
+        }
+
+        function updateLanguage() {
+            const texts = document.querySelectorAll('[data-i18n]');
+            texts.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(dict[config.lang][key]) el.innerText = dict[config.lang][key];
+            });
+            const btnSmg = document.getElementById('btn-buy-smg');
+            if(btnSmg.disabled && btnSmg.querySelector('span').innerText.includes('Equip')) {
+                btnSmg.querySelector('span').innerText = config.lang === 'es' ? "Subfusil (Equipado)" : "SMG (Equipped)";
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            
+            const bgCanvas = document.createElement('canvas'); const bgCtx = bgCanvas.getContext('2d');
+
+            // SISTEMA LOGIN
+            document.getElementById('btn-login').addEventListener('click', () => {
+                const nameInput = document.getElementById('username-input').value.trim();
+                if(nameInput.length > 0) {
+                    currentUser = nameInput;
+                    document.getElementById('profile-name').innerText = currentUser;
+                    document.getElementById('player-profile').style.display = 'block';
+                    checkSaveData();
+                    showScreen('main-screen');
+                }
+            });
+            document.getElementById('username-input').addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') document.getElementById('btn-login').click();
+            });
+
+            document.getElementById('nav-logout').addEventListener('click', () => {
+                currentUser = "";
+                document.getElementById('player-profile').style.display = 'none';
+                document.getElementById('username-input').value = "";
+                showScreen('login-screen');
+            });
+
+            function checkSaveData() {
+                const saveKey = 'shooterSave_' + currentUser;
+                if(localStorage.getItem(saveKey)) {
+                    document.getElementById('btn-load-game').style.display = 'block';
+                } else {
+                    document.getElementById('btn-load-game').style.display = 'none';
+                }
+            }
+
+            // NAVEGACIÓN
+            document.getElementById('nav-new-game').addEventListener('click', () => showScreen('char-screen'));
+            document.getElementById('nav-settings').addEventListener('click', () => showScreen('settings-screen'));
+            document.getElementById('cfg-lang').addEventListener('change', (e) => { config.lang = e.target.value; updateLanguage(); });
+            document.getElementById('cfg-gfx').addEventListener('change', (e) => { config.gfx = e.target.value; generateEnvironment(); });
+            
+            // GENERACIÓN DE ENTORNO ESTÁTICO (ASFALTO)
+            function generateEnvironment() {
+                bgCanvas.width = canvas.width; bgCanvas.height = canvas.height;
+                bgCtx.fillStyle = '#222'; bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+                
+                const noiseCount = config.gfx === 'high' ? 800 : 200;
+                for(let i=0; i<noiseCount; i++) {
+                    bgCtx.fillStyle = Math.random() > 0.5 ? '#111' : '#333';
+                    bgCtx.fillRect(Math.random()*bgCanvas.width, Math.random()*bgCanvas.height, Math.random()*3+1, Math.random()*3+1);
+                }
+                bgCtx.fillStyle = 'rgba(180, 150, 40, 0.2)';
+                for(let i = -50; i < canvas.width + 50; i += 120) bgCtx.fillRect(i, canvas.height/2 - 8, 70, 16);
+            }
+            generateEnvironment();
+
+            // AMBIENTACIÓN DEL MENÚ (CENIZAS FLOTANTES)
+            let ambientEmbers = [];
+            function initEmbers() {
+                ambientEmbers = [];
+                for(let i=0; i<50; i++) {
+                    ambientEmbers.push({
+                        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                        radius: Math.random() * 2.5 + 0.5,
+                        speedX: (Math.random() - 0.5) * 1.5, speedY: (Math.random() * -1.5) - 0.5,
+                        alpha: Math.random()
+                    });
+                }
+            }
+            initEmbers();
+
+            // VARIABLES DEL JUEGO
+            const clases = {
+                policia: { color: '#1c3d5a', hp: 100, speed: 4.5, radius: 15, weapon: { type: 'pistol', damage: 25, cooldown: 250, speed: 14, spread: 0.05, count: 1, length: 20 } },
+                cazador: { color: '#2c5e2e', hp: 80, speed: 4.0, radius: 14, weapon: { type: 'rifle', damage: 70, cooldown: 500, speed: 25, spread: 0.02, count: 1, length: 30 } },
+                mercenario: { color: '#595959', hp: 130, speed: 5.0, radius: 16, weapon: { type: 'shotgun', damage: 15, cooldown: 400, speed: 12, spread: 0.25, count: 5, length: 18 } }
+            };
+            const armaSubfusil = { type: 'smg', damage: 20, cooldown: 80, speed: 18, spread: 0.1, count: 1, length: 24 };
+
+            let player, spawnTimer, foodTimer;
+            let projectiles = [], enemies = [], particles = [], floatingTexts = [], consumables = [];
+            let keys = { w: false, a: false, s: false, d: false };
+            let mouse = { x: canvas.width/2, y: canvas.height/2, isDown: false };
+            let isPlaying = false, isPaused = false;
+            
+            let state = { coins: 0, kills: 0, upgrades: { weaponLvl: 1, armorLvl: 1, weaponCost: 50, armorCost: 50, hasSMG: false }, difficultyMultiplier: 1.0, threatLevel: 1 };
+
+            function applyShadows(ctxObj, blur, color = 'rgba(0,0,0,0.7)') {
+                if(config.gfx === 'high') { ctxObj.shadowColor = color; ctxObj.shadowBlur = blur; } 
+                else { ctxObj.shadowBlur = 0; }
+            }
+
+            // ENTIDADES
+            class Player {
+                constructor(x, y, cfg) {
+                    this.x = x; this.y = y; this.radius = cfg.radius; this.color = cfg.color; this.maxHp = cfg.hp; this.hp = this.maxHp; this.baseSpeed = cfg.speed;
+                    this.weapon = JSON.parse(JSON.stringify(cfg.weapon)); this.lastShot = 0; this.damageMult = 1; this.angle = 0;
+                }
+                draw() {
+                    ctx.save(); ctx.translate(this.x, this.y); this.angle = Math.atan2(mouse.y - this.y, mouse.x - this.x); ctx.rotate(this.angle); applyShadows(ctx, 10);
+                    ctx.fillStyle = '#111'; ctx.fillRect(0, -4, this.weapon.length, 8); 
+                    ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill();
+                    ctx.beginPath(); ctx.ellipse(0, 0, this.radius - 2, this.radius + 6, 0, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+                    ctx.beginPath(); ctx.arc(0, 0, this.radius - 5, 0, Math.PI * 2); ctx.fillStyle = '#e8c39e'; ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+                update() {
+                    let dx = 0, dy = 0; if (keys.w) dy -= 1; if (keys.s) dy += 1; if (keys.a) dx -= 1; if (keys.d) dx += 1;
+                    if (dx !== 0 && dy !== 0) { const length = Math.sqrt(dx*dx + dy*dy); dx /= length; dy /= length; }
+                    this.x += dx * this.baseSpeed; this.y += dy * this.baseSpeed;
+                    this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x)); this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+                    this.draw(); 
+                    
+                    // Disparo Automático continuo al mantener pulsado el ratón
+                    if (mouse.isDown && Date.now() - this.lastShot > this.weapon.cooldown) {
+                        this.shoot(); this.lastShot = Date.now();
+                    }
+                }
+                shoot() {
+                    this.x -= Math.cos(this.angle)*1.5; this.y -= Math.sin(this.angle)*1.5; 
+                    const sX = this.x + Math.cos(this.angle) * this.weapon.length, sY = this.y + Math.sin(this.angle) * this.weapon.length;
+                    for (let i = 0; i < this.weapon.count; i++) {
+                        let sA = this.angle + (this.weapon.count > 1 || this.weapon.spread > 0 ? (Math.random()-0.5)*this.weapon.spread : 0);
+                        projectiles.push(new Projectile(sX, sY, 3, '#ffd700', { x: Math.cos(sA)*this.weapon.speed, y: Math.sin(sA)*this.weapon.speed }, this.weapon.damage * this.damageMult));
+                    }
+                    for(let i=0; i<(config.gfx==='high'?3:1); i++) particles.push(new Particle(sX, sY, Math.random()*2+1, '#ffaa00', { x: (Math.random()-0.5)*6 + Math.cos(this.angle)*4, y: (Math.random()-0.5)*6 + Math.sin(this.angle)*4 }, 0.8));
+                }
+            }
+            class Projectile {
+                constructor(x,y,r,c,v,d) { this.x=x; this.y=y; this.radius=r; this.color=c; this.velocity=v; this.damage=d; }
+                draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = this.color; applyShadows(ctx, 5, '#ffcc00'); ctx.fill(); applyShadows(ctx, 0); }
+                update() { this.draw(); this.x += this.velocity.x; this.y += this.velocity.y; }
+            }
+            class Enemy {
+                constructor(x, y, type) {
+                    this.x = x; this.y = y; this.type = type; const mult = state.difficultyMultiplier;
+                    if (type === 'bandit') { this.radius = 15; this.color = '#4a2c2c'; this.hp = 40*mult; this.speed = (Math.random()*0.8+1.0)*mult; this.damage = 10*mult; this.coinDrop = 15; } 
+                    else if (type === 'dog') { this.radius = 10; this.color = '#5a3b1a'; this.hp = 20*mult; this.speed = (Math.random()*1.0+2.8)*mult; this.damage = 6*mult; this.coinDrop = 5; } 
+                    else if (type === 'wolf') { this.radius = 12; this.color = '#6b7075'; this.hp = 35*mult; this.speed = (Math.random()*0.8+3.0)*mult; this.damage = 12*mult; this.coinDrop = 10; } 
+                    else if (type === 'boar') { this.radius = 22; this.color = '#382215'; this.hp = 90*mult; this.speed = (Math.random()*0.5+0.8)*mult; this.damage = 25*mult; this.coinDrop = 25; }
+                }
+                draw() {
+                    ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(Math.atan2(player.y - this.y, player.x - this.x)); applyShadows(ctx, 8);
+                    if (this.type === 'bandit') { ctx.beginPath(); ctx.ellipse(0, 0, this.radius-2, this.radius+4, 0, 0, Math.PI*2); ctx.fillStyle = this.color; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, this.radius-4, 0, Math.PI*2); ctx.fillStyle = '#c79873'; ctx.fill(); ctx.fillStyle = '#aaa'; ctx.fillRect(10, 5, 12, 3); } 
+                    else if (this.type === 'dog' || this.type === 'wolf') { ctx.beginPath(); ctx.ellipse(0, 0, this.radius+4, this.radius-3, 0, 0, Math.PI*2); ctx.fillStyle = this.color; ctx.fill(); ctx.beginPath(); ctx.arc(10, 0, this.radius-2, 0, Math.PI*2); ctx.fillStyle = this.type === 'wolf' ? '#44484d' : '#422810'; ctx.fill(); } 
+                    else if (this.type === 'boar') { ctx.beginPath(); ctx.ellipse(0, 0, this.radius+6, this.radius-2, 0, 0, Math.PI*2); ctx.fillStyle = this.color; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(15, -8, 8, 2); ctx.fillRect(15, 6, 8, 2); }
+                    ctx.restore();
+                }
+                update() { this.draw(); const angle = Math.atan2(player.y - this.y, player.x - this.x); this.x += Math.cos(angle)*this.speed; this.y += Math.sin(angle)*this.speed; }
+            }
+            class Consumable {
+                constructor(x, y) { this.x = x; this.y = y; this.radius = 12; this.heal = 30; }
+                draw() { ctx.save(); ctx.translate(this.x, this.y); ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI*2); ctx.fillStyle = '#cccccc'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#888'; ctx.stroke(); ctx.fillStyle = '#e74c3c'; ctx.fillRect(-6, -2, 12, 4); ctx.fillRect(-2, -6, 4, 12); ctx.restore(); }
+            }
+            class Particle {
+                constructor(x,y,r,c,v,l=1) { this.x=x; this.y=y; this.radius=r; this.color=c; this.velocity=v; this.alpha=l; }
+                draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2); ctx.fillStyle = this.color; ctx.fill(); ctx.restore(); }
+                update() { this.draw(); this.velocity.x *= 0.93; this.velocity.y *= 0.93; this.x += this.velocity.x; this.y += this.velocity.y; this.alpha -= 0.02; }
+            }
+            class FloatingText {
+                constructor(x,y,t,c) { this.x=x; this.y=y; this.text=t; this.color=c; this.alpha=1; this.velocity=-1.5; }
+                draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.font = "bold 16px Arial"; ctx.fillStyle = this.color; applyShadows(ctx,4,'#000'); ctx.fillText(this.text, this.x, this.y); ctx.restore(); }
+                update() { this.draw(); this.y += this.velocity; this.alpha -= 0.02; }
+            }
+
+            // --- LÓGICA DE JUEGO Y GUARDADO ---
+            window.returnToMainMenu = function() {
+                isPlaying = false; isPaused = false;
+                clearInterval(spawnTimer); clearInterval(foodTimer);
+                projectiles = []; enemies = []; particles = []; consumables = []; floatingTexts = [];
+                document.getElementById('game-ui').style.display = 'none';
+                checkSaveData();
+                showScreen('main-screen');
+            };
+
+            function startGame(claseId) {
+                state = { coins: 0, kills: 0, upgrades: { weaponLvl: 1, armorLvl: 1, weaponCost: 50, armorCost: 50, hasSMG: false }, difficultyMultiplier: 1.0, threatLevel: 1 };
+                player = new Player(canvas.width/2, canvas.height/2, clases[claseId]);
+                finalizeStart();
+            }
+
+            document.getElementById('btn-load-game').addEventListener('click', () => {
+                const data = JSON.parse(localStorage.getItem('shooterSave_' + currentUser));
+                state = data.state;
+                player = new Player(canvas.width/2, canvas.height/2, clases.policia); Object.assign(player, data.player); 
+                if (state.upgrades.hasSMG) {
+                    document.getElementById('btn-buy-smg').disabled = true;
+                    document.getElementById('btn-buy-smg').querySelector('span').innerText = config.lang === 'es' ? "Subfusil (Equipado)" : "SMG (Equipped)";
+                }
+                finalizeStart();
+            });
+
+            function finalizeStart() {
+                isPlaying = true; isPaused = false;
+                showScreen(''); document.getElementById('game-ui').style.display = 'block';
+                resumeSpawners(); updateHUD();
+            }
+
+            function togglePause() {
+                if(!isPlaying) return;
+                isPaused = !isPaused;
+                if(isPaused) { showScreen('pause-screen'); clearInterval(spawnTimer); clearInterval(foodTimer); updateShopUI(); } 
+                else { showScreen(''); resumeSpawners(); }
+            }
+
+            function resumeSpawners() {
+                spawnTimer = setInterval(() => {
+                    const r = Math.random(); let type = 'bandit';
+                    if(r > 0.8) type = 'boar'; else if(r > 0.5) type = 'wolf'; else if(r > 0.3) type = 'dog';
+                    const radius = 30; let x, y;
+                    if (Math.random() < 0.5) { x = Math.random() < 0.5 ? -radius : canvas.width+radius; y = Math.random()*canvas.height; } 
+                    else { x = Math.random()*canvas.width; y = Math.random() < 0.5 ? -radius : canvas.height+radius; }
+                    enemies.push(new Enemy(x, y, type));
+                }, 1500);
+                foodTimer = setInterval(() => { consumables.push(new Consumable(Math.random()*(canvas.width-100)+50, Math.random()*(canvas.height-100)+50)); }, 12000);
+            }
+
+            function updateHUD() {
+                document.getElementById('coin-count').innerText = state.coins; document.getElementById('kill-count').innerText = state.kills; document.getElementById('diff-level').innerText = state.threatLevel;
+                const hpPercent = Math.max(0, (player.hp / player.maxHp) * 100);
+                document.getElementById('health-bar').style.width = hpPercent + '%'; document.getElementById('health-bar').style.background = hpPercent < 30 ? '#ff3333' : 'var(--success)';
+            }
+            function updateShopUI() {
+                document.getElementById('shop-coins').innerText = state.coins; document.getElementById('cost-weapon').innerText = state.upgrades.weaponCost; document.getElementById('cost-armor').innerText = state.upgrades.armorCost;
+                document.getElementById('btn-upg-weapon').disabled = state.coins < state.upgrades.weaponCost; document.getElementById('btn-upg-armor').disabled = state.coins < state.upgrades.armorCost;
+                if(!state.upgrades.hasSMG) document.getElementById('btn-buy-smg').disabled = state.coins < 250;
+            }
+            function buyUpgrade(type) {
+                if (type === 'weapon' && state.coins >= state.upgrades.weaponCost) { state.coins -= state.upgrades.weaponCost; state.upgrades.weaponLvl++; state.upgrades.weaponCost = Math.floor(state.upgrades.weaponCost * 1.5); player.damageMult += 0.4; state.difficultyMultiplier *= 1.25; state.threatLevel++; } 
+                else if (type === 'armor' && state.coins >= state.upgrades.armorCost) { state.coins -= state.upgrades.armorCost; state.upgrades.armorLvl++; state.upgrades.armorCost = Math.floor(state.upgrades.armorCost * 1.5); player.maxHp += 25; player.hp = player.maxHp; state.difficultyMultiplier *= 1.25; state.threatLevel++; } 
+                else if (type === 'smg' && state.coins >= 250 && !state.upgrades.hasSMG) { state.coins -= 250; state.upgrades.hasSMG = true; player.weapon = JSON.parse(JSON.stringify(armaSubfusil)); document.getElementById('btn-buy-smg').disabled = true; document.getElementById('btn-buy-smg').querySelector('span').innerText = config.lang === 'es' ? "Subfusil (Equipado)" : "SMG (Equipped)"; state.difficultyMultiplier *= 1.25; state.threatLevel++; }
+                updateHUD(); updateShopUI();
+            }
+            document.getElementById('btn-save').addEventListener('click', () => {
+                localStorage.setItem('shooterSave_' + currentUser, JSON.stringify({ state: state, player: { hp: player.hp, maxHp: player.maxHp, baseSpeed: player.baseSpeed, weapon: player.weapon, damageMult: player.damageMult, color: player.color, radius: player.radius }}));
+                alert(config.lang === 'es' ? "¡Partida Guardada Correctamente para " + currentUser + "!" : "Game Saved Successfully for " + currentUser + "!");
+            });
+
+            // --- BUCLE PRINCIPAL ---
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.drawImage(bgCanvas, 0, 0);
+
+                if(!isPlaying || isPaused) {
+                    if(config.gfx === 'high') {
+                        ambientEmbers.forEach(ember => {
+                            ctx.beginPath(); ctx.arc(ember.x, ember.y, ember.radius, 0, Math.PI*2);
+                            ctx.fillStyle = `rgba(255, 69, 0, ${ember.alpha})`;
+                            ctx.shadowColor = '#ff4500'; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+                            ember.x += ember.speedX; ember.y += ember.speedY;
+                            ember.alpha -= 0.005;
+                            if(ember.alpha <= 0 || ember.y < 0) { ember.x = Math.random()*canvas.width; ember.y = canvas.height + 10; ember.alpha = Math.random()*0.8+0.2; }
+                        });
+                    }
+                    if(isPaused && player) { player.draw(); enemies.forEach(e => e.draw()); }
+                    return; 
+                }
+
+                consumables.forEach((food, fIndex) => { food.draw();
+                    if(Math.hypot(player.x - food.x, player.y - food.y) < player.radius + food.radius) { player.hp = Math.min(player.maxHp, player.hp + food.heal); floatingTexts.push(new FloatingText(player.x, player.y - 20, `+${food.heal} HP`, 'var(--success)')); consumables.splice(fIndex, 1); updateHUD(); }
+                });
+                player.update();
+                particles = particles.filter(p => p.alpha > 0); particles.forEach(p => p.update());
+                floatingTexts = floatingTexts.filter(ft => ft.alpha > 0); floatingTexts.forEach(ft => ft.update());
+                projectiles.forEach((proj, pIndex) => { proj.update(); if (proj.x < 0 || proj.x > canvas.width || proj.y < 0 || proj.y > canvas.height) projectiles.splice(pIndex, 1); });
+
+                enemies.forEach((enemy, eIndex) => { enemy.update();
+                    if (Math.hypot(player.x - enemy.x, player.y - enemy.y) - enemy.radius - player.radius < 0) {
+                        player.hp -= enemy.damage; for(let i=0; i<5; i++) particles.push(new Particle(player.x, player.y, Math.random()*3+1.5, '#ff0000', { x: (Math.random()-0.5)*7, y: (Math.random()-0.5)*7 }));
+                        enemy.x -= Math.cos(Math.atan2(player.y - enemy.y, player.x - enemy.x)) * 30; enemy.y -= Math.sin(Math.atan2(player.y - enemy.y, player.x - enemy.x)) * 30; updateHUD();
+                        if (player.hp <= 0) {
+                            isPlaying = false; clearInterval(spawnTimer); clearInterval(foodTimer);
+                            document.getElementById('final-kills').innerText = state.kills; showScreen('game-over-screen'); document.getElementById('game-ui').style.display = 'none';
+                            localStorage.removeItem('shooterSave_' + currentUser); 
+                        }
+                    }
+                    projectiles.forEach((proj, pIndex) => {
+                        if (Math.hypot(proj.x - enemy.x, proj.y - enemy.y) - enemy.radius - proj.radius < 0) {
+                            for(let i=0; i<3; i++) particles.push(new Particle(proj.x, proj.y, Math.random()*2+1.5, '#aa0000', { x: (Math.random()-0.5)*5, y: (Math.random()-0.5)*5 }));
+                            enemy.hp -= proj.damage; projectiles.splice(pIndex, 1);
+                            if (enemy.hp <= 0) {
+                                state.kills++; state.coins += enemy.coinDrop; floatingTexts.push(new FloatingText(enemy.x, enemy.y, `+$${enemy.coinDrop}`, '#d4af37')); enemies.splice(eIndex, 1); updateHUD();
+                            } else { enemy.x += proj.velocity.x*(enemy.type==='boar'?0.05:0.15); enemy.y += proj.velocity.y*(enemy.type==='boar'?0.05:0.15); }
+                        }
+                    });
+                });
+            }
+
+            animate();
+
+            // EVENTOS DE CONTROL
+            document.querySelectorAll('.char-card').forEach(c => c.addEventListener('click', () => startGame(c.getAttribute('data-clase'))));
+            document.getElementById('btn-upg-weapon').addEventListener('click', () => buyUpgrade('weapon')); document.getElementById('btn-upg-armor').addEventListener('click', () => buyUpgrade('armor')); document.getElementById('btn-buy-smg').addEventListener('click', () => buyUpgrade('smg'));
+            document.getElementById('btn-resume').addEventListener('click', togglePause);
+            
+            window.addEventListener('keydown', e => { 
+                if (keys.hasOwnProperty(e.key.toLowerCase())) keys[e.key.toLowerCase()] = true; 
+                if ((e.key === 'Escape' || e.key.toLowerCase() === 'p') && isPlaying && currentScreenId !== 'game-over-screen') togglePause();
+            });
+            window.addEventListener('keyup', e => { if (keys.hasOwnProperty(e.key.toLowerCase())) keys[e.key.toLowerCase()] = false; });
+            window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+            window.addEventListener('mousedown', () => mouse.isDown = true); window.addEventListener('mouseup', () => mouse.isDown = false);
+            window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; generateEnvironment(); initEmbers(); });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173d32">
+  <title>FitChallenge: tu reto de actividad física</title>
+  <style>
+    :root {
+      --green: #173d32;
+      --green-2: #246548;
+      --mint: #75e0a8;
+      --bg: #f3f7f5;
+      --text: #20352e;
+      --muted: #4b6055;
+      --border: #cbd9d0;
+      --white: #fff;
+      --success-bg: #e4f5e9;
+      --success: #175b36;
+      --error-bg: #fff0ef;
+      --error: #8c2020;
+      --info-bg: #e7f2fa;
+      --info: #17496c;
+      --warning-bg: #fff2d9;
+      --warning: #66430b;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #e49b20;
+      outline-offset: 3px;
+    }
+    button:disabled, select:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px max(4%, calc((100% - 1120px) / 2));
+      background: var(--green);
+      color: var(--white);
+    }
+    .logo { font-size: 1.45rem; font-weight: 800; letter-spacing: .2px; }
+    .logo span { color: var(--mint); }
+    nav { display: flex; flex-wrap: wrap; gap: 18px; }
+    nav a { color: var(--white); font-weight: 700; text-decoration: none; }
+    nav a:hover { color: var(--mint); text-decoration: underline; }
+
+    main { width: min(92%, 1120px); margin: 30px auto 42px; }
+    .hero {
+      padding: clamp(28px, 5vw, 48px) 22px;
+      text-align: center;
+      color: var(--white);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #173d32, #286b51);
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 12px;
+      margin-bottom: 12px;
+      border-radius: 30px;
+      color: #174e35;
+      background: #d4f5e4;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .4px;
+    }
+    h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.2; }
+    h1 span { color: var(--mint); }
+    .hero > p { max-width: 680px; margin: 0 auto 18px; color: #fff; }
+    .level-picker { max-width: 390px; margin: 20px auto 14px; text-align: left; }
+    .level-picker label { display: block; margin-bottom: 7px; font-weight: 700; }
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      background: var(--white);
+    }
+    .disclaimer { margin: 16px auto 0 !important; font-size: .78rem; color: #fff !important; }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 2px solid transparent;
+      border-radius: 9px;
+      color: #173d32;
+      background: var(--mint);
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #a0edc2; transform: translateY(-1px); }
+    .btn-secondary { color: #174e35; background: #e2f1e7; border-color: #a8cfb5; }
+    .btn-dark { color: #fff; background: var(--green-2); }
+    .btn-dark:hover:not(:disabled) { color: #fff; background: #174e35; }
+    .btn-warn { color: #66430b; background: var(--warning-bg); }
+    .btn-muted { color: #304b3a; background: #e6ece8; }
+    .btn-full { width: 100%; }
+
+    .notice {
+      display: none;
+      margin: 16px 0;
+      padding: 12px 15px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    .notice.show { display: block; }
+    .notice.info { color: var(--info); background: var(--info-bg); border-color: #9fc4dc; }
+    .notice.success { color: var(--success); background: var(--success-bg); border-color: #9bc9a9; }
+    .notice.error { color: var(--error); background: var(--error-bg); border-color: #d9a0a0; }
+
+    .section-heading { margin: 28px 0 20px; text-align: center; }
+    .section-heading h2 { margin: 0 0 4px; color: var(--green); font-size: 1.7rem; }
+    .section-heading p { margin: 0; color: var(--muted); }
+
+    .progress-panel {
+      display: none;
+      margin: 0 0 22px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--white);
+    }
+    .progress-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; font-weight: 800; }
+    .progress-track { height: 13px; overflow: hidden; border-radius: 20px; background: #e3eae5; }
+    .progress-fill { width: 0; height: 100%; background: #218454; transition: width .25s ease; }
+    .progress-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+
+    .exercise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .exercise-card {
+      min-width: 0;
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--white);
+      box-shadow: 0 3px 12px rgb(0 0 0 / 4%);
+    }
+    .exercise-card.done { border: 2px solid #218454; background: #f3fbf6; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .number {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      color: #174e35;
+      background: #dff5e8;
+      font-weight: 800;
+    }
+    .status { color: #405c4c; font-size: .75rem; font-weight: 800; text-align: right; }
+    .exercise-card h3 { margin: 0 0 8px; color: var(--green); font-size: 1.22rem; }
+    .exercise-card p { margin: 0 0 12px; color: #43554b; font-size: .92rem; }
+    .target { margin-bottom: 12px; padding: 8px 10px; border-radius: 8px; color: #205b3b; background: #eaf5ee; font-size: .85rem; font-weight: 800; }
+    .category { display: inline-block; padding: 4px 9px; border-radius: 20px; color: #315d43; background: #eaf1ec; font-size: .75rem; font-weight: 700; }
+
+    .timer-box { margin-top: 17px; padding: 15px; border-radius: 12px; text-align: center; background: #f0f5f1; }
+    .timer-label { margin: 0 !important; color: #315b46 !important; font-size: .75rem !important; font-weight: 800; letter-spacing: .4px; }
+    .timer-value { margin: 3px 0; color: #173d32; font-size: 2.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .timer-value.expired { color: #963e12; }
+    .timer-message { min-height: 24px; margin: 0 0 9px !important; color: #43554b !important; font-size: .78rem !important; }
+    .timer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .timer-actions .btn { min-height: 38px; padding: 7px 10px; font-size: .78rem; }
+    .complete-btn { width: 100%; margin-top: 11px; }
+    .repeat-exercise-btn { width: 100%; margin-top: 8px; }
+
+    .results {
+      display: none;
+      margin: 25px 0;
+      padding: 28px;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #173d32, #286b51);
+      text-align: center;
+    }
+    .results h2 { margin: 0 0 8px; color: var(--mint); font-size: 1.8rem; }
+    .results p { color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+    .stat { padding: 14px 8px; border: 1px solid #648d78; border-radius: 12px; background: #285443; }
+    .stat-value { display: block; color: #a0edc2; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-label { color: #fff; font-size: .78rem; }
+    .score-box { margin: 18px 0; padding: 18px; border-radius: 13px; background: #285443; }
+    .score { color: #a0edc2; font-size: 3.2rem; font-weight: 800; }
+    .score small { color: #fff; font-size: 1.1rem; }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    .instructions { margin: 30px 0; padding: 22px; border: 1px solid #b4d4bf; border-radius: 14px; background: #e1f0e6; }
+    .instructions h2 { margin: 0 0 10px; color: #174e35; font-size: 1.35rem; }
+    .instructions ol { padding-left: 22px; color: #304b3a; }
+    .instructions li { margin-bottom: 6px; }
+    .instructions p { margin: 12px 0 0; color: #304b3a; font-size: .85rem; }
+
+    footer { padding: 22px; color: #fff; background: var(--green); text-align: center; font-size: .82rem; }
+    footer p { margin: 2px 0; }
+
+    @media (max-width: 700px) {
+      header { flex-direction: column; justify-content: center; text-align: center; }
+      nav { justify-content: center; }
+      .exercise-grid { grid-template-columns: 1fr; }
+      .progress-actions { flex-direction: column; }
+      .progress-actions .btn { width: 100%; }
+    }
+    @media (max-width: 420px) {
+      main { width: 94%; margin-top: 18px; }
+      .exercise-card { padding: 16px; }
+      .timer-value { font-size: 2rem; }
+      .stats { gap: 8px; }
+      .stat-value { font-size: 1.4rem; }
+      .result-actions { flex-direction: column; }
+      .result-actions .btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+  <header>
+    <div class="logo">Fit<span>Challenge</span></div>
+    <nav aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#ejercicios">Ejercicios</a>
+      <a href="#instrucciones">Instrucciones</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Presentación y selección de dificultad -->
+    <section class="hero" id="inicio">
+      <span class="eyebrow">TU RETO DE ACTIVIDAD FÍSICA</span>
+      <h1>¿Preparado para <span>superar tu reto?</span></h1>
+      <p>Completa un circuito de ejercicios, controla el tiempo y consulta tus resultados. ¡Muévete y disfruta!</p>
+
+      <div class="level-picker">
+        <label for="level">Selecciona tu nivel de dificultad:</label>
+        <select id="level" required>
+          <option value="" selected disabled>Selecciona un nivel</option>
+          <option value="principiante">Principiante</option>
+          <option value="intermedio">Intermedio</option>
+          <option value="avanzado">Avanzado</option>
+        </select>
+      </div>
+
+      <button class="btn" id="startBtn" type="button">COMENZAR RETO →</button>
+      <p class="disclaimer">Los niveles indican la dificultad de las pruebas; no constituyen una valoración médica ni una recomendación individual.</p>
+    </section>
+
+    <div id="globalNotice" class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Panel de progreso del circuito -->
+    <section id="ejercicios" aria-labelledby="circuitTitle">
+      <div class="section-heading">
+        <h2 id="circuitTitle">Tu circuito de ejercicios</h2>
+        <p id="circuitDescription">Selecciona un nivel para comenzar.</p>
+      </div>
+
+      <section class="progress-panel" id="progressPanel" aria-label="Progreso del circuito">
+        <div class="progress-top">
+          <span>Progreso del circuito</span>
+          <span id="progressCount">0 de 4 completados</span>
+        </div>
+        <div class="progress-track" id="progressTrack" role="progressbar"
+             aria-label="Porcentaje de ejercicios completados" aria-valuemin="0"
+             aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-actions">
+          <button class="btn btn-secondary" id="finishBtn" type="button">FINALIZAR Y VER RESULTADOS</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button">REINICIAR CIRCUITO</button>
+        </div>
+      </section>
+
+      <div class="exercise-grid" id="exerciseList">
+        <article class="exercise-card">
+          <h3>¡Tu circuito te espera!</h3>
+          <p>Selecciona un nivel y pulsa «Comenzar reto».</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pantalla final con estadísticas -->
+    <section class="results" id="results" aria-labelledby="finalTitle" tabindex="-1">
+      <span class="eyebrow">RESULTADOS DEL RETO</span>
+      <h2 id="finalTitle">¡Enhorabuena!</h2>
+      <p id="finalMessage"></p>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-value" id="completedResult">0</span><span class="stat-label">Ejercicios completados</span></div>
+        <div class="stat"><span class="stat-value" id="totalResult">4</span><span class="stat-label">Ejercicios totales</span></div>
+        <div class="stat"><span class="stat-value" id="percentageResult">0%</span><span class="stat-label">Finalización</span></div>
+        <div class="stat"><span class="stat-value" id="timeResult">00:00:00</span><span class="stat-label">Tiempo transcurrido</span></div>
+      </div>
+
+      <div class="score-box">
+        <p>Tu puntuación</p>
+        <div class="score"><span id="scoreResult">0</span><small>/100</small></div>
+        <p id="scoreExplanation"></p>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn" id="repeatBtn" type="button">↻ REPETIR RETO</button>
+        <button class="btn btn-secondary" id="changeLevelBtn" type="button">CAMBIAR NIVEL</button>
+      </div>
+    </section>
+
+    <!-- Instrucciones de uso y recomendaciones -->
+    <section class="instructions" id="instrucciones">
+      <h2>¿Cómo utilizar FitChallenge?</h2>
+      <ol>
+        <li>Selecciona uno de los tres niveles de dificultad.</li>
+        <li>Pulsa «Comenzar reto» para cargar el circuito.</li>
+        <li>Lee la explicación y el objetivo de cada ejercicio.</li>
+        <li>Utiliza «Iniciar», «Pausar» y «Reiniciar» para controlar el temporizador.</li>
+        <li>Cuando hayas realizado el ejercicio, pulsa «Marcar como completado».</li>
+        <li>Completa todos los ejercicios o finaliza el circuito para consultar tus resultados.</li>
+        <li>Desde la pantalla final puedes repetir el reto o cambiar de nivel.</li>
+      </ol>
+      <p><strong>Teclado:</strong> utiliza Tab para desplazarte por los controles y Enter o Espacio para activar los botones. En el selector puedes utilizar las flechas.</p>
+      <p><strong>Actividad segura:</strong> realiza un calentamiento previo, adapta los ejercicios a tus posibilidades y detén la actividad si aparece dolor o malestar. Los temporizadores sirven de orientación y no verifican la ejecución real de los ejercicios.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 FitChallenge | Tu reto de actividad física</p>
+    <p>Muévete, supérate y disfruta.</p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    // ----------------------------------------------------
+    // 1. Datos de los circuitos: cuatro ejercicios por nivel
+    // ----------------------------------------------------
+    const CIRCUITS = {
+      principiante: [
+        { name: "Marcha en el sitio", instruction: "Camina sin desplazarte, elevando ligeramente las rodillas y moviendo los brazos.", target: "30 segundos", seconds: 30, category: "Activación cardiovascular" },
+        { name: "Sentadillas asistidas", instruction: "Utiliza una silla como referencia. Flexiona las rodillas y vuelve a subir de forma controlada.", target: "8 repeticiones", seconds: 40, category: "Fuerza del tren inferior" },
+        { name: "Flexiones en pared", instruction: "Apoya las manos en una pared, flexiona los codos y vuelve a extender los brazos.", target: "10 repeticiones", seconds: 40, category: "Fuerza del tren superior" },
+        { name: "Elevación de talones", instruction: "Eleva los talones lentamente y vuelve a apoyar los pies en el suelo.", target: "12 repeticiones", seconds: 40, category: "Fuerza y equilibrio" }
+      ],
+      intermedio: [
+        { name: "Jumping Jacks", instruction: "Realiza saltos abriendo y cerrando las piernas mientras elevas y bajas los brazos.", target: "30 segundos", seconds: 30, category: "Resistencia cardiovascular" },
+        { name: "Sentadillas", instruction: "Separa los pies a la anchura de los hombros y desciende manteniendo el tronco estable.", target: "15 repeticiones", seconds: 40, category: "Fuerza del tren inferior" },
+        { name: "Flexiones con rodillas apoyadas", instruction: "Apoya las rodillas y las manos en el suelo. Flexiona los codos y extiende los brazos.", target: "10 repeticiones", seconds: 40, category: "Fuerza del tren superior" },
+        { name: "Zancadas alternas", instruction: "Da un paso hacia delante, flexiona ambas rodillas y regresa. Alterna las piernas.", target: "12 repeticiones", seconds: 40, category: "Fuerza y coordinación" }
+      ],
+      avanzado: [
+        { name: "Burpees", instruction: "Desde posición de pie, baja al suelo, lleva los pies atrás, recupera la posición y salta.", target: "10 repeticiones", seconds: 45, category: "Resistencia global" },
+        { name: "Sentadillas con salto", instruction: "Realiza una sentadilla y al subir impulsa el cuerpo mediante un salto vertical.", target: "12 repeticiones", seconds: 45, category: "Fuerza explosiva" },
+        { name: "Flexiones completas", instruction: "Apoya las manos y las puntas de los pies en el suelo. Mantén el cuerpo alineado.", target: "12 repeticiones", seconds: 45, category: "Fuerza del tren superior" },
+        { name: "Zancadas con salto", instruction: "Desde una posición de zancada, salta para intercambiar las piernas y aterriza con control.", target: "10 repeticiones", seconds: 45, category: "Potencia y coordinación" }
+      ]
+    };
+
+    // ----------------------------------------------------
+    // 2. Referencias del DOM y estado de la aplicación
+    // ----------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+    const levelSelect = $("level");
+    const exerciseList = $("exerciseList");
+    const progressPanel = $("progressPanel");
+    const resultsPanel = $("results");
+    const globalNotice = $("globalNotice");
+
+    let currentLevel = null;
+    let exercises = [];
+    let completed = [];
+    let circuitStarted = false;
+    let circuitFinished = false;
+    let circuitStartTime = null;
+    let timerInterval = null;
+    let activeExerciseIndex = null;
+
+    // ----------------------------------------------------
+    // 3. Mensajes accesibles y funciones auxiliares
+    // ----------------------------------------------------
+    function showNotice(message, type = "info") {
+      globalNotice.textContent = message;
+      globalNotice.className = `notice show ${type}`;
+    }
+
+    function clearNotice() {
+      globalNotice.textContent = "";
+      globalNotice.className = "notice";
+    }
+
+    function formatTime(totalSeconds) {
+      const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+      const hours = Math.floor(safeSeconds / 3600);
+      const minutes = Math.floor((safeSeconds % 3600) / 60);
+      const seconds = safeSeconds % 60;
+      return [hours, minutes, seconds].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function stopTimer() {
+      if (timerInterval !== null) {
+        window.clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      activeExerciseIndex = null;
+    }
+
+    function updateExerciseTimer(index) {
+      const exercise = exercises[index];
+      if (!exercise) return;
+
+      const timerElement = $(`timer-${index}`);
+      const statusElement = $(`status-${index}`);
+      const messageElement = $(`timer-message-${index}`);
+      const card = $(`exercise-${index}`);
+      if (!timerElement || !statusElement || !messageElement || !card) return;
+
+      const isActive = activeExerciseIndex === index && timerInterval !== null;
+      timerElement.textContent = formatTime(exercise.remaining);
+      timerElement.classList.toggle("expired", exercise.expired);
+
+      if (completed[index]) {
+        statusElement.textContent = "COMPLETADO";
+        messageElement.textContent = "Ejercicio registrado correctamente.";
+      } else if (exercise.expired) {
+        statusElement.textContent = "TIEMPO FINALIZADO";
+        messageElement.textContent = "El tiempo ha terminado. Puedes repetirlo o marcarlo como completado.";
+      } else if (isActive) {
+        statusElement.textContent = "EN CURSO";
+        messageElement.textContent = "Temporizador en marcha.";
+      } else if (exercise.remaining < exercise.duration) {
+        statusElement.textContent = "PAUSADO";
+        messageElement.textContent = "Temporizador pausado.";
+      } else {
+        statusElement.textContent = "PENDIENTE";
+        messageElement.textContent = "Preparado para comenzar.";
+      }
+
+      card.classList.toggle("done", completed[index]);
+
+      const startButton = card.querySelector('[data-action="start"]');
+      const pauseButton = card.querySelector('[data-action="pause"]');
+      const resetButton = card.querySelector('[data-action="reset"]');
+      const completeButton = card.querySelector('[data-action="complete"]');
+      const repeatButton = card.querySelector('[data-action="repeat"]');
+
+      startButton.disabled = circuitFinished || completed[index] || isActive;
+      startButton.textContent = exercise.remaining < exercise.duration ? "▶ Reanudar" : "▶ Iniciar";
+      pauseButton.disabled = circuitFinished || !isActive;
+      resetButton.disabled = circuitFinished || completed[index];
+      completeButton.disabled = circuitFinished || completed[index];
+      completeButton.textContent = completed[index] ? "✓ EJERCICIO COMPLETADO" : "MARCAR COMO COMPLETADO ✓";
+      repeatButton.hidden = circuitFinished || !exercise.expired || completed[index];
+    }
+
+    // ----------------------------------------------------
+    // 4. Cargar e iniciar un circuito nuevo
+    // ----------------------------------------------------
+    function startCircuit() {
+      if (circuitStarted && !circuitFinished) {
+        showNotice("Ya hay un circuito en marcha. Finalízalo o reinícialo antes de comenzar otro.", "error");
+        return;
+      }
+
+      const selectedLevel = levelSelect.value;
+      if (!selectedLevel || !CIRCUITS[selectedLevel]) {
+        showNotice("Selecciona un nivel de dificultad antes de comenzar.", "error");
+        levelSelect.focus();
+        return;
+      }
+
+      stopTimer();
+      currentLevel = selectedLevel;
+      exercises = CIRCUITS[currentLevel].map(item => ({
+        ...item,
+        remaining: item.seconds,
+        expired: false,
+        deadline: null
+      }));
+      completed = exercises.map(() => false);
+
+      circuitStarted = true;
+      circuitFinished = false;
+      circuitStartTime = Date.now();
+
+      levelSelect.disabled = true;
+      $("startBtn").disabled = true;
+      $("startBtn").textContent = "RETO EN CURSO";
+      $("circuitDescription").textContent =
+        `Circuito de nivel ${currentLevel} · ${exercises.length} ejercicios`;
+      $("progressPanel").style.display = "block";
+      $("results").style.display = "none";
+
+      renderExercises();
+      updateProgress();
+      clearNotice();
+      showNotice("Circuito iniciado. ¡Ya puedes comenzar tu primer ejercicio!", "success");
+      $("ejercicios").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ----------------------------------------------------
+    // 5. Construir las tarjetas de ejercicios
+    // ----------------------------------------------------
+    function renderExercises() {
+      exerciseList.replaceChildren();
+
+      exercises.forEach((exercise, index) => {
+        const card = document.createElement("article");
+        card.className = "exercise-card";
+        card.id = `exercise-${index}`;
+
+        // Se utilizan nodos de texto para insertar los datos del circuito.
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const number = document.createElement("span");
+        number.className = "number";
+        number.textContent = String(index + 1);
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.id = `status-${index}`;
+        status.textContent = "PENDIENTE";
+
+        top.append(number, status);
+
+        const title = document.createElement("h3");
+        title.textContent = exercise.name;
+
+        const description = document.createElement("p");
+        description.textContent = exercise.instruction;
+
+        const target = document.createElement("div");
+        target.className = "target";
+        target.textContent = `Objetivo: ${exercise.target}`;
+
+        const category = document.createElement("span");
+        category.className = "category";
+        category.textContent = exercise.category;
+
+        const timerBox = document.createElement("div");
+        timerBox.className = "timer-box";
+
+        const timerLabel = document.createElement("p");
+        timerLabel.className = "timer-label";
+        timerLabel.textContent = "TIEMPO RESTANTE";
+
+        const timerValue = document.createElement("div");
+        timerValue.className = "timer-value";
+        timerValue.id = `timer-${index}`;
+        timerValue.setAttribute("role", "timer");
+        timerValue.setAttribute("aria-label", `Tiempo restante para ${exercise.name}`);
+        timerValue.setAttribute("aria-live", "off");
+        timerValue.textContent = formatTime(exercise.duration);
+
+        const timerMessage = document.createElement("p");
+        timerMessage.className = "timer-message";
+        timerMessage.id = `timer-message-${index}`;
+        timerMessage.setAttribute("aria-live", "polite");
+        timerMessage.textContent = "Preparado para comenzar.";
+
+        const timerActions = document.createElement("div");
+        timerActions.className = "timer-actions";
+        timerActions.append(
+          makeActionButton("▶ Iniciar", "start", index, "btn"),
+          makeActionButton("Ⅱ Pausar", "pause", index, "btn btn-warn"),
+          makeActionButton("↻ Reiniciar", "reset", index, "btn btn-muted")
+        );
+
+        const completeButton = makeActionButton("MARCAR COMO COMPLETADO ✓", "complete", index, "btn btn-dark complete-btn");
+        const repeatButton = makeActionButton("↻ REPETIR EJERCICIO", "repeat", index, "btn btn-secondary repeat-exercise-btn");
+        repeatButton.hidden = true;
+
+        timerBox.append(timerLabel, timerValue, timerMessage, timerActions, completeButton, repeatButton);
+        card.append(top, title, description, target, category, timerBox);
+        exerciseList.appendChild(card);
+
+        updateExerciseTimer(index);
+      });
+    }
+
+    function makeActionButton(label, action, index, className) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.dataset.action = action;
+      button.dataset.index = String(index);
+      button.setAttribute("aria-label", `${label.replace(/[✓↻▶Ⅱ]/g, "").trim()}: ${exercises[index].name}`);
+      return button;
+    }
+
+    // ----------------------------------------------------
+    // 6. Temporizador: inicio, pausa, reinicio y expiración
+    // ----------------------------------------------------
+    function startExerciseTimer(index) {
+      if (!circuitStarted || circuitFinished) {
+        showNotice("No puedes iniciar un temporizador porque no hay un circuito activo.", "error");
+        return;
+      }
+      if (!Number.isInteger(index) || !exercises[index]) return;
+      if (completed[index]) {
+        showNotice("Este ejercicio ya está completado y no puede registrarse otra vez.", "error");
+        return;
+      }
+      if (activeExerciseIndex === index && timerInterval !== null) return;
+
+      // Si otro ejercicio estaba contando, se conserva su tiempo restante y se detiene.
+      if (timerInterval !== null && activeExerciseIndex !== null) {
+        const previousIndex = activeExerciseIndex;
+        const previous = exercises[previousIndex];
+        previous.remaining = Math.max(0, Math.ceil((previous.deadline - Date.now()) / 1000));
+        previous.deadline = null;
+        if (previous.remaining === 0) previous.expired = true;
+        stopTimer();
+        updateExerciseTimer(previousIndex);
+      }
+
+      const exercise = exercises[index];
+      if (exercise.expired || exercise.remaining <= 0) {
+        exercise.remaining = exercise.duration;
+        exercise.expired = false;
+      }
+
+      activeExerciseIndex = index;
+      exercise.deadline = Date.now() + exercise.remaining * 1000;
+      updateExerciseTimer(index);
+
+      timerInterval = window.setInterval(tickTimer, 200);
+    }
+
+    function tickTimer() {
+      if (activeExerciseIndex === null) {
+        stopTimer();
+        return;
+      }
+
+      const index = activeExerciseIndex;
+      const exercise = exercises[index];
+      if (!exercise) {
+        stopTimer();
+        return;
+      }
+
+      exercise.remaining = Math.max(0, Math.ceil((exercise.deadline - Date.now()) / 1000));
+
+      if (exercise.remaining <= 0) {
+        exercise.remaining = 0;
+        exercise.expired = true;
+        exercise.deadline = null;
+        stopTimer();
+        updateExerciseTimer(index);
+        showNotice(`Ha terminado el tiempo de «${exercise.name}». Puedes repetirlo o marcarlo como completado.`, "success");
+        return;
+      }
+
+      updateExerciseTimer(index);
+    }
+
+    function pauseExerciseTimer(index) {
+      if (circuitFinished || timerInterval === null || activeExerciseIndex !== index) {
+        showNotice("No hay un temporizador activo para pausar en este ejercicio.", "error");
+        return;
+      }
+
+      const exercise = exercises[index];
+      exercise.remaining = Math.max(0, Math.ceil((exercise.deadline - Date.now()) / 1000));
+      exercise.deadline = null;
+      if (exercise.remaining === 0) exercise.expired = true;
+      stopTimer();
+      updateExerciseTimer(index);
+      showNotice("Temporizador pausado.", "info");
+    }
+
+    function resetExerciseTimer(index) {
+      if (circuitFinished || completed[index]) {
+        showNotice("No puedes reiniciar un ejercicio completado o un circuito finalizado.", "error");
+        return;
+      }
+      if (!exercises[index]) return;
+
+      if (activeExerciseIndex === index) stopTimer();
+      exercises[index].remaining = exercises[index].duration;
+      exercises[index].expired = false;
+      exercises[index].deadline = null;
+      updateExerciseTimer(index);
+      showNotice("Temporizador reiniciado.", "info");
+    }
+
+    function repeatExercise(index) {
+      if (circuitFinished || completed[index] || !exercises[index]) {
+        showNotice("No se puede repetir un ejercicio completado o un circuito finalizado.", "error");
+        return;
+      }
+      if (activeExerciseIndex === index) stopTimer();
+
+      exercises[index].remaining = exercises[index].duration;
+      exercises[index].expired = false;
+      exercises[index].deadline = null;
+      updateExerciseTimer(index);
+      showNotice("El ejercicio está preparado para repetirse.", "success");
+    }
+
+    // ----------------------------------------------------
+    // 7. Registro único de ejercicios y barra de progreso
+    // ----------------------------------------------------
+    function completeExercise(index) {
+      if (!circuitStarted || circuitFinished) {
+        showNotice("No puedes completar ejercicios fuera de un circuito activo.", "error");
+        return;
+      }
+      if (!Number.isInteger(index) || !exercises[index]) return;
+      if (completed[index]) {
+        showNotice("Este ejercicio ya estaba registrado. No se han añadido puntos adicionales.", "error");
+        return;
+      }
+
+      if (activeExerciseIndex === index) stopTimer();
+
+      completed[index] = true;
+      exercises[index].deadline = null;
+      updateExerciseTimer(index);
+      updateProgress();
+      showNotice(`«${exercises[index].name}» se ha registrado como completado.`, "success");
+
+      if (completed.every(Boolean)) finishCircuit();
+    }
+
+    function updateProgress() {
+      const total = exercises.length;
+      const done = completed.filter(Boolean).length;
+      const percentage = total ? Math.round(done / total * 100) : 0;
+
+      $("progressCount").textContent = `${done} de ${total} completados`;
+      $("progressFill").style.width = `${percentage}%`;
+      $("progressTrack").setAttribute("aria-valuenow", String(percentage));
+    }
+
+    // ----------------------------------------------------
+    // 8. Finalización y cálculo de resultados
+    // ----------------------------------------------------
+    function finishCircuit() {
+      if (!circuitStarted || circuitFinished) {
+        showNotice("No hay un circuito activo que pueda finalizarse.", "error");
+        return;
+      }
+
+      // Capturar la hora antes de limpiar cualquier temporizador.
+      const finishTime = Date.now();
+      circuitFinished = true;
+      stopTimer();
+
+      exercises.forEach(exercise => { exercise.deadline = null; });
+
+      const total = exercises.length;
+      const done = completed.filter(Boolean).length;
+      const percentage = total ? Math.round((done / total) * 100) : 0;
+      const score = percentage;
+      const elapsedSeconds = Math.max(0, Math.floor((finishTime - circuitStartTime) / 1000));
+
+      $("completedResult").textContent = String(done);
+      $("totalResult").textContent = String(total);
+      $("percentageResult").textContent = `${percentage}%`;
+      $("timeResult").textContent = formatTime(elapsedSeconds);
+      $("scoreResult").textContent = String(score);
+      $("scoreExplanation").textContent =
+        `${done} de ${total} ejercicios completados. Cada ejercicio aporta ${100 / total} puntos.`;
+
+      if (percentage === 100) {
+        $("finalTitle").textContent = "¡Reto superado!";
+        $("finalMessage").textContent = "Has completado todos los ejercicios. ¡Excelente trabajo!";
+      } else if (percentage >= 75) {
+        $("finalTitle").textContent = "¡Muy buen trabajo!";
+        $("finalMessage").textContent = "Has completado gran parte del circuito. Sigue esforzándote para alcanzar el objetivo.";
+      } else if (percentage >= 50) {
+        $("finalTitle").textContent = "¡Buen comienzo!";
+        $("finalMessage").textContent = "Has completado al menos la mitad de las pruebas. Cada ejercicio cuenta.";
+      } else if (percentage > 0) {
+        $("finalTitle").textContent = "¡Sigue avanzando!";
+        $("finalMessage").textContent = "Has comenzado el reto y ya tienes algunos logros. Puedes seguir mejorando a tu ritmo.";
+      } else {
+        $("finalTitle").textContent = "¡Puedes volver a intentarlo!";
+        $("finalMessage").textContent = "En esta ocasión no has completado ejercicios. No pasa nada: siempre puedes empezar de nuevo.";
+      }
+
+      // Bloquear todos los controles del circuito tras cerrar los resultados.
+      exerciseList.querySelectorAll("button").forEach(button => { button.disabled = true; });
+      $("finishBtn").disabled = true;
+      $("resetBtn").disabled = true;
+      progressPanel.style.display = "none";
+      resultsPanel.style.display = "block";
+      $("startBtn").disabled = false;
+      $("startBtn").textContent = "NUEVO RETO";
+
+      showNotice("Circuito finalizado. Tus resultados ya están disponibles.", "success");
+      resultsPanel.focus();
+    }
+
+    // ----------------------------------------------------
+    // 9. Reiniciar el reto o cambiar de nivel
+    // ----------------------------------------------------
+    function repeatCircuit() {
+      if (!circuitFinished || !currentLevel) {
+        showNotice("Primero debes finalizar un circuito para poder repetirlo.", "error");
+        return;
+      }
+      // Mantiene el nivel actual, pero crea un intento completamente nuevo.
+      levelSelect.value = currentLevel;
+      resetApplicationState();
+      startCircuit();
+    }
+
+    function changeLevel() {
+      if (!circuitFinished) {
+        showNotice("Debes finalizar el circuito antes de cambiar de nivel.", "error");
+        return;
+      }
+      resetApplicationState();
+      levelSelect.disabled = false;
+      levelSelect.value = "";
+      $("startBtn").disabled = false;
+      $("startBtn").textContent = "COMENZAR RETO";
+      $("circuitDescription").textContent = "Selecciona un nivel para comenzar.";
+      exerciseList.innerHTML = `
+        <article class="exercise-card">
+          <h3>¡Elige un nuevo nivel!</h3>
+          <p>Selecciona una dificultad y comienza otro circuito.</p>
+        </article>`;
+      clearNotice();
+      levelSelect.focus();
+      $("inicio").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetApplicationState() {
+      // Se elimina siempre el intervalo anterior antes de limpiar los datos.
+      stopTimer();
+      circuitStarted = false;
+      circuitFinished = false;
+      circuitStartTime = null;
+      exercises = [];
+      completed = [];
+      progressPanel.style.display = "none";
+      resultsPanel.style.display = "none";
+      $("finishBtn").disabled = false;
+      $("resetBtn").disabled = false;
+      $("startBtn").disabled = false;
+      $("startBtn").textContent = "COMENZAR RETO";
+      levelSelect.disabled = false;
+    }
+
+    function restartInProgressCircuit() {
+      if (!circuitStarted || circuitFinished || !currentLevel) {
+        showNotice("No hay un circuito en curso que pueda reiniciarse.", "error");
+        return;
+      }
+
+      const confirmed = window.confirm("¿Quieres reiniciar el circuito? Se perderá el progreso del intento actual.");
+      if (!confirmed) return;
+
+      const levelToKeep = currentLevel;
+      resetApplicationState();
+      levelSelect.value = levelToKeep;
+      startCircuit();
+    }
+
+    // ----------------------------------------------------
+    // 10. Eventos: delegación de botones y controles globales
+    // ----------------------------------------------------
+    exerciseList.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || !exerciseList.contains(button)) return;
+
+      const index = Number(button.dataset.index);
+      if (!Number.isInteger(index)) return;
+
+      switch (button.dataset.action) {
+        case "start": startExerciseTimer(index); break;
+        case "pause": pauseExerciseTimer(index); break;
+        case "reset": resetExerciseTimer(index); break;
+        case "complete": completeExercise(index); break;
+        case "repeat": repeatExercise(index); break;
+      }
+    });
+
+    $("startBtn").addEventListener("click", startCircuit);
+    $("finishBtn").addEventListener("click", finishCircuit);
+    $("resetBtn").addEventListener("click", restartInProgressCircuit);
+    $("repeatBtn").addEventListener("click", repeatCircuit);
+    $("changeLevelBtn").addEventListener("click", changeLevel);
+
+    // Detener intervalos al abandonar o recargar la página.
+    window.addEventListener("pagehide", stopTimer);
+  </script>
+</body>
+</html>
