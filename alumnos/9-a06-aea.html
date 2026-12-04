@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Programa Personalizado de Fuerza y Autonomía — A.E.A. (76 años)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Vitals base tokens */
+      --background: #ffffff;
+      --surface-container-low: #f8fbfb;
+      --surface-container: #edf6f7;
+      --surface-container-high: #dfeff1;
+
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      --outline: #7b9198;
+      --outline-variant: #d7e2e4;
+
+      --primary: #0d6e7b;
+      --primary-hover: #095661;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a4d57;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* 2. Soft pastel palette tokens requested by user (accessible contrast pairs) */
+      --pastel-mint-bg: #eaf7f0;
+      --pastel-mint-border: #a8dfc3;
+      --pastel-mint-ink: #12563b;
+
+      --pastel-rose-bg: #fdf0f5;
+      --pastel-rose-border: #f0bed0;
+      --pastel-rose-ink: #822546;
+
+      --pastel-lavender-bg: #f2eefb;
+      --pastel-lavender-border: #cec1ec;
+      --pastel-lavender-ink: #463175;
+
+      --pastel-peach-bg: #fff2e8;
+      --pastel-peach-border: #f4c8a6;
+      --pastel-peach-ink: #823e12;
+
+      --pastel-cream-bg: #fbf8f1;
+      --pastel-cream-border: #e5decb;
+      --pastel-cream-ink: #4b4336;
+
+      /* SVG illustration palette tokens */
+      --svg-skin: #f7d7c4;
+      --svg-hair: #d7dee2;
+      --svg-shirt: #cfe9de;
+      --svg-pants: #7e8fa3;
+      --svg-chair: #d8c6b2;
+      --svg-chair-dark: #9c866f;
+      --svg-stroke: #2c3e48;
+      --svg-arrow: #0d6e7b;
+      --svg-band: #9b7ec8;
+
+      /* Data series */
+      --data-1: #0d6e7b;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #6a52a3;
+      --data-context: #c2cfd2;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.9375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 2px 6px rgb(27 43 51 / 0.04), 0 8px 20px rgb(27 43 51 / 0.04);
+
+      /* 3. Shared tokens */
+      --positive: #1f6e43;
+      --warning: #9a5500;
+      --focus: #0d6e7b;
+
+      /* Type scale (comfortable for 76-year-old reader) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem);
+      --subhead-size: clamp(1.125rem, 1.04rem + 0.35vw, 1.3125rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+      background: var(--background);
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      background: var(--background);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .lede {
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Header & Quick Nav */
+    .hero-header {
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .header-badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--pastel-mint-bg);
+      color: var(--pastel-mint-ink);
+      border: 1px solid var(--pastel-mint-border);
+      white-space: nowrap;
+    }
+    .chip[data-tone="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline-variant);
+    }
+    .chip[data-tone="rose"] {
+      background: var(--pastel-rose-bg);
+      color: var(--pastel-rose-ink);
+      border-color: var(--pastel-rose-border);
+    }
+    .chip[data-tone="lavender"] {
+      background: var(--pastel-lavender-bg);
+      color: var(--pastel-lavender-ink);
+      border-color: var(--pastel-lavender-border);
+    }
+    .chip[data-tone="peach"] {
+      background: var(--pastel-peach-bg);
+      color: var(--pastel-peach-ink);
+      border-color: var(--pastel-peach-border);
+    }
+    .chip[data-tone="cream"] {
+      background: var(--pastel-cream-bg);
+      color: var(--pastel-cream-ink);
+      border-color: var(--pastel-cream-border);
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    /* Section framing */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-sm);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Profile Section */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.85fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .profile-hero-card {
+      background: var(--pastel-cream-bg);
+      border: 1px solid var(--pastel-cream-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      box-shadow: var(--card-lift);
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .avatar-frame {
+      width: 112px;
+      height: 112px;
+      border-radius: var(--rounded-full);
+      background: var(--pastel-mint-bg);
+      border: 3px solid var(--background);
+      box-shadow: 0 0 0 1px var(--pastel-mint-border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .profile-subtitle {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    .clinical-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .status-card[data-status="mint"] { border-left-color: var(--tertiary); background: var(--background); }
+    .status-card[data-status="rose"] { border-left-color: var(--pastel-rose-ink); }
+    .status-card[data-status="lavender"] { border-left-color: var(--pastel-lavender-ink); }
+    .status-card[data-status="peach"] { border-left-color: var(--pastel-peach-ink); }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.5rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+
+    .stat-note {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .callout-box {
+      background: var(--pastel-mint-bg);
+      border: 1px solid var(--pastel-mint-border);
+      border-left: var(--status-bar-width) solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--pastel-mint-ink);
+    }
+    .callout-box p { margin: 0; }
+
+    /* 4 Phases Grid */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .phase-card {
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--card-lift);
+      border: 1px solid var(--outline-variant);
+    }
+    .phase-card[data-phase="1"] {
+      background: var(--pastel-mint-bg);
+      border-color: var(--pastel-mint-border);
+      border-top: 5px solid var(--pastel-mint-ink);
+    }
+    .phase-card[data-phase="2"] {
+      background: var(--pastel-rose-bg);
+      border-color: var(--pastel-rose-border);
+      border-top: 5px solid var(--pastel-rose-ink);
+    }
+    .phase-card[data-phase="3"] {
+      background: var(--pastel-lavender-bg);
+      border-color: var(--pastel-lavender-border);
+      border-top: 5px solid var(--pastel-lavender-ink);
+    }
+    .phase-card[data-phase="4"] {
+      background: var(--pastel-peach-bg);
+      border-color: var(--pastel-peach-border);
+      border-top: 5px solid var(--pastel-peach-ink);
+    }
+
+    .phase-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .phase-weeks {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .phase-days-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      width: fit-content;
+      margin-top: var(--space-xs);
+    }
+
+    .phase-specs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+      font-size: 0.95rem;
+    }
+    .phase-specs li {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .btn-primary, .btn-secondary, .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover { background: var(--surface-container); }
+
+    .btn-soft {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+    .btn-soft:hover { background: var(--surface-container-low); }
+
+    /* Session Structure strip */
+    .session-structure-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      background: var(--pastel-cream-bg);
+      border: 1px solid var(--pastel-cream-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .structure-step {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .structure-step strong {
+      display: block;
+      font-family: var(--font-headline);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Exercise Library */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      background: var(--pastel-cream-bg);
+      border: 1px solid var(--pastel-cream-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover { background: var(--surface-container); }
+    .filter-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-field label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .select-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .exercise-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .exercise-card[hidden] { display: none; }
+
+    .exercise-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+
+    .pose-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .pose-box {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-xs);
+    }
+    .pose-box.pose-final {
+      background: var(--pastel-mint-bg);
+      border-color: var(--pastel-mint-border);
+    }
+    .pose-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .pose-final .pose-tag { color: var(--pastel-mint-ink); }
+    .pose-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .pose-svg {
+      width: 100%;
+      max-width: 210px;
+      height: auto;
+      display: block;
+    }
+    .svg-skin { fill: var(--svg-skin); stroke: var(--svg-stroke); stroke-width: 2; }
+    .svg-hair { fill: var(--svg-hair); stroke: var(--svg-stroke); stroke-width: 2; }
+    .svg-shirt { fill: var(--svg-shirt); stroke: var(--svg-stroke); stroke-width: 2; }
+    .svg-pants { fill: var(--svg-pants); stroke: var(--svg-stroke); stroke-width: 2; }
+    .svg-chair { fill: var(--svg-chair); stroke: var(--svg-chair-dark); stroke-width: 2; }
+    .svg-line { stroke: var(--svg-stroke); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+    .svg-floor { stroke: var(--outline); stroke-width: 2; stroke-dasharray: 4 4; }
+    .svg-arrow { stroke: var(--svg-arrow); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .svg-arrow-head { fill: var(--svg-arrow); }
+    .svg-band { stroke: var(--svg-band); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .steps-list li {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--pastel-cream-bg);
+      border-radius: var(--rounded);
+      font-size: 0.96rem;
+    }
+
+    .variants-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+    .variant-box {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.92rem;
+    }
+    .variant-box.regression {
+      background: var(--pastel-rose-bg);
+      border: 1px solid var(--pastel-rose-border);
+      color: var(--pastel-rose-ink);
+    }
+    .variant-box.progression {
+      background: var(--pastel-lavender-bg);
+      border: 1px solid var(--pastel-lavender-border);
+      color: var(--pastel-lavender-ink);
+    }
+    .variant-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .dosage-bar {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Borg RPE Scale */
+    .rpe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .rpe-card {
+      text-align: left;
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .rpe-card:hover { background: var(--surface-container-low); }
+    .rpe-card[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--primary);
+      background: var(--surface-container);
+    }
+    .rpe-card[data-zone="easy"] { border-left: 5px solid var(--outline); }
+    .rpe-card[data-zone="start"] { border-left: 5px solid var(--pastel-mint-ink); background: var(--pastel-mint-bg); }
+    .rpe-card[data-zone="ideal"] { border-left: 5px solid var(--primary); background: var(--pastel-lavender-bg); }
+    .rpe-card[data-zone="hard"] { border-left: 5px solid var(--pastel-peach-ink); background: var(--pastel-peach-bg); }
+    .rpe-card[data-zone="stop"] { border-left: 5px solid var(--error); background: var(--pastel-rose-bg); }
+
+    .rpe-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.125rem;
+    }
+    .rpe-emoji { font-size: 1.65rem; line-height: 1; }
+
+    .rpe-detail-banner {
+      background: var(--pastel-cream-bg);
+      border: 1px solid var(--pastel-cream-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .sensations-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Interactive Diary & History */
+    .diary-shell {
+      background: var(--pastel-cream-bg);
+      border: 1px solid var(--pastel-cream-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .diary-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .week-selector-panel {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .phase-weeks-row {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .phase-weeks-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .week-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .week-btn {
+      min-height: 54px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .week-btn:hover { background: var(--surface-container-low); }
+    .week-btn[aria-current="true"] {
+      box-shadow: 0 0 0 2px var(--primary);
+      background: var(--surface-container);
+    }
+    .week-btn-top {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .day-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--outline-variant);
+      display: inline-block;
+    }
+    .day-dot[data-state="completed"] { background: var(--positive); }
+    .day-dot[data-state="partial"] { background: var(--warning); }
+    .day-dot[data-state="missed"] { background: var(--pastel-rose-ink); }
+
+    .active-week-header {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .days-log-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .day-log-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .day-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .status-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .status-choice-btn {
+      min-height: 48px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .status-choice-btn:hover { background: var(--surface-container-low); }
+    .status-choice-btn[aria-pressed="true"][data-choice="completed"] {
+      background: var(--pastel-mint-bg);
+      color: var(--pastel-mint-ink);
+      border-color: var(--pastel-mint-ink);
+      box-shadow: 0 0 0 1px var(--pastel-mint-ink);
+    }
+    .status-choice-btn[aria-pressed="true"][data-choice="partial"] {
+      background: var(--pastel-peach-bg);
+      color: var(--pastel-peach-ink);
+      border-color: var(--pastel-peach-ink);
+      box-shadow: 0 0 0 1px var(--pastel-peach-ink);
+    }
+    .status-choice-btn[aria-pressed="true"][data-choice="missed"] {
+      background: var(--pastel-rose-bg);
+      color: var(--pastel-rose-ink);
+      border-color: var(--pastel-rose-ink);
+      box-shadow: 0 0 0 1px var(--pastel-rose-ink);
+    }
+
+    .rpe-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .rpe-mini-btn {
+      min-height: 44px;
+      min-width: 64px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .rpe-mini-btn:hover { background: var(--surface-container); }
+    .rpe-mini-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .quick-feelings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .quick-feeling-chip {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--pastel-lavender-bg);
+      color: var(--pastel-lavender-ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-feeling-chip:hover { background: var(--surface-container); }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .motivation-banner {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+    .motivation-banner[data-type="completed"] {
+      background: var(--pastel-mint-bg);
+      border-color: var(--pastel-mint-border);
+      color: var(--pastel-mint-ink);
+    }
+    .motivation-banner[data-type="partial"] {
+      background: var(--pastel-peach-bg);
+      border-color: var(--pastel-peach-border);
+      color: var(--pastel-peach-ink);
+    }
+    .motivation-banner[data-type="missed"] {
+      background: var(--pastel-rose-bg);
+      border-color: var(--pastel-rose-border);
+      color: var(--pastel-rose-ink);
+    }
+
+    /* Chart & History panel */
+    .chart-panel {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chart-container {
+      width: 100%;
+      min-height: 240px;
+      overflow-x: auto;
+    }
+
+    .history-panel {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .history-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .history-item {
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      background: var(--background);
+    }
+    .history-item[data-status="completed"] { border-left-color: var(--positive); }
+    .history-item[data-status="partial"] { border-left-color: var(--warning); }
+    .history-item[data-status="missed"] { border-left-color: var(--pastel-rose-ink); }
+
+    .history-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-lg);
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      color: var(--on-surface-variant);
+    }
+
+    /* Nutrition & Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .pillar-card {
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--card-lift);
+    }
+    .pillar-card.mint { background: var(--pastel-mint-bg); border-color: var(--pastel-mint-border); }
+    .pillar-card.peach { background: var(--pastel-peach-bg); border-color: var(--pastel-peach-border); }
+    .pillar-card.lavender { background: var(--pastel-lavender-bg); border-color: var(--pastel-lavender-border); }
+    .pillar-card.rose { background: var(--pastel-rose-bg); border-color: var(--pastel-rose-border); }
+
+    .footer-sources {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .profile-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .pose-pair, .variants-pair { grid-template-columns: 1fr; }
+      .status-btn-group { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- HEADER -->
+      <header class="hero-header">
+        <div class="header-top">
+          <div>
+            <span class="kicker">Plan Terapéutico Personalizado · 16 Semanas</span>
+            <h1 class="title">Guía de Fuerza, Equilibrio y Autonomía para A.E.A.</h1>
+            <p class="lede">
+              Programa progresivo de entrenamiento de fuerza adaptado a los 76 años para combatir la sarcopenia confirmada, recuperar masa y potencia muscular y ganar seguridad en cada movimiento del día a día.
+            </p>
+          </div>
+          <div class="header-badge-group">
+            <span class="chip" data-tone="mint">Sarcopenia confirmada</span>
+            <span class="chip" data-tone="lavender">40 sesiones · 4 fases</span>
+          </div>
+        </div>
+
+        <nav class="quick-nav" aria-label="Navegación rápida del programa">
+          <a class="nav-pill" href="#perfil"><i data-lucide="user-check" width="18" height="18" aria-hidden="true"></i> 1. Perfil de A.E.A.</a>
+          <a class="nav-pill" href="#fases"><i data-lucide="calendar-days" width="18" height="18" aria-hidden="true"></i> 2. Plan 16 Semanas</a>
+          <a class="nav-pill" href="#ejercicios"><i data-lucide="dumbbell" width="18" height="18" aria-hidden="true"></i> 3. Ejercicios y Variantes</a>
+          <a class="nav-pill" href="#esfuerzo"><i data-lucide="gauge" width="18" height="18" aria-hidden="true"></i> 4. Escala de Esfuerzo</a>
+          <a class="nav-pill" href="#diario"><i data-lucide="notebook-pen" width="18" height="18" aria-hidden="true"></i> 5. Mi Diario Interactivo</a>
+          <a class="nav-pill" href="#nutricion"><i data-lucide="heart-handshake" width="18" height="18" aria-hidden="true"></i> 6. Nutrición y Cuidados</a>
+        </nav>
+      </header>
+
+      <!-- 1. PERFIL CLÍNICO -->
+      <section id="perfil" class="section-block" aria-labelledby="heading-perfil">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Valoración Inicial</span>
+            <h2 id="heading-perfil" class="section-title">Perfil Clínico y Objetivos de A.E.A.</h2>
+          </div>
+          <span class="chip" data-tone="info">Primera línea terapéutica: Fuerza progresiva</span>
+        </div>
+
+        <div class="profile-layout">
+          <article class="profile-hero-card">
+            <div class="avatar-row">
+              <div class="avatar-frame">
+                <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retrato ilustrado de A.E.A., mujer de 76 años sonriente y activa">
+                  <rect width="140" height="140" fill="var(--pastel-mint-bg)"/>
+                  <circle cx="70" cy="70" r="62" fill="var(--pastel-lavender-bg)"/>
+                  <!-- Cabello plateado suave -->
+                  <path d="M36 62 C34 32, 106 32, 104 62 C108 74, 103 86, 97 90 L43 90 C37 86, 32 74, 36 62 Z" class="svg-hair"/>
+                  <!-- Cuello y cárdigan pastel -->
+                  <path d="M58 92 L58 106 L82 106 L82 92 Z" class="svg-skin"/>
+                  <path d="M24 140 C26 112, 46 102, 70 102 C94 102, 114 112, 116 140 Z" fill="var(--pastel-mint-border)" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <path d="M53 104 L70 124 L87 104" fill="var(--background)" stroke="var(--svg-stroke)" stroke-width="2"/>
+                  <!-- Rostro amable -->
+                  <ellipse cx="70" cy="64" rx="25" ry="29" class="svg-skin"/>
+                  <!-- Flequillo plateado -->
+                  <path d="M44 54 C48 36, 92 36, 96 54 C85 45, 55 45, 44 54 Z" class="svg-hair"/>
+                  <!-- Gafas ligeras y ojos amables -->
+                  <circle cx="59" cy="63" r="8" fill="none" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                  <circle cx="81" cy="63" r="8" fill="none" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                  <line x1="67" y1="63" x2="73" y2="63" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                  <circle cx="59" cy="63" r="2" fill="var(--svg-stroke)"/>
+                  <circle cx="81" cy="63" r="2" fill="var(--svg-stroke)"/>
+                  <!-- Mejillas suaves y sonrisa cálida -->
+                  <ellipse cx="51" cy="72" rx="4.5" ry="2.5" fill="var(--pastel-rose-border)"/>
+                  <ellipse cx="89" cy="72" rx="4.5" ry="2.5" fill="var(--pastel-rose-border)"/>
+                  <path d="M60 77 Q70 85 80 77" fill="none" stroke="var(--svg-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="profile-name">A.E.A.</h3>
+                <p class="profile-subtitle"><strong>76 años</strong> · Mujer en etapa posmenopáusica</p>
+                <div style="margin-top: var(--space-sm); display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+                  <span class="chip" data-tone="rose">Sedentarismo previo</span>
+                  <span class="chip" data-tone="mint">Objetivo: Autonomía</span>
+                </div>
+              </div>
+            </div>
+            <p style="margin: 0;">
+              <strong>Resumen cercano:</strong> Tu cuerpo conserva intacta la capacidad de responder al ejercicio de fuerza a cualquier edad. Empezaremos muy suave dos días a la semana (<strong>Martes y Jueves</strong>) para que ganes confianza y soltura antes de pasar a tres días en la segunda mitad del plan.
+            </p>
+          </article>
+
+          <div class="clinical-summary-grid">
+            <div class="status-card" data-status="mint">
+              <span class="stat-label">Edad y Menopausia</span>
+              <span class="stat-value">76 años</span>
+              <p class="stat-note">Menopausia a los <strong>57 años</strong> (19 años de evolución). La caída estrogénica reduce la regeneración muscular, lo que hace clave el estímulo de fuerza.</p>
+            </div>
+            <div class="status-card" data-status="lavender">
+              <span class="stat-label">Medidas e IMC</span>
+              <span class="stat-value">26,0 kg/m²</span>
+              <p class="stat-note">Talla <strong>1,64 m</strong> · Peso <strong>70 kg</strong>. Prioridad: recomposición corporal (ganar músculo y fuerza sin dietas restrictivas bruscas).</p>
+            </div>
+            <div class="status-card" data-status="rose">
+              <span class="stat-label">Diagnóstico Base</span>
+              <span class="stat-value">Sarcopenia</span>
+              <p class="stat-note">Confirmada junto a sedentarismo previo. Tras los 75 años la fuerza cae 2,5–3 % anual si no se entrena de forma específica.</p>
+            </div>
+            <div class="status-card" data-status="peach">
+              <span class="stat-label">Meta Funcional</span>
+              <span class="stat-value">16 Semanas</span>
+              <p class="stat-note">Levantarse de la silla con facilidad, subir escaleras con seguridad, mejorar equilibrio y mantener independencia plena en casa.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-box">
+          <p>
+            <strong>Respaldo científico para tu tranquilidad:</strong> No existen fármacos aprobados más eficaces que el entrenamiento de fuerza para tratar la sarcopenia. Los estudios clínicos en personas mayores de 70 años con sarcopenia demuestran que más de 10 semanas de fuerza progresiva mejoran de forma significativa la fuerza de agarre, la prueba de levantarse de la silla y la masa muscular funcional.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. PROGRAMA EN 4 FASES -->
+      <section id="fases" class="section-block" aria-labelledby="heading-fases">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Periodización Terapéutica</span>
+            <h2 id="heading-fases" class="section-title">Tu Hoja de Ruta: 16 Semanas en 4 Fases</h2>
+            <p class="lede">
+              Cada fase dura 4 semanas. Fíjate bien en los días asignados: durante las Fases 1 y 2 entrenarás <strong>Martes y Jueves</strong>; a partir de la Fase 3 pasarás a <strong>Lunes, Miércoles y Viernes</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="phases-grid">
+          <article class="phase-card" data-phase="1">
+            <div class="phase-header">
+              <span class="phase-weeks">Fase 1 · Semanas 1 a 4</span>
+              <h3 class="subhead">Adaptación Anatómica</h3>
+              <span class="phase-days-pill">📅 Martes y Jueves (2 días/sem)</span>
+            </div>
+            <ul class="phase-specs">
+              <li><strong>Objetivo:</strong> Aprender la técnica correcta sin molestias, despertar la coordinación neuromuscular y crear hábito.</li>
+              <li><strong>Dosis:</strong> 1–2 series × 8–10 repeticiones suaves · Descanso 90 s.</li>
+              <li><strong>Esfuerzo (RPE):</strong> 🙂 4–5 (Suave a Moderado).</li>
+            </ul>
+            <button type="button" class="btn-soft" onclick="jumpToPhaseInDiary(1)">Ir a Semanas 1–4 en mi diario →</button>
+          </article>
+
+          <article class="phase-card" data-phase="2">
+            <div class="phase-header">
+              <span class="phase-weeks">Fase 2 · Semanas 5 a 8</span>
+              <h3 class="subhead">Fuerza-Resistencia e Hipertrofia Funcional</h3>
+              <span class="phase-days-pill">📅 Martes y Jueves (2 días/sem)</span>
+            </div>
+            <ul class="phase-specs">
+              <li><strong>Objetivo:</strong> Estimular el crecimiento de las fibras musculares y mejorar la resistencia al cansancio diario.</li>
+              <li><strong>Dosis:</strong> 2–3 series × 10–12 repeticiones · Banda elástica suave-media · Descanso 90 s.</li>
+              <li><strong>Esfuerzo (RPE):</strong> 😀 5–6 (Moderado).</li>
+            </ul>
+            <button type="button" class="btn-soft" onclick="jumpToPhaseInDiary(2)">Ir a Semanas 5–8 en mi diario →</button>
+          </article>
+
+          <article class="phase-card" data-phase="3">
+            <div class="phase-header">
+              <span class="phase-weeks">Fase 3 · Semanas 9 a 12</span>
+              <h3 class="subhead">Fuerza Máxima Relativa y Potencia Funcional</h3>
+              <span class="phase-days-pill">📅 Lunes, Miércoles y Viernes (3 días/sem)</span>
+            </div>
+            <ul class="phase-specs">
+              <li><strong>Objetivo:</strong> Ganar fuerza útil y velocidad controlada al subir/levantarse para evitar tropiezos y caídas.</li>
+              <li><strong>Dosis:</strong> 2–3 series × 8–10 reps (subida ágil, bajada lenta en 3 s) · Descanso 90–120 s.</li>
+              <li><strong>Esfuerzo (RPE):</strong> 😅 6–7 (Algo duro — zona clave).</li>
+            </ul>
+            <button type="button" class="btn-soft" onclick="jumpToPhaseInDiary(3)">Ir a Semanas 9–12 en mi diario →</button>
+          </article>
+
+          <article class="phase-card" data-phase="4">
+            <div class="phase-header">
+              <span class="phase-weeks">Fase 4 · Semanas 13 a 16</span>
+              <h3 class="subhead">Mantenimiento y Autonomía Avanzada</h3>
+              <span class="phase-days-pill">📅 Lunes, Miércoles y Viernes (3 días/sem)</span>
+            </div>
+            <ul class="phase-specs">
+              <li><strong>Objetivo:</strong> Consolidar la masa muscular, integrar equilibrio avanzado y mantener la autonomía a largo plazo.</li>
+              <li><strong>Dosis:</strong> 3 series × 8–12 reps con variantes progresivas · Descanso 90 s.</li>
+              <li><strong>Esfuerzo (RPE):</strong> 😅 6–7 (Algo duro — sostenible).</li>
+            </ul>
+            <button type="button" class="btn-soft" onclick="jumpToPhaseInDiary(4)">Ir a Semanas 13–16 en mi diario →</button>
+          </article>
+        </div>
+
+        <div class="session-structure-strip" aria-label="Estructura de cada sesión de entrenamiento">
+          <div class="structure-step">
+            <strong>1. Calentamiento suave (5–7 min)</strong>
+            Círculos lentos con hombros, muñecas y tobillos, girar suavemente el cuello y caminar en el sitio sin prisa para lubricar articulaciones.
+          </div>
+          <div class="structure-step">
+            <strong>2. Bloque principal de fuerza (25 min)</strong>
+            Realiza los 6 ejercicios de tu biblioteca siguiendo el orden, respirando siempre (suelta el aire al hacer el esfuerzo) y descansando lo necesario.
+          </div>
+          <div class="structure-step">
+            <strong>3. Vuelta a la calma (5 min)</strong>
+            3 respiraciones profundas abriendo el pecho y estiramientos muy suaves de gemelos, espalda y caderas sin rebotes ni dolor.
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BIBLIOTECA DE EJERCICIOS -->
+      <section id="ejercicios" class="section-block" aria-labelledby="heading-ejercicios">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Técnica Segura y Adaptable</span>
+            <h2 id="heading-ejercicios" class="section-title">Biblioteca de Ejercicios: Inicio, Final y Variantes</h2>
+            <p class="lede">
+              Cada ejercicio muestra su <strong>Posición Inicial</strong> y <strong>Posición Final</strong>, instrucciones claras y dos variantes: una más fácil por si un día te sientes fatigada y otra más exigente cuando te encuentres fuerte.
+            </p>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="filter-group" role="group" aria-label="Filtrar ejercicios por grupo muscular">
+            <button type="button" class="filter-pill" data-cat="all" aria-pressed="true" onclick="filterExercises('all', this)">Todos (6)</button>
+            <button type="button" class="filter-pill" data-cat="lower" aria-pressed="false" onclick="filterExercises('lower', this)">Piernas y Glúteos (3)</button>
+            <button type="button" class="filter-pill" data-cat="upper" aria-pressed="false" onclick="filterExercises('upper', this)">Espalda y Brazos (2)</button>
+            <button type="button" class="filter-pill" data-cat="balance" aria-pressed="false" onclick="filterExercises('balance', this)">Equilibrio (1)</button>
+          </div>
+          <div class="control-field">
+            <label for="exercise-phase-select">Ver dosis recomendada según tu fase actual:</label>
+            <select id="exercise-phase-select" class="select-input" onchange="updateExerciseDosage(this.value)">
+              <option value="1">Fase 1 (Sem 1–4 · Adaptación)</option>
+              <option value="2">Fase 2 (Sem 5–8 · Fuerza-Resistencia)</option>
+              <option value="3">Fase 3 (Sem 9–12 · Fuerza y Potencia)</option>
+              <option value="4">Fase 4 (Sem 13–16 · Autonomía Avanzada)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="exercise-grid" class="exercise-grid">
+
+          <!-- EJERCICIO 1: Sentadilla asistida en silla -->
+          <article class="exercise-card" data-category="lower">
+            <div class="exercise-head">
+              <div>
+                <span class="chip" data-tone="mint">Piernas y Cuádriceps</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">1. Sentadilla asistida en silla</h3>
+                <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">Para levantarte del sofá, la cama o el coche sin depender de ayuda.</p>
+              </div>
+            </div>
+
+            <div class="pose-pair">
+              <div class="pose-box">
+                <span class="pose-tag">Posición Inicial</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición inicial: sentada en el borde delantero de una silla firme con pies apoyados">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <!-- Silla estable -->
+                  <rect x="44" y="64" width="8" height="86" class="svg-chair"/>
+                  <rect x="44" y="102" width="56" height="8" class="svg-chair"/>
+                  <rect x="92" y="110" width="7" height="40" class="svg-chair"/>
+                  <!-- Persona sentada en borde -->
+                  <circle cx="94" cy="44" r="14" class="svg-skin"/>
+                  <path d="M80 42 C82 26, 108 28, 106 44 Z" class="svg-hair"/>
+                  <path d="M84 58 L98 58 L102 100 L82 100 Z" class="svg-shirt"/>
+                  <!-- Piernas flexionadas 90 grados -->
+                  <path d="M96 98 L138 98 L138 148" class="svg-line"/>
+                  <line x1="138" y1="148" x2="152" y2="148" class="svg-line"/>
+                  <!-- Brazos hacia adelante -->
+                  <path d="M96 66 L132 74" class="svg-line"/>
+                </svg>
+                <p class="pose-caption">Sentada firme en el borde de la silla, pies separados al ancho de cadera.</p>
+              </div>
+              <div class="pose-box pose-final">
+                <span class="pose-tag">Posición Final</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición final: de pie erguida delante de la silla">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <!-- Silla atrás -->
+                  <rect x="38" y="64" width="8" height="86" class="svg-chair"/>
+                  <rect x="38" y="102" width="54" height="8" class="svg-chair"/>
+                  <rect x="84" y="110" width="7" height="40" class="svg-chair"/>
+                  <!-- Persona de pie -->
+                  <circle cx="132" cy="30" r="14" class="svg-skin"/>
+                  <path d="M118 28 C120 12, 146 14, 144 30 Z" class="svg-hair"/>
+                  <path d="M122 44 L142 44 L142 92 L122 92 Z" class="svg-shirt"/>
+                  <line x1="132" y1="92" x2="132" y2="148" class="svg-line"/>
+                  <line x1="132" y1="148" x2="146" y2="148" class="svg-line"/>
+                  <path d="M132 52 L144 82" class="svg-line"/>
+                  <!-- Flecha subida -->
+                  <line x1="176" y1="110" x2="176" y2="48" class="svg-arrow"/>
+                  <polygon points="176,40 170,52 182,52" class="svg-arrow-head"/>
+                </svg>
+                <p class="pose-caption">De pie completamente erguida, apretando suave los glúteos.</p>
+              </div>
+            </div>
+
+            <ol class="steps-list">
+              <li>🪑 <strong>1. Prepárate:</strong> Siéntate en el borde delantero de una silla firme (sin ruedas), apoyando bien ambos pies en el suelo.</li>
+              <li>🌬️ <strong>2. Inclina y respira:</strong> Lleva el pecho ligeramente hacia delante, toma aire y lleva los brazos al frente.</li>
+              <li>🦵 <strong>3. Levántate:</strong> Suelta el aire empujando el suelo con toda la planta de los pies hasta quedar derecha.</li>
+              <li>⏱️ <strong>4. Controla la bajada:</strong> Vuelve a sentarte muy despacio (contando 3 segundos), evitando dejarte caer de golpe.</li>
+            </ol>
+
+            <div class="variants-pair">
+              <div class="variant-box regression">
+                <span class="variant-title">🌸 Variante más fácil (Regresión)</span>
+                Coloca un cojín firme sobre el asiento para elevar la altura o apóyate suavemente con las manos en los reposabrazos o en una mesa delante de ti.
+              </div>
+              <div class="variant-box progression">
+                <span class="variant-title">💪 Variante más difícil (Progresión)</span>
+                Cruza los brazos sobre el pecho, haz el movimiento sin llegar a sentarte del todo (solo roza la silla con los glúteos) o sujeta una botella de agua de 1 L contra el pecho.
+              </div>
+            </div>
+
+            <div class="dosage-bar" data-ex-dosage="1">
+              <span><strong>Dosis actual:</strong> 1–2 series × 8–10 repeticiones</span>
+              <span><strong>Ritmo:</strong> Subida suave, bajada en 3 s · Descanso 90 s</span>
+            </div>
+          </article>
+
+          <!-- EJERCICIO 2: Puente de glúteo -->
+          <article class="exercise-card" data-category="lower">
+            <div class="exercise-head">
+              <div>
+                <span class="chip" data-tone="rose">Glúteos y Zona Lumbar</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">2. Puente de glúteo en colchoneta o cama firme</h3>
+                <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">Fortalece caderas, protege la espalda baja y mejora la estabilidad al caminar.</p>
+              </div>
+            </div>
+
+            <div class="pose-pair">
+              <div class="pose-box">
+                <span class="pose-tag">Posición Inicial</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición inicial: tumbada boca arriba con rodillas flexionadas y cadera apoyada">
+                  <line x1="18" y1="142" x2="202" y2="142" class="svg-floor"/>
+                  <!-- Colchoneta -->
+                  <rect x="24" y="134" width="172" height="8" rx="3" class="svg-chair"/>
+                  <!-- Cabeza y espalda en el suelo -->
+                  <circle cx="48" cy="120" r="12" class="svg-skin"/>
+                  <path d="M36 122 C35 108, 52 106, 56 112 Z" class="svg-hair"/>
+                  <path d="M60 120 L116 122 L116 134 L60 132 Z" class="svg-shirt"/>
+                  <!-- Rodillas flexionadas y pies planos -->
+                  <path d="M116 126 L152 86 L176 132" class="svg-line"/>
+                  <line x1="176" y1="132" x2="188" y2="132" class="svg-line"/>
+                  <!-- Brazo relajado -->
+                  <line x1="72" y1="128" x2="112" y2="132" class="svg-line"/>
+                </svg>
+                <p class="pose-caption">Tumbada boca arriba con rodillas dobladas y pies cerca de los glúteos.</p>
+              </div>
+              <div class="pose-box pose-final">
+                <span class="pose-tag">Posición Final</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición final: caderas elevadas formando una línea recta entre hombros y rodillas">
+                  <line x1="18" y1="142" x2="202" y2="142" class="svg-floor"/>
+                  <rect x="24" y="134" width="172" height="8" rx="3" class="svg-chair"/>
+                  <circle cx="48" cy="120" r="12" class="svg-skin"/>
+                  <path d="M36 122 C35 108, 52 106, 56 112 Z" class="svg-hair"/>
+                  <!-- Cuerpo elevado formando línea inclinada -->
+                  <path d="M60 122 L152 82 L156 94 L66 132 Z" class="svg-shirt"/>
+                  <path d="M152 86 L176 132" class="svg-line"/>
+                  <line x1="176" y1="132" x2="188" y2="132" class="svg-line"/>
+                  <line x1="72" y1="132" x2="122" y2="132" class="svg-line"/>
+                  <!-- Flecha elevación -->
+                  <line x1="115" y1="128" x2="115" y2="106" class="svg-arrow"/>
+                  <polygon points="115,99 110,108 120,108" class="svg-arrow-head"/>
+                </svg>
+                <p class="pose-caption">Cadera elevada en línea recta desde los hombros hasta las rodillas, sin arquear la espalda.</p>
+              </div>
+            </div>
+
+            <ol class="steps-list">
+              <li>🛏️ <strong>1. Colócate cómoda:</strong> Túmbate boca arriba sobre una colchoneta o colchón firme, con una almohada baja si la necesitas.</li>
+              <li>🦶 <strong>2. Apoya los pies:</strong> Dobla ambas rodillas y deja los pies planos y paralelos en la superficie.</li>
+              <li>⬆️ <strong>3. Eleva la cadera:</strong> Suelta el aire, aprieta suave los glúteos y sube la pelvis hasta alinear muslos y tronco.</li>
+              <li>⏸️ <strong>4. Mantén y baja:</strong> Sostén 2 segundos arriba respirando normal y desciende vértebra a vértebra.</li>
+            </ol>
+
+            <div class="variants-pair">
+              <div class="variant-box regression">
+                <span class="variant-title">🌸 Variante más fácil (Regresión)</span>
+                Sube la cadera solo unos centímetros (medio recorrido) y realiza el ejercicio sobre la cama para facilitar acostarte y levantarte.
+              </div>
+              <div class="variant-box progression">
+                <span class="variant-title">💪 Variante más difícil (Progresión)</span>
+                Mantén 5 segundos arriba apretando una pelota blanda o cojín entre las rodillas, o coloca una banda elástica suave alrededor de los muslos.
+              </div>
+            </div>
+
+            <div class="dosage-bar" data-ex-dosage="2">
+              <span><strong>Dosis actual:</strong> 1–2 series × 8–10 repeticiones</span>
+              <span><strong>Ritmo:</strong> Pausa 2 s arriba · Descanso 90 s</span>
+            </div>
+          </article>
+
+          <!-- EJERCICIO 3: Remo sentado con banda elástica -->
+          <article class="exercise-card" data-category="upper">
+            <div class="exercise-head">
+              <div>
+                <span class="chip" data-tone="lavender">Espalda Alta y Postura</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">3. Remo sentado con banda elástica</h3>
+                <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">Endereza la espalda, alivia hombros cargados y da fuerza para tirar de puertas o bolsas.</p>
+              </div>
+            </div>
+
+            <div class="pose-pair">
+              <div class="pose-box">
+                <span class="pose-tag">Posición Inicial</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición inicial: sentada con piernas extendidas o semi-dobladas y banda elástica en los pies, brazos estirados al frente">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <!-- Silla -->
+                  <rect x="42" y="64" width="8" height="86" class="svg-chair"/>
+                  <rect x="42" y="102" width="52" height="8" class="svg-chair"/>
+                  <rect x="87" y="110" width="7" height="40" class="svg-chair"/>
+                  <!-- Persona sentada -->
+                  <circle cx="80" cy="44" r="13" class="svg-skin"/>
+                  <path d="M66 42 C68 26, 94 28, 92 44 Z" class="svg-hair"/>
+                  <path d="M72 58 L88 58 L90 100 L70 100 Z" class="svg-shirt"/>
+                  <!-- Pierna extendida al frente -->
+                  <path d="M88 98 L166 138" class="svg-line"/>
+                  <line x1="166" y1="138" x2="170" y2="124" class="svg-line"/>
+                  <!-- Brazos extendidos con banda hasta el pie -->
+                  <path d="M88 68 L128 84" class="svg-line"/>
+                  <line x1="128" y1="84" x2="168" y2="132" class="svg-band"/>
+                </svg>
+                <p class="pose-caption">Sentada erguida con la banda rodeando la planta del pie (o anclada delante) y brazos extendidos.</p>
+              </div>
+              <div class="pose-box pose-final">
+                <span class="pose-tag">Posición Final</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición final: codos tirando hacia atrás pegados al tronco y omóplatos juntos">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <rect x="42" y="64" width="8" height="86" class="svg-chair"/>
+                  <rect x="42" y="102" width="52" height="8" class="svg-chair"/>
+                  <rect x="87" y="110" width="7" height="40" class="svg-chair"/>
+                  <circle cx="80" cy="44" r="13" class="svg-skin"/>
+                  <path d="M66 42 C68 26, 94 28, 92 44 Z" class="svg-hair"/>
+                  <path d="M72 58 L88 58 L90 100 L70 100 Z" class="svg-shirt"/>
+                  <path d="M88 98 L166 138" class="svg-line"/>
+                  <line x1="166" y1="138" x2="170" y2="124" class="svg-line"/>
+                  <!-- Codo flexionado hacia atrás -->
+                  <path d="M86 68 L62 84 L88 84" class="svg-line"/>
+                  <!-- Banda estirada -->
+                  <line x1="88" y1="84" x2="168" y2="132" class="svg-band"/>
+                  <!-- Flecha tracción -->
+                  <line x1="132" y1="68" x2="98" y2="68" class="svg-arrow"/>
+                  <polygon points="90,68 101,63 101,73" class="svg-arrow-head"/>
+                </svg>
+                <p class="pose-caption">Codos pegados al cuerpo hacia atrás, abriendo el pecho y juntando suavemente los omóplatos.</p>
+              </div>
+            </div>
+
+            <ol class="steps-list">
+              <li>🎀 <strong>1. Asegura la banda:</strong> Sentada con la espalda recta, pasa la banda elástica por debajo de tus zapatillas (o átala a un pomo firme).</li>
+              <li>🤲 <strong>2. Sujeta firme:</strong> Agarra un extremo en cada mano con las palmas mirándose entre sí y hombros lejos de las orejas.</li>
+              <li>🔙 <strong>3. Tira hacia ti:</strong> Suelta el aire llevando los codos hacia atrás rozando tu cintura, como si remaras suavemente.</li>
+              <li>🧘 <strong>4. Regresa despacio:</strong> Vuelve a estirar los brazos controlando la resistencia de la banda sin encoger los hombros.</li>
+            </ol>
+
+            <div class="variants-pair">
+              <div class="variant-box regression">
+                <span class="variant-title">🌸 Variante más fácil (Regresión)</span>
+                Sujeta la banda más cerca de las puntas para dar menos tensión, o realiza el movimiento solo con el peso de tus brazos apretando la espalda.
+              </div>
+              <div class="variant-box progression">
+                <span class="variant-title">💪 Variante más difícil (Progresión)</span>
+                Enrolla la banda una vuelta más en las manos (mayor resistencia) o mantén 2 segundos atrás juntando omóplatos en cada repetición.
+              </div>
+            </div>
+
+            <div class="dosage-bar" data-ex-dosage="3">
+              <span><strong>Dosis actual:</strong> 1–2 series × 8–10 repeticiones</span>
+              <span><strong>Ritmo:</strong> Tracción suave, vuelta en 3 s · Descanso 90 s</span>
+            </div>
+          </article>
+
+          <!-- EJERCICIO 4: Empuje de pecho en pared -->
+          <article class="exercise-card" data-category="upper">
+            <div class="exercise-head">
+              <div>
+                <span class="chip" data-tone="peach">Pecho, Hombros y Brazos</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">4. Empuje de pecho en pared (Flexión vertical)</h3>
+                <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">Fortalece brazos y pecho sin sobrecargar muñecas ni exigir tumbarse en el suelo.</p>
+              </div>
+            </div>
+
+            <div class="pose-pair">
+              <div class="pose-box">
+                <span class="pose-tag">Posición Inicial</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición inicial: de pie a un paso de la pared con palmas apoyadas a la altura del pecho">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <!-- Pared -->
+                  <rect x="166" y="16" width="16" height="134" class="svg-chair"/>
+                  <!-- Persona inclinada leve -->
+                  <circle cx="98" cy="40" r="13" class="svg-skin"/>
+                  <path d="M84 38 C86 22, 112 24, 110 40 Z" class="svg-hair"/>
+                  <path d="M90 54 L106 54 L98 98 L82 98 Z" class="svg-shirt"/>
+                  <line x1="90" y1="98" x2="72" y2="148" class="svg-line"/>
+                  <line x1="72" y1="148" x2="84" y2="148" class="svg-line"/>
+                  <!-- Brazos extendidos hacia pared -->
+                  <line x1="104" y1="62" x2="164" y2="62" class="svg-line"/>
+                </svg>
+                <p class="pose-caption">De pie a un paso de la pared, manos apoyadas firmes a la altura de los hombros.</p>
+              </div>
+              <div class="pose-box pose-final">
+                <span class="pose-tag">Posición Final</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición final: codos flexionados acercando el pecho suavemente hacia la pared">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <rect x="166" y="16" width="16" height="134" class="svg-chair"/>
+                  <!-- Persona más inclinada -->
+                  <circle cx="122" cy="44" r="13" class="svg-skin"/>
+                  <path d="M108 42 C110 26, 136 28, 134 44 Z" class="svg-hair"/>
+                  <path d="M112 56 L128 58 L108 100 L92 98 Z" class="svg-shirt"/>
+                  <line x1="100" y1="99" x2="72" y2="148" class="svg-line"/>
+                  <line x1="72" y1="148" x2="84" y2="148" class="svg-line"/>
+                  <!-- Codos doblados hacia pared -->
+                  <path d="M124 66 L142 80 L164 66" class="svg-line"/>
+                  <!-- Flecha empuje -->
+                  <line x1="146" y1="44" x2="128" y2="44" class="svg-arrow"/>
+                  <polygon points="154,44 143,39 143,49" class="svg-arrow-head"/>
+                </svg>
+                <p class="pose-caption">Codos doblados acercando el pecho a la pared, cuerpo recto como una tabla suave.</p>
+              </div>
+            </div>
+
+            <ol class="steps-list">
+              <li>🧱 <strong>1. Busca una pared despejada:</strong> Ponte de pie mirando la pared, con los pies separados y talones apoyados.</li>
+              <li>👐 <strong>2. Apoya las palmas:</strong> Coloca las manos algo más abiertas que los hombros y a la altura del pecho.</li>
+              <li>↘️ <strong>3. Acércate despacio:</strong> Toma aire mientras doblas los codos hacia abajo-atrás hasta acercar la nariz cerca de la pared.</li>
+              <li>↖️ <strong>4. Empuja firme:</strong> Suelta el aire empujando la pared con las palmas hasta estirar los brazos sin bloquear codos.</li>
+            </ol>
+
+            <div class="variants-pair">
+              <div class="variant-box regression">
+                <span class="variant-title">🌸 Variante más fácil (Regresión)</span>
+                Acércate medio paso más a la pared (menos inclinación) y haz un recorrido más corto hasta que tus muñecas y hombros estén cómodos.
+              </div>
+              <div class="variant-box progression">
+                <span class="variant-title">💪 Variante más difícil (Progresión)</span>
+                Aléjate medio paso más de la pared o realiza el empuje apoyada sobre la encimera firme de la cocina (mayor inclinación corporal).
+              </div>
+            </div>
+
+            <div class="dosage-bar" data-ex-dosage="4">
+              <span><strong>Dosis actual:</strong> 1–2 series × 8–10 repeticiones</span>
+              <span><strong>Ritmo:</strong> Baja en 3 s, empuja firme · Descanso 90 s</span>
+            </div>
+          </article>
+
+          <!-- EJERCICIO 5: Elevación de talones con apoyo -->
+          <article class="exercise-card" data-category="lower">
+            <div class="exercise-head">
+              <div>
+                <span class="chip" data-tone="mint">Gemelos y Tobillos</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">5. Elevación de talones con apoyo en silla</h3>
+                <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">Mejora la propulsión al caminar, protege los tobillos y favorece la circulación de las piernas.</p>
+              </div>
+            </div>
+
+            <div class="pose-pair">
+              <div class="pose-box">
+                <span class="pose-tag">Posición Inicial</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición inicial: de pie detrás del respaldo de una silla con ambos talones apoyados">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <!-- Respaldo silla -->
+                  <rect x="136" y="72" width="8" height="78" class="svg-chair"/>
+                  <rect x="136" y="106" width="44" height="7" class="svg-chair"/>
+                  <rect x="174" y="113" width="6" height="37" class="svg-chair"/>
+                  <!-- Persona de pie -->
+                  <circle cx="88" cy="34" r="13" class="svg-skin"/>
+                  <path d="M74 32 C76 16, 102 18, 100 34 Z" class="svg-hair"/>
+                  <path d="M80 48 L96 48 L96 94 L80 94 Z" class="svg-shirt"/>
+                  <line x1="88" y1="94" x2="88" y2="148" class="svg-line"/>
+                  <line x1="88" y1="148" x2="104" y2="148" class="svg-line"/>
+                  <!-- Mano en respaldo -->
+                  <line x1="94" y1="58" x2="138" y2="74" class="svg-line"/>
+                </svg>
+                <p class="pose-caption">De pie erguida detrás del respaldo de la silla, talones apoyados en el suelo.</p>
+              </div>
+              <div class="pose-box pose-final">
+                <span class="pose-tag">Posición Final</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición final: elevada sobre las puntas de los pies con talones despegados del suelo">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <rect x="136" y="72" width="8" height="78" class="svg-chair"/>
+                  <rect x="136" y="106" width="44" height="7" class="svg-chair"/>
+                  <rect x="174" y="113" width="6" height="37" class="svg-chair"/>
+                  <!-- Persona elevada -->
+                  <circle cx="88" cy="24" r="13" class="svg-skin"/>
+                  <path d="M74 22 C76 6, 102 8, 100 24 Z" class="svg-hair"/>
+                  <path d="M80 38 L96 38 L96 84 L80 84 Z" class="svg-shirt"/>
+                  <line x1="88" y1="84" x2="88" y2="134" class="svg-line"/>
+                  <line x1="88" y1="134" x2="104" y2="148" class="svg-line"/>
+                  <line x1="94" y1="48" x2="138" y2="74" class="svg-line"/>
+                  <!-- Flecha talones -->
+                  <line x1="62" y1="146" x2="62" y2="122" class="svg-arrow"/>
+                  <polygon points="62,114 57,124 67,124" class="svg-arrow-head"/>
+                </svg>
+                <p class="pose-caption">Elevada suavemente de puntillas, manteniendo 2 segundos antes de bajar despacio.</p>
+              </div>
+            </div>
+
+            <ol class="steps-list">
+              <li>🪑 <strong>1. Toma apoyo seguro:</strong> Colócate detrás del respaldo de una silla firme y apoya tus dedos con suavidad.</li>
+              <li>⬆️ <strong>2. Sube de puntillas:</strong> Suelta el aire mientras despegas ambos talones del suelo todo lo que te resulte cómodo.</li>
+              <li>⏱️ <strong>3. Sostén arriba:</strong> Mantén 2 segundos notando el trabajo en las pantorrillas (gemelos).</li>
+              <li>⬇️ <strong>4. Baja controlado:</strong> Desciende los talones muy despacio sin golpear el suelo.</li>
+            </ol>
+
+            <div class="variants-pair">
+              <div class="variant-box regression">
+                <span class="variant-title">🌸 Variante más fácil (Regresión)</span>
+                Hazlo sentada en la silla levantando los talones del suelo, o de pie subiendo solo la mitad del recorrido con ambas manos bien apoyadas.
+              </div>
+              <div class="variant-box progression">
+                <span class="variant-title">💪 Variante más difícil (Progresión)</span>
+                Baja en 3 segundos sin que el talón llegue a tocar del todo el suelo entre repeticiones, o prueba a subir cargando un poco más de peso en una pierna cada vez.
+              </div>
+            </div>
+
+            <div class="dosage-bar" data-ex-dosage="5">
+              <span><strong>Dosis actual:</strong> 1–2 series × 10–12 repeticiones</span>
+              <span><strong>Ritmo:</strong> Pausa 2 s arriba · Descanso 60–90 s</span>
+            </div>
+          </article>
+
+          <!-- EJERCICIO 6: Equilibrio unipodal asistido -->
+          <article class="exercise-card" data-category="balance">
+            <div class="exercise-head">
+              <div>
+                <span class="chip" data-tone="lavender">Equilibrio y Prevención de Caídas</span>
+                <h3 class="subhead" style="margin-top: var(--space-xs);">6. Equilibrio unipodal asistido</h3>
+                <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">Entrena los reflejos de cadera y tobillo para sentirte estable al vestirte, girar o caminar.</p>
+              </div>
+            </div>
+
+            <div class="pose-pair">
+              <div class="pose-box">
+                <span class="pose-tag">Posición Inicial</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición inicial: de pie al lado del respaldo de una silla con ambos pies en el suelo">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <rect x="40" y="72" width="8" height="78" class="svg-chair"/>
+                  <rect x="14" y="106" width="34" height="7" class="svg-chair"/>
+                  <!-- Persona de frente con dos pies -->
+                  <circle cx="110" cy="34" r="13" class="svg-skin"/>
+                  <path d="M96 32 C98 16, 124 18, 122 34 Z" class="svg-hair"/>
+                  <path d="M98 48 L122 48 L122 92 L98 92 Z" class="svg-shirt"/>
+                  <line x1="103" y1="92" x2="103" y2="148" class="svg-line"/>
+                  <line x1="117" y1="92" x2="117" y2="148" class="svg-line"/>
+                  <line x1="98" y1="56" x2="46" y2="74" class="svg-line"/>
+                  <line x1="122" y1="56" x2="132" y2="86" class="svg-line"/>
+                </svg>
+                <p class="pose-caption">De pie junto a una silla o encimera firme, mirada al frente y dos pies apoyados.</p>
+              </div>
+              <div class="pose-box pose-final">
+                <span class="pose-tag">Posición Final</span>
+                <svg class="pose-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición final: apoyada sobre una sola pierna manteniendo la otra suavemente elevada">
+                  <line x1="18" y1="150" x2="202" y2="150" class="svg-floor"/>
+                  <rect x="40" y="72" width="8" height="78" class="svg-chair"/>
+                  <rect x="14" y="106" width="34" height="7" class="svg-chair"/>
+                  <circle cx="106" cy="34" r="13" class="svg-skin"/>
+                  <path d="M92 32 C94 16, 120 18, 118 34 Z" class="svg-hair"/>
+                  <path d="M94 48 L118 48 L118 92 L94 92 Z" class="svg-shirt"/>
+                  <!-- Pierna de apoyo firme -->
+                  <line x1="103" y1="92" x2="103" y2="148" class="svg-line"/>
+                  <!-- Pierna doblada elevada -->
+                  <path d="M116 92 L134 114 L126 130" class="svg-line"/>
+                  <line x1="94" y1="56" x2="46" y2="74" class="svg-line"/>
+                  <line x1="118" y1="56" x2="134" y2="74" class="svg-line"/>
+                  <!-- Flecha elevación pie -->
+                  <line x1="148" y1="142" x2="148" y2="122" class="svg-arrow"/>
+                  <polygon points="148,114 143,124 153,124" class="svg-arrow-head"/>
+                </svg>
+                <p class="pose-caption">Sosteniéndote sobre una pierna, con la otra elevada apenas unos centímetros.</p>
+              </div>
+            </div>
+
+            <ol class="steps-list">
+              <li>👀 <strong>1. Mira un punto fijo:</strong> Ponte de pie al lado de una silla firme o encimera y fija la vista en un punto delante de ti.</li>
+              <li>🖐️ <strong>2. Mano ligera de seguridad:</strong> Apoya una mano sobre el respaldo (sin apretar ni cargar todo el peso en ella).</li>
+              <li>🦵 <strong>3. Despega un pie:</strong> Pasa el peso a una pierna y levanta el otro pie apenas 3–5 cm del suelo.</li>
+              <li>⏱️ <strong>4. Cuenta y cambia:</strong> Mantén entre 10 y 20 segundos respirando con calma y repite con la otra pierna.</li>
+            </ol>
+
+            <div class="variants-pair">
+              <div class="variant-box regression">
+                <span class="variant-title">🌸 Variante más fácil (Regresión)</span>
+                Coloca un pie ligeramente por delante del otro (posición en tándem, con las dos puntas tocando el suelo) o apoya solo la punta del pie elevado como un "freno suave".
+              </div>
+              <div class="variant-box progression">
+                <span class="variant-title">💪 Variante más difícil (Progresión)</span>
+                Deja solo un dedo tocando el respaldo o intenta separar la mano 2 cm por encima de la silla durante 5 segundos manteniendo la silla siempre a tu alcance.
+              </div>
+            </div>
+
+            <div class="dosage-bar" data-ex-dosage="6">
+              <span><strong>Dosis actual:</strong> 2 series × 10–15 s por pierna</span>
+              <span><strong>Ritmo:</strong> Respiración tranquila · Descanso 45–60 s</span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 4. ESCALA DE PERCEPCIÓN DEL ESFUERZO (RPE / BORG CR10) -->
+      <section id="esfuerzo" class="section-block" aria-labelledby="heading-esfuerzo">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Autocontrol Seguro · Escala Borg CR10</span>
+            <h2 id="heading-esfuerzo" class="section-title">¿Cómo medir tu esfuerzo? Escala RPE del 1 al 10</h2>
+            <p class="lede">
+              Tu cuerpo es tu mejor termómetro. No hace falta llegar al agotamiento: para combatir la sarcopenia, el punto óptimo está entre <strong>Moderado (5–6)</strong> al empezar y <strong>Algo duro (7)</strong> a partir de la Fase 3. Toca cada tarjeta para ver su consejo práctico.
+            </p>
+          </div>
+        </div>
+
+        <div class="rpe-grid" role="group" aria-label="Niveles de esfuerzo percibido RPE 1 a 10">
+          <button type="button" class="rpe-card" data-zone="easy" aria-pressed="false" onclick="selectRpeGuide('1-2', this)">
+            <div class="rpe-head"><span class="rpe-emoji">😴</span> <span>1–2 · Muy suave</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Paseo tranquilo / Descanso. Casi sin notar trabajo muscular.</p>
+          </button>
+
+          <button type="button" class="rpe-card" data-zone="easy" aria-pressed="false" onclick="selectRpeGuide('3-4', this)">
+            <div class="rpe-head"><span class="rpe-emoji">🙂</span> <span>3–4 · Suave</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Esfuerzo ligero, puedes hablar con total naturalidad sin esfuerzo.</p>
+          </button>
+
+          <button type="button" class="rpe-card" data-zone="start" aria-pressed="true" onclick="selectRpeGuide('5-6', this)">
+            <div class="rpe-head"><span class="rpe-emoji">😀</span> <span>5–6 · Moderado</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Sientes el trabajo muscular pero cómodo, ideal para empezar (Fases 1–2).</p>
+          </button>
+
+          <button type="button" class="rpe-card" data-zone="ideal" aria-pressed="false" onclick="selectRpeGuide('7', this)">
+            <div class="rpe-head"><span class="rpe-emoji">😅</span> <span>7 · Algo duro</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Zona de trabajo ideal para combatir la sarcopenia, respiración algo más rápida.</p>
+          </button>
+
+          <button type="button" class="rpe-card" data-zone="hard" aria-pressed="false" onclick="selectRpeGuide('8', this)">
+            <div class="rpe-head"><span class="rpe-emoji">😤</span> <span>8 · Duro</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Cuesta hablar, requiere concentración intensa.</p>
+          </button>
+
+          <button type="button" class="rpe-card" data-zone="hard" aria-pressed="false" onclick="selectRpeGuide('9', this)">
+            <div class="rpe-head"><span class="rpe-emoji">😫</span> <span>9 · Muy duro</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Cerca del límite. Demasiado exigente para esta etapa.</p>
+          </button>
+
+          <button type="button" class="rpe-card" data-zone="stop" aria-pressed="false" onclick="selectRpeGuide('10', this)">
+            <div class="rpe-head"><span class="rpe-emoji">🛑</span> <span>10 · Esfuerzo máximo</span></div>
+            <p style="margin: 0; font-size: 0.92rem;">Detenerse de inmediato y descansar.</p>
+          </button>
+        </div>
+
+        <div id="rpe-detail-banner" class="rpe-detail-banner" aria-live="polite">
+          <strong>😀 Nivel 5–6 (Moderado) — Tu punto de partida ideal:</strong> Notarás los músculos calentarse y trabajar con firmeza en las últimas repeticiones, pero manteniendo el control y pudiendo conversar con frases cortas. Es el nivel perfecto para tus Semanas 1 a 8.
+        </div>
+
+        <div class="sensations-guide-grid">
+          <article class="status-card" data-status="mint">
+            <h3 class="subhead">¿Cómo debes sentirte DURANTE el ejercicio?</h3>
+            <ul style="margin: var(--space-xs) 0 0; padding-left: 1.2rem;">
+              <li><strong>Sensación positiva:</strong> Calor agradable en el músculo trabajado, tensión controlada o un leve temblor muscular al acabar la serie.</li>
+              <li><strong>Prueba del habla:</strong> Debes poder decir frases cortas (si no puedes decir ni una palabra, baja la intensidad).</li>
+              <li><strong>Cuándo parar o suavizar:</strong> Dolor agudo/punzante en rodillas, cadera u hombros, mareo o falta de aire excesiva. En ese caso, descansa o pasa a la <em>variante más fácil</em>.</li>
+            </ul>
+          </article>
+
+          <article class="status-card" data-status="peach">
+            <h3 class="subhead">¿Cómo debes sentirte DESPUÉS (24–48 h)?</h3>
+            <ul style="margin: var(--space-xs) 0 0; padding-left: 1.2rem;">
+              <li><strong>Sensación esperada:</strong> Ligero cansancio muscular ("agujetas suaves") que te permite caminar y hacer tu vida normal.</li>
+              <li><strong>Señal de exceso:</strong> Si al día siguiente te cuesta levantarte de la silla más de lo habitual o el cansancio dura más de 48 horas, reduce 1 serie o usa la regresión en la siguiente sesión.</li>
+              <li><strong>Regla de oro:</strong> Los días entre sesiones (lunes/miércoles/viernes en Fases 1–2; martes/jueves/fin de semana en Fases 3–4) son cuando el músculo se repara y crece.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. DIARIO INTERACTIVO Y PROGRESO -->
+      <section id="diario" class="section-block" aria-labelledby="heading-diario">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Seguimiento Personalizado · Guardado Automático</span>
+            <h2 id="heading-diario" class="section-title">Mi Diario Interactivo de 16 Semanas y Sensaciones</h2>
+            <p class="lede">
+              Marca cada sesión exactamente en los días que corresponden a tu fase: <strong>Martes y Jueves</strong> en las Semanas 1–8; <strong>Lunes, Miércoles y Viernes</strong> en las Semanas 9–16. Elige cómo te sentiste y recibe tu mensaje de ánimo.
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn-secondary" onclick="exportDiaryCsv()">
+              <i data-lucide="download" width="18" height="18" aria-hidden="true"></i> Exportar mi diario (CSV)
+            </button>
+            <button type="button" id="reset-diary-btn" class="btn-soft" onclick="handleResetDiary(this)">
+              <i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Reiniciar registro
+            </button>
+          </div>
+        </div>
+
+        <div class="diary-shell">
+          <!-- KPIs de cumplimiento -->
+          <div class="diary-stats-row">
+            <div class="status-card" data-status="mint">
+              <span class="stat-label">Sesiones Completadas</span>
+              <span id="stat-completed" class="stat-value">0 / 40</span>
+              <p id="stat-completed-note" class="stat-note">Empieza marcando tu primera sesión</p>
+            </div>
+            <div class="status-card" data-status="lavender">
+              <span class="stat-label">Cumplimiento Global</span>
+              <span id="stat-adherence" class="stat-value">0 %</span>
+              <p id="stat-partial-note" class="stat-note">Incluye sesiones completadas y parciales</p>
+            </div>
+            <div class="status-card" data-status="peach">
+              <span class="stat-label">Esfuerzo Medio (RPE)</span>
+              <span id="stat-avg-rpe" class="stat-value">—</span>
+              <p id="stat-rpe-note" class="stat-note">Objetivo saludable: entre 5 y 7</p>
+            </div>
+            <div class="status-card" data-status="rose">
+              <span class="stat-label">Semana Seleccionada</span>
+              <span id="stat-current-week" class="stat-value">Semana 1</span>
+              <p id="stat-week-days" class="stat-note">Martes y Jueves</p>
+            </div>
+          </div>
+
+          <!-- Mapa selector de las 16 semanas -->
+          <div class="week-selector-panel">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <h3 class="subhead">Selecciona una semana para registrar o revisar:</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: 0.85rem; color: var(--on-surface-variant);">
+                <span><span class="day-dot" data-state="completed"></span> Completada</span>
+                <span><span class="day-dot" data-state="partial"></span> Parcial</span>
+                <span><span class="day-dot" data-state="missed"></span> Descanso / No hecha</span>
+                <span><span class="day-dot"></span> Pendiente</span>
+              </div>
+            </div>
+            <div id="week-selector-container" class="phase-weeks-row"></div>
+          </div>
+
+          <!-- Cabecera de la semana activa -->
+          <div id="active-week-header" class="active-week-header"></div>
+
+          <!-- Tarjetas exactas de los días de esa semana -->
+          <div id="days-log-grid" class="days-log-grid"></div>
+
+          <!-- Gráfico SVG de evolución -->
+          <div class="chart-panel">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <div>
+                <h3 class="subhead">Evolución semanal del esfuerzo percibido (RPE) y cumplimiento</h3>
+                <p style="margin: 2px 0 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                  La franja verde suave marca la zona terapéutica óptima (RPE 5–7) para fortalecer tu musculatura de forma segura.
+                </p>
+              </div>
+            </div>
+            <div id="rpe-chart-container" class="chart-container"></div>
+          </div>
+
+          <!-- Historial cronológico -->
+          <div class="history-panel">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+              <div>
+                <h3 class="subhead">Historial visual de sensaciones registradas</h3>
+                <p style="margin: 2px 0 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                  Aquí aparecen ordenadas todas las sesiones que vayas guardando con tu esfuerzo sentido y tus notas.
+                </p>
+              </div>
+              <div class="filter-group" role="group" aria-label="Filtrar historial de sesiones">
+                <button type="button" class="filter-pill" data-hfilter="all" aria-pressed="true" onclick="setHistoryFilter('all', this)">Todas</button>
+                <button type="button" class="filter-pill" data-hfilter="completed" aria-pressed="false" onclick="setHistoryFilter('completed', this)">✅ Completadas</button>
+                <button type="button" class="filter-pill" data-hfilter="partial" aria-pressed="false" onclick="setHistoryFilter('partial', this)">🌸 Parciales</button>
+                <button type="button" class="filter-pill" data-hfilter="missed" aria-pressed="false" onclick="setHistoryFilter('missed', this)">💖 Descanso</button>
+              </div>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. NUTRICIÓN Y HÁBITOS COMPLEMENTARIOS -->
+      <section id="nutricion" class="section-block" aria-labelledby="heading-nutricion">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Sinergia Nutricional y Estilo de Vida</span>
+            <h2 id="heading-nutricion" class="section-title">Cuidados que multiplican el efecto de tus entrenamientos</h2>
+            <p class="lede">
+              En mujeres posmenopáusicas, combinar el entrenamiento de fuerza con una nutrición adecuada potencia la síntesis muscular, protege el hueso y mejora tu vitalidad diaria.
+            </p>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card mint">
+            <h3 class="subhead">🥚 Proteína en cada comida</h3>
+            <p style="margin: var(--space-sm) 0 0;">
+              Para <strong>70 kg</strong>, procura alcanzar entre <strong>56 y 84 g de proteína al día</strong> (0,8 a 1,2 g/kg), repartidos en desayuno, almuerzo y cena (huevo, pescado, yogur natural, legumbres, pollo o queso fresco). Es especialmente útil tras entrenar.
+            </p>
+          </article>
+
+          <article class="pillar-card peach">
+            <h3 class="subhead">☀️ Vitamina D y Calcio</h3>
+            <p style="margin: var(--space-sm) 0 0;">
+              Tras la menopausia es frecuente tener niveles bajos de vitamina D. La guía clínica europea (ESCEO) sugiere revisar con tu médico un aporte de <strong>800–1.000 UI/día de vitamina D</strong> y asegurar <strong>1.000 mg/día de calcio</strong> en la dieta.
+            </p>
+          </article>
+
+          <article class="pillar-card lavender">
+            <h3 class="subhead">🫒 Dieta Mediterránea y Omega-3</h3>
+            <p style="margin: var(--space-sm) 0 0;">
+              Aceite de oliva virgen extra, pescado azul (sardina, caballa, salmón), nueces y verduras frescas aportan ácidos grasos omega-3 y antioxidantes que frenan la inflamación y ayudan al músculo a responder mejor al ejercicio.
+            </p>
+          </article>
+
+          <article class="pillar-card rose">
+            <h3 class="subhead">🚶‍♀️ Paseo suave y descanso</h3>
+            <p style="margin: var(--space-sm) 0 0;">
+              En los días sin ejercicios de fuerza, un paseo agradable de 20–30 minutos a ritmo cómodo y dormir 7–8 horas completan la recuperación muscular sin fatigar tus articulaciones.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- FUENTES -->
+      <footer class="footer-sources">
+        <p style="margin: 0;">
+          <strong>Base científica de esta guía personalizada:</strong> Criterios diagnósticos EWGSOP2/AWGS y fisiopatología hormonal de la sarcopenia posmenopáusica (Hosoi et al., <em>Reproductive Medicine and Biology</em>, 2024); manejo nutricional, vitamina D y ejercicio en mujeres posmenopáusicas (Buckinx &amp; Aubertin-Leheudre, <em>Clinical Interventions in Aging</em>); prescripción práctica de ejercicio de resistencia en sarcopenia (Hurst et al., <em>Age and Ageing</em>, 2022); y eficacia del entrenamiento de fuerza de más de 10 semanas en mayores de 70 años con sarcopenia (Peng et al., <em>Geriatric Nursing</em>, 2024).
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // DATOS DEL PROGRAMA DE 16 SEMANAS (CONSISTENCIA ESTRICTA DE DÍAS POR FASE)
+    // =========================================================================
+    const PHASES = [
+      {
+        id: 1,
+        name: `Adaptación Anatómica`,
+        weeks: [1, 2, 3, 4],
+        days: [`Martes`, `Jueves`],
+        daysLabel: `Martes y Jueves (2 días/semana)`,
+        dosageText: `1–2 series × 8–10 reps · Ritmo suave · Descanso 90 s`,
+        rpeTarget: `RPE objetivo: 4–5 (Suave a Moderado)`,
+        tone: `mint`
+      },
+      {
+        id: 2,
+        name: `Fuerza-Resistencia e Hipertrofia Funcional`,
+        weeks: [5, 6, 7, 8],
+        days: [`Martes`, `Jueves`],
+        daysLabel: `Martes y Jueves (2 días/semana)`,
+        dosageText: `2–3 series × 10–12 reps · Banda suave-media · Descanso 90 s`,
+        rpeTarget: `RPE objetivo: 5–6 (Moderado)`,
+        tone: `rose`
+      },
+      {
+        id: 3,
+        name: `Fuerza Máxima Relativa y Potencia Funcional`,
+        weeks: [9, 10, 11, 12],
+        days: [`Lunes`, `Miércoles`, `Viernes`],
+        daysLabel: `Lunes, Miércoles y Viernes (3 días/semana)`,
+        dosageText: `2–3 series × 8–10 reps · Subida ágil, bajada 3 s · Descanso 90–120 s`,
+        rpeTarget: `RPE objetivo: 6–7 (Algo duro — zona ideal)`,
+        tone: `lavender`
+      },
+      {
+        id: 4,
+        name: `Mantenimiento y Autonomía Avanzada`,
+        weeks: [13, 14, 15, 16],
+        days: [`Lunes`, `Miércoles`, `Viernes`],
+        daysLabel: `Lunes, Miércoles y Viernes (3 días/semana)`,
+        dosageText: `3 series × 8–12 reps · Variantes progresivas · Descanso 90 s`,
+        rpeTarget: `RPE objetivo: 6–7 (Algo duro — sostenible)`,
+        tone: `peach`
+      }
+    ];
+
+    const RPE_LEVELS = [
+      { value: `1-2`, num: 1.5, emoji: `😴`, label: `1–2 Muy suave`, desc: `Paseo tranquilo / Descanso` },
+      { value: `3-4`, num: 3.5, emoji: `🙂`, label: `3–4 Suave`, desc: `Esfuerzo ligero, puedes hablar sin esfuerzo` },
+      { value: `5-6`, num: 5.5, emoji: `😀`, label: `5–6 Moderado`, desc: `Sientes el trabajo muscular pero cómodo, ideal para empezar` },
+      { value: `7`, num: 7, emoji: `😅`, label: `7 Algo duro`, desc: `Zona de trabajo ideal para combatir la sarcopenia, respiración algo más rápida` },
+      { value: `8`, num: 8, emoji: `😤`, label: `8 Duro`, desc: `Cuesta hablar, requiere concentración` },
+      { value: `9`, num: 9, emoji: `😫`, label: `9 Muy duro`, desc: `Cerca del límite` },
+      { value: `10`, num: 10, emoji: `🛑`, label: `10 Máximo`, desc: `Detenerse` }
+    ];
+
+    const RPE_GUIDES = {
+      '1-2': `<strong>😴 Nivel 1–2 (Muy suave):</strong> Es un esfuerzo muy ligero, similar a estar descansando o paseando sin prisa. Útil en el calentamiento o en días de recuperación activa, pero insuficiente por sí solo para recuperar músculo en la sarcopenia.`,
+      '3-4': `<strong>🙂 Nivel 3–4 (Suave):</strong> Puedes hablar sin ningún esfuerzo y notas una activación suave. Bueno para tus primeros días de la Semana 1 si llevas mucho tiempo sedentaria, o cuando elijas la variante más fácil.`,
+      '5-6': `<strong>😀 Nivel 5–6 (Moderado) — Tu punto de partida ideal:</strong> Notarás los músculos calentarse y trabajar con firmeza en las últimas repeticiones, pero manteniendo el control y pudiendo conversar con frases cortas. Es el nivel perfecto para tus Semanas 1 a 8.`,
+      '7': `<strong>😅 Nivel 7 (Algo duro) — Zona estrella contra la sarcopenia:</strong> Tu respiración es algo más rápida, sientes que las últimas 2 repeticiones requieren atención y los músculos trabajan de verdad. Ideal en Fases 3 y 4 para estimular fuerza y potencia.`,
+      '8': `<strong>😤 Nivel 8 (Duro):</strong> Cuesta hablar mientras haces el ejercicio y exige mucha concentración. Para tu edad y etapa, no es necesario llegar aquí habitualmente; si lo sientes en varias series, descansa un poco más o suaviza la variante.`,
+      '9': `<strong>😫 Nivel 9 (Muy duro):</strong> Estás muy cerca de tu límite y puede alterarse la técnica. Reduce la carga o pasa a la variante más fácil (Regresión) de inmediato en la siguiente serie.`,
+      '10': `<strong>🛑 Nivel 10 (Esfuerzo máximo):</strong> Detente inmediatamente, siéntate con calma, respira profundo y bebe agua. Nunca busques este nivel.`
+    };
+
+    const MOTIVATION_MESSAGES = {
+      completed: `¡Excelente trabajo, A.E.A.! Tus músculos se están fortaleciendo cada día más 💪✨`,
+      partial: `¡Buen intento! Cada movimiento cuenta para tu salud y autonomía 🌸`,
+      missed: `No te preocupes. Lo importante es no rendirse; el descanso también apoya la recuperación 💖`
+    };
+
+    const QUICK_FEELINGS = [
+      `Me sentí con energía`,
+      `Usé la variante más fácil`,
+      `Muy estable y segura`,
+      `Un poco cansada al final`,
+      `Me costó menos que la semana pasada`
+    ];
+
+    const EXERCISE_DOSAGES = {
+      '1': [
+        `1–2 series × 8–10 repeticiones · Subida suave, bajada en 3 s · Descanso 90 s`,
+        `1–2 series × 8–10 repeticiones · Pausa 2 s arriba · Descanso 90 s`,
+        `1–2 series × 8–10 repeticiones · Banda muy suave · Descanso 90 s`,
+        `1–2 series × 8–10 repeticiones · A un paso corto de la pared · Descanso 90 s`,
+        `1–2 series × 10–12 repeticiones · Pausa 2 s arriba · Descanso 60–90 s`,
+        `2 series × 10–15 s por pierna · Mano apoyada suave · Descanso 45–60 s`
+      ],
+      '2': [
+        `2–3 series × 10–12 repeticiones · Controla sin dejarte caer · Descanso 90 s`,
+        `2–3 series × 10–12 repeticiones · Pausa 3 s arriba · Descanso 90 s`,
+        `2–3 series × 10–12 repeticiones · Banda tensión suave-media · Descanso 90 s`,
+        `2–3 series × 10–12 repeticiones · Un paso normal de la pared · Descanso 90 s`,
+        `2–3 series × 12–15 repeticiones · Subida firme · Descanso 60 s`,
+        `2–3 series × 15–20 s por pierna · Apoyo ligero de dedos · Descanso 45 s`
+      ],
+      '3': [
+        `2–3 series × 8–10 repeticiones · Levántate ágil (1 s), baja en 3 s · Descanso 90–120 s`,
+        `3 series × 10–12 repeticiones · Con cojín/banda entre rodillas · Descanso 90 s`,
+        `3 series × 8–10 repeticiones · Tira ágil atrás, vuelve en 3 s · Descanso 90 s`,
+        `3 series × 8–10 repeticiones · Empuje ágil (o en encimera firme) · Descanso 90 s`,
+        `3 series × 12–15 repeticiones · Subida ágil, bajada lenta · Descanso 60 s`,
+        `3 series × 20 s por pierna · Despega un dedo del respaldo · Descanso 45 s`
+      ],
+      '4': [
+        `3 series × 10–12 repeticiones · Solo roza la silla o usa peso ligero · Descanso 90 s`,
+        `3 series × 12 repeticiones · Pausa 5 s arriba · Descanso 90 s`,
+        `3 series × 10–12 repeticiones · Banda media, pausa 2 s atrás · Descanso 90 s`,
+        `3 series × 10–12 repeticiones · Paso largo o encimera · Descanso 90 s`,
+        `3 series × 15 repeticiones · Sin tocar talón en el suelo entre reps · Descanso 60 s`,
+        `3 series × 20–30 s por pierna · Mano a 2 cm del respaldo · Descanso 45 s`
+      ]
+    };
+
+    // Estado de la aplicación
+    let appState = {
+      selectedWeek: 1,
+      historyFilter: `all`,
+      logs: {}
+    };
+
+    function getPhaseForWeek(weekNum) {
+      return PHASES.find(function (p) { return p.weeks.includes(weekNum); }) || PHASES[0];
+    }
+
+    function getSessionKey(weekNum, dayName) {
+      return `w${weekNum}_${dayName}`;
+    }
+
+    function getTotalPlannedSessions() {
+      return PHASES.reduce(function (sum, p) {
+        return sum + (p.weeks.length * p.days.length);
+      }, 0);
+    }
+
+    // =========================================================================
+    // CONTROLES DE EJERCICIOS Y ESCALA RPE
+    // =========================================================================
+    function filterExercises(category, btnEl) {
+      const pills = document.querySelectorAll('.filter-pill[data-cat]');
+      pills.forEach(function (pill) {
+        pill.setAttribute('aria-pressed', pill === btnEl ? 'true' : 'false');
+      });
+      const cards = document.querySelectorAll('#exercise-grid .exercise-card');
+      cards.forEach(function (card) {
+        const match = category === 'all' || card.getAttribute('data-category') === category;
+        card.hidden = !match;
+      });
+    }
+
+    function updateExerciseDosage(phaseId) {
+      const list = EXERCISE_DOSAGES[String(phaseId)] || EXERCISE_DOSAGES['1'];
+      list.forEach(function (text, idx) {
+        const bar = document.querySelector(`[data-ex-dosage="${idx + 1}"]`);
+        if (!bar) return;
+        const parts = text.split('·');
+        const first = parts[0] ? parts[0].trim() : text;
+        const rest = parts.slice(1).join('·').trim();
+        bar.innerHTML = `<span><strong>Dosis Fase ${phaseId}:</strong> ${first}</span><span>${rest}</span>`;
+      });
+    }
+
+    function selectRpeGuide(levelKey, btnEl) {
+      const buttons = document.querySelectorAll('.rpe-card');
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn === btnEl ? 'true' : 'false');
+      });
+      const banner = document.getElementById('rpe-detail-banner');
+      if (banner && RPE_GUIDES[levelKey]) {
+        banner.innerHTML = RPE_GUIDES[levelKey];
+      }
+    }
+
+    function jumpToPhaseInDiary(phaseId) {
+      const phase = PHASES.find(function (p) { return p.id === phaseId; });
+      if (!phase) return;
+      selectWeek(phase.weeks[0]);
+      const diaryEl = document.getElementById('diario');
+      if (diaryEl) diaryEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // DIARIO INTERACTIVO Y PERSISTENCIA
+    // =========================================================================
+    function selectWeek(weekNum) {
+      appState.selectedWeek = weekNum;
+      renderDiary();
+      persistState();
+    }
+
+    function setDayStatus(weekNum, dayName, status) {
+      const key = getSessionKey(weekNum, dayName);
+      const current = appState.logs[key] || { status: '', rpe: '', notes: '', updatedAt: '' };
+      current.status = status;
+      current.updatedAt = new Date().toISOString();
+      appState.logs[key] = current;
+      renderDiary();
+      persistState();
+    }
+
+    function setDayRpe(weekNum, dayName, rpeVal) {
+      const key = getSessionKey(weekNum, dayName);
+      const current = appState.logs[key] || { status: '', rpe: '', notes: '', updatedAt: '' };
+      current.rpe = rpeVal;
+      if (!current.status) current.status = `completed`;
+      current.updatedAt = new Date().toISOString();
+      appState.logs[key] = current;
+      renderDiary();
+      persistState();
+    }
+
+    function updateDayNotes(weekNum, dayName, value) {
+      const key = getSessionKey(weekNum, dayName);
+      const current = appState.logs[key] || { status: '', rpe: '', notes: '', updatedAt: '' };
+      current.notes = value;
+      current.updatedAt = new Date().toISOString();
+      appState.logs[key] = current;
+      persistState();
+      renderHistoryList();
+    }
+
+    function appendQuickFeeling(weekNum, dayName, phrase) {
+      const key = getSessionKey(weekNum, dayName);
+      const current = appState.logs[key] || { status: '', rpe: '', notes: '', updatedAt: '' };
+      const existing = (current.notes || '').trim();
+      if (existing.indexOf(phrase) === -1) {
+        current.notes = existing ? `${existing}. ${phrase}` : phrase;
+        current.updatedAt = new Date().toISOString();
+        appState.logs[key] = current;
+        renderDiary();
+        persistState();
+      }
+    }
+
+    function setHistoryFilter(filterVal, btnEl) {
+      appState.historyFilter = filterVal;
+      const pills = document.querySelectorAll('.filter-pill[data-hfilter]');
+      pills.forEach(function (pill) {
+        pill.setAttribute('aria-pressed', pill === btnEl ? 'true' : 'false');
+      });
+      renderHistoryList();
+    }
+
+    function handleResetDiary(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.innerHTML = `<i data-lucide="alert-triangle" width="18" height="18" aria-hidden="true"></i> Pulsa de nuevo para confirmar`;
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Reiniciar registro`;
+            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+          }
+        }, 4500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i> Reiniciar registro`;
+      appState.logs = {};
+      appState.selectedWeek = 1;
+      renderDiary();
+      persistState();
+    }
+
+    function exportDiaryCsv() {
+      const rows = [`Semana,Fase,Dia,Estado,RPE,Notas`];
+      for (let w = 1; w <= 16; w++) {
+        const phase = getPhaseForWeek(w);
+        phase.days.forEach(function (day) {
+          const entry = appState.logs[getSessionKey(w, day)];
+          if (!entry || (!entry.status && !entry.rpe && !entry.notes)) return;
+          const statusLabel = entry.status === 'completed' ? `Completada`
+            : entry.status === 'partial' ? `Parcial`
+            : entry.status === 'missed' ? `No completada` : `Pendiente`;
+          const safeNotes = (entry.notes || '').replace(/"/g, '""');
+          rows.push(`${w},"${phase.name}","${day}","${statusLabel}","${entry.rpe || ''}","${safeNotes}"`);
+        });
+      }
+      const csv = rows.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'diario-sarcopenia-AEA.csv'
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DEL DIARIO, GRÁFICO Y ESTADÍSTICAS
+    // =========================================================================
+    function renderDiary() {
+      renderStats();
+      renderWeekSelector();
+      renderActiveWeekHeader();
+      renderDayCards();
+      renderRpeChart();
+      renderHistoryList();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderStats() {
+      const total = getTotalPlannedSessions();
+      let completed = 0;
+      let partial = 0;
+      let rpeSum = 0;
+      let rpeCount = 0;
+
+      for (let w = 1; w <= 16; w++) {
+        const phase = getPhaseForWeek(w);
+        phase.days.forEach(function (day) {
+          const entry = appState.logs[getSessionKey(w, day)];
+          if (!entry) return;
+          if (entry.status === 'completed') completed++;
+          if (entry.status === 'partial') partial++;
+          if (entry.rpe) {
+            const rpeObj = RPE_LEVELS.find(function (r) { return r.value === entry.rpe; });
+            if (rpeObj) {
+              rpeSum += rpeObj.num;
+              rpeCount++;
+            }
+          }
+        });
+      }
+
+      const adherence = Math.round(((completed + partial * 0.5) / total) * 100);
+      const currentPhase = getPhaseForWeek(appState.selectedWeek);
+
+      const elCompleted = document.getElementById('stat-completed');
+      const elCompletedNote = document.getElementById('stat-completed-note');
+      const elAdherence = document.getElementById('stat-adherence');
+      const elPartialNote = document.getElementById('stat-partial-note');
+      const elRpe = document.getElementById('stat-avg-rpe');
+      const elWeek = document.getElementById('stat-current-week');
+      const elWeekDays = document.getElementById('stat-week-days');
+
+      if (elCompleted) elCompleted.textContent = `${completed} / ${total}`;
+      if (elCompletedNote) {
+        elCompletedNote.textContent = completed === 0
+          ? `Empieza registrando tu primer ${currentPhase.days[0]}`
+          : `¡Llevas ${completed} ${completed === 1 ? 'sesión completa' : 'sesiones completas'}!`;
+      }
+      if (elAdherence) elAdherence.textContent = `${adherence} %`;
+      if (elPartialNote) {
+        elPartialNote.textContent = partial > 0
+          ? `Más ${partial} ${partial === 1 ? 'sesión parcial' : 'sesiones parciales'} sumadas`
+          : `Cada sesión cuenta para tu fuerza`;
+      }
+      if (elRpe) {
+        elRpe.textContent = rpeCount > 0 ? (rpeSum / rpeCount).toFixed(1).replace('.', ',') : `—`;
+      }
+      if (elWeek) elWeek.textContent = `Semana ${appState.selectedWeek}`;
+      if (elWeekDays) elWeekDays.textContent = currentPhase.days.join(` · `);
+    }
+
+    function renderWeekSelector() {
+      const container = document.getElementById('week-selector-container');
+      if (!container) return;
+
+      let html = ``;
+      PHASES.forEach(function (phase) {
+        html += `<div style="display: grid; gap: var(--space-xs); margin-bottom: var(--space-sm);">`;
+        html += `<div class="phase-weeks-label">`;
+        html += `<span class="chip" data-tone="${phase.tone}">Fase ${phase.id}: ${phase.name}</span>`;
+        html += `<span style="color: var(--on-surface-variant);">Días exactos: <strong>${phase.days.join(' y ')}</strong></span>`;
+        html += `</div>`;
+        html += `<div class="week-pills-grid">`;
+
+        phase.weeks.forEach(function (w) {
+          const isCurrent = w === appState.selectedWeek;
+          let dotsHtml = ``;
+          phase.days.forEach(function (day) {
+            const entry = appState.logs[getSessionKey(w, day)];
+            const st = entry && entry.status ? entry.status : `pending`;
+            const abbr = day.slice(0, 1);
+            dotsHtml += `<span class="day-dot" data-state="${st}" title="${day}: ${st}"></span><span style="font-size: 0.72rem; color: var(--on-surface-variant);">${abbr}</span>`;
+          });
+          html += `
+            <button type="button" class="week-btn" aria-current="${isCurrent ? 'true' : 'false'}" onclick="selectWeek(${w})">
+              <div class="week-btn-top">
+                <span>Semana ${w}</span>
+                <span style="font-size: 0.75rem; color: var(--on-surface-variant);">${phase.days.length}d</span>
+              </div>
+              <div class="day-dots">${dotsHtml}</div>
+            </button>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderActiveWeekHeader() {
+      const header = document.getElementById('active-week-header');
+      if (!header) return;
+      const w = appState.selectedWeek;
+      const phase = getPhaseForWeek(w);
+
+      header.innerHTML = `
+        <div>
+          <span class="chip" data-tone="${phase.tone}">Fase ${phase.id} · ${phase.name}</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Registro de la Semana ${w}: ${phase.daysLabel}</h3>
+          <p style="margin: 2px 0 0; color: var(--on-surface-variant); font-size: 0.94rem;">
+            ${phase.dosageText} · <strong>${phase.rpeTarget}</strong>
+          </p>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn-soft" ${w <= 1 ? 'disabled' : ''} onclick="selectWeek(${Math.max(1, w - 1)})">← Semana anterior</button>
+          <button type="button" class="btn-soft" ${w >= 16 ? 'disabled' : ''} onclick="selectWeek(${Math.min(16, w + 1)})">Siguiente semana →</button>
+        </div>
+      `;
+    }
+
+    function renderDayCards() {
+      const grid = document.getElementById('days-log-grid');
+      if (!grid) return;
+
+      const w = appState.selectedWeek;
+      const phase = getPhaseForWeek(w);
+      let html = ``;
+
+      phase.days.forEach(function (day, idx) {
+        const key = getSessionKey(w, day);
+        const entry = appState.logs[key] || { status: '', rpe: '', notes: '' };
+        const noteId = `notes-w${w}-${idx}`;
+
+        let rpeButtonsHtml = ``;
+        RPE_LEVELS.forEach(function (r) {
+          const pressed = entry.rpe === r.value;
+          rpeButtonsHtml += `
+            <button type="button" class="rpe-mini-btn" aria-pressed="${pressed ? 'true' : 'false'}" onclick="setDayRpe(${w}, '${day}', '${r.value}')" title="${r.desc}">
+              <span>${r.emoji}</span> <span>${r.value}</span>
+            </button>
+          `;
+        });
+
+        let feelingChipsHtml = ``;
+        QUICK_FEELINGS.forEach(function (phrase) {
+          feelingChipsHtml += `
+            <button type="button" class="quick-feeling-chip" onclick="appendQuickFeeling(${w}, '${day}', '${phrase}')">+ ${phrase}</button>
+          `;
+        });
+
+        const motivationHtml = entry.status && MOTIVATION_MESSAGES[entry.status]
+          ? `<div class="motivation-banner" data-type="${entry.status}" role="status">${MOTIVATION_MESSAGES[entry.status]}</div>`
+          : `<div class="motivation-banner">Marca cómo fue tu sesión del <strong>${day}</strong> para guardar tu progreso y recibir tu mensaje de ánimo.</div>`;
+
+        html += `
+          <article class="day-log-card">
+            <div class="day-card-title">
+              <h4 class="subhead">📅 ${day} · Semana ${w}</h4>
+              <span class="chip" data-tone="${phase.tone}">Sesión ${idx + 1} de ${phase.days.length}</span>
+            </div>
+
+            <div>
+              <span style="display: block; font-family: var(--font-label); font-weight: 700; font-size: 0.9rem; margin-bottom: var(--space-xs);">1. ¿Cómo completaste la sesión?</span>
+              <div class="status-btn-group" role="group" aria-label="Estado de la sesión de ${day}">
+                <button type="button" class="status-choice-btn" data-choice="completed" aria-pressed="${entry.status === 'completed' ? 'true' : 'false'}" onclick="setDayStatus(${w}, '${day}', 'completed')">✅ Completada</button>
+                <button type="button" class="status-choice-btn" data-choice="partial" aria-pressed="${entry.status === 'partial' ? 'true' : 'false'}" onclick="setDayStatus(${w}, '${day}', 'partial')">🌸 Parcial</button>
+                <button type="button" class="status-choice-btn" data-choice="missed" aria-pressed="${entry.status === 'missed' ? 'true' : 'false'}" onclick="setDayStatus(${w}, '${day}', 'missed')">💖 No completada</button>
+              </div>
+            </div>
+
+            <div>
+              <span style="display: block; font-family: var(--font-label); font-weight: 700; font-size: 0.9rem; margin-bottom: var(--space-xs);">2. ¿Qué esfuerzo sentiste (RPE 1–10)?</span>
+              <div class="rpe-picker-row" role="group" aria-label="Esfuerzo percibido del ${day}">
+                ${rpeButtonsHtml}
+              </div>
+            </div>
+
+            <div>
+              <label for="${noteId}" style="display: block; font-family: var(--font-label); font-weight: 700; font-size: 0.9rem; margin-bottom: var(--space-xs);">3. Mis sensaciones de hoy (opcional):</label>
+              <div class="quick-feelings-row" style="margin-bottom: var(--space-xs);">
+                ${feelingChipsHtml}
+              </div>
+              <textarea id="${noteId}" class="notes-textarea" placeholder="Ej.: Me sentí más ágil en las sentadillas con silla..." oninput="updateDayNotes(${w}, '${day}', this.value)">${escapeHtml(entry.notes || '')}</textarea>
+            </div>
+
+            ${motivationHtml}
+          </article>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function renderRpeChart() {
+      const container = document.getElementById('rpe-chart-container');
+      if (!container) return;
+
+      const width = 760;
+      const height = 220;
+      const padL = 44;
+      const padR = 20;
+      const padT = 22;
+      const padB = 34;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      function yForRpe(val) {
+        return padT + plotH - ((val / 10) * plotH);
+      }
+
+      const bandTop = yForRpe(7);
+      const bandBottom = yForRpe(5);
+
+      let gridLines = ``;
+      [2, 4, 6, 8, 10].forEach(function (tick) {
+        const y = yForRpe(tick);
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1"/>`;
+        gridLines += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--on-surface-variant)" font-family="var(--font-label)">${tick}</text>`;
+      });
+
+      let points = [];
+      let barsHtml = ``;
+      let labelsHtml = ``;
+
+      for (let w = 1; w <= 16; w++) {
+        const phase = getPhaseForWeek(w);
+        const x = padL + ((w - 0.5) / 16) * plotW;
+        let doneCount = 0;
+        let rpeSum = 0;
+        let rpeCnt = 0;
+
+        phase.days.forEach(function (day) {
+          const entry = appState.logs[getSessionKey(w, day)];
+          if (!entry) return;
+          if (entry.status === 'completed') doneCount += 1;
+          else if (entry.status === 'partial') doneCount += 0.5;
+          if (entry.rpe) {
+            const obj = RPE_LEVELS.find(function (r) { return r.value === entry.rpe; });
+            if (obj) {
+              rpeSum += obj.num;
+              rpeCnt++;
+            }
+          }
+        });
+
+        // Barra sutil de cumplimiento semanal al fondo
+        const compRatio = doneCount / phase.days.length;
+        const barH = Math.max(0, compRatio * 34);
+        if (barH > 0) {
+          barsHtml += `<rect x="${x - 10}" y="${padT + plotH - barH}" width="20" height="${barH}" rx="3" fill="var(--pastel-mint-border)" opacity="0.7"/>`;
+        }
+
+        if (rpeCnt > 0) {
+          const avgRpe = rpeSum / rpeCnt;
+          points.push({ w: w, x: x, y: yForRpe(avgRpe), val: avgRpe.toFixed(1) });
+        }
+
+        const isSel = w === appState.selectedWeek;
+        labelsHtml += `<text x="${x}" y="${height - 10}" text-anchor="middle" font-size="11" font-weight="${isSel ? '800' : '600'}" fill="${isSel ? 'var(--primary)' : 'var(--on-surface-variant)'}" font-family="var(--font-label)">S${w}</text>`;
+      }
+
+      let pathHtml = ``;
+      let dotsHtml = ``;
+      if (points.length > 0) {
+        const d = points.map(function (pt, i) {
+          return `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+        }).join(' ');
+        pathHtml = `<path d="${d}" fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        points.forEach(function (pt) {
+          dotsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5" fill="var(--data-1)" stroke="var(--background)" stroke-width="2"/>`;
+          dotsHtml += `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--data-1)" font-family="var(--font-label)">${pt.val}</text>`;
+        });
+      }
+
+      const emptyOverlay = points.length === 0
+        ? `<text x="${padL + plotW / 2}" y="${padT + plotH / 2}" text-anchor="middle" font-size="13" fill="var(--on-surface-variant)" font-family="var(--font-body)">A medida que marques tu RPE en las sesiones, verás aquí tu línea de evolución semanal.</text>`
+        : ``;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" style="width: 100%; min-width: 560px; height: auto; display: block;" role="img" aria-label="Gráfico de evolución semanal de esfuerzo RPE y cumplimiento">
+          <rect x="${padL}" y="${bandTop}" width="${plotW}" height="${bandBottom - bandTop}" fill="var(--tertiary)" fill-opacity="0.12"/>
+          <text x="${width - padR - 4}" y="${bandTop + 12}" text-anchor="end" font-size="10" font-weight="700" fill="var(--secondary)" font-family="var(--font-label)">Zona óptima (RPE 5–7)</text>
+          ${gridLines}
+          ${barsHtml}
+          ${pathHtml}
+          ${dotsHtml}
+          ${labelsHtml}
+          ${emptyOverlay}
+        </svg>
+      `;
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list');
+      if (!container) return;
+
+      const items = [];
+      for (let w = 1; w <= 16; w++) {
+        const phase = getPhaseForWeek(w);
+        phase.days.forEach(function (day) {
+          const entry = appState.logs[getSessionKey(w, day)];
+          if (!entry || (!entry.status && !entry.rpe && !(entry.notes || '').trim())) return;
+          if (appState.historyFilter !== 'all' && entry.status !== appState.historyFilter) return;
+          items.push({ week: w, phase: phase, day: day, entry: entry });
+        });
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p style="margin: 0 0 var(--space-sm); font-weight: 700;">Todavía no hay sesiones registradas en este filtro.</p>
+            <p style="margin: 0;">Elige arriba el estado de tu sesión de <strong>Martes o Jueves (Semanas 1–8)</strong> para empezar tu historial.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Mostrar las semanas más recientes o en orden inverso de registro
+      items.sort(function (a, b) {
+        return b.week - a.week;
+      });
+
+      let html = ``;
+      items.forEach(function (item) {
+        const st = item.entry.status || 'partial';
+        const statusChip = st === 'completed'
+          ? `<span class="chip" data-tone="mint">✅ Completada</span>`
+          : st === 'partial'
+          ? `<span class="chip" data-tone="peach">🌸 Parcial</span>`
+          : `<span class="chip" data-tone="rose">💖 Descanso / No completada</span>`;
+
+        const rpeObj = RPE_LEVELS.find(function (r) { return r.value === item.entry.rpe; });
+        const rpeText = rpeObj ? `${rpeObj.emoji} ${rpeObj.label}` : `Sin RPE indicado`;
+        const motiv = MOTIVATION_MESSAGES[st] || ``;
+        const notesHtml = (item.entry.notes || '').trim()
+          ? `<p style="margin: 0; color: var(--on-surface);"><strong>Sensaciones:</strong> ${escapeHtml(item.entry.notes)}</p>`
+          : ``;
+
+        html += `
+          <article class="history-item" data-status="${st}">
+            <div class="history-item-top">
+              <div>
+                <strong>Semana ${item.week} · ${item.day}</strong>
+                <span style="color: var(--on-surface-variant); font-size: 0.9rem;"> — Fase ${item.phase.id}: ${item.phase.name}</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center;">
+                <span class="chip" data-tone="info">${rpeText}</span>
+                ${statusChip}
+              </div>
+            </div>
+            ${notesHtml}
+            ${motiv ? `<p style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">${motiv}</p>` : ''}
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // PERSISTENCIA CON NOTEBOOK APP API
+    // =========================================================================
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            selectedWeek: appState.selectedWeek,
+            historyFilter: appState.historyFilter,
+            logs: appState.logs
+          });
+        } catch (err) {
+          // Silencioso en caso de cuota
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.selectedWeek === 'number' && saved.selectedWeek >= 1 && saved.selectedWeek <= 16) {
+              appState.selectedWeek = saved.selectedWeek;
+            }
+            if (typeof saved.historyFilter === 'string') {
+              appState.historyFilter = saved.historyFilter;
+            }
+            if (saved.logs && typeof saved.logs === 'object') {
+              appState.logs = saved.logs;
+            }
+          }
+        } catch (err) {
+          // Iniciar limpio si falla lectura
+        }
+      }
+
+      // Sincronizar botón de filtro del historial
+      const hPills = document.querySelectorAll('.filter-pill[data-hfilter]');
+      hPills.forEach(function (pill) {
+        pill.setAttribute('aria-pressed', pill.getAttribute('data-hfilter') === appState.historyFilter ? 'true' : 'false');
+      });
+
+      renderDiary();
+      updateExerciseDosage('1');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,3156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡ESPABILA! - Desafío Mental Arcade</title>
+  <!-- Tailwind CSS, Google Fonts, FontAwesome & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- PeerJS para Multijugador P2P WebRTC sin servidor propio -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pop: {
+              yellow: '#FFE043',
+              pink: '#FF4D8D',
+              coral: '#FF5C5C',
+              mint: '#10B981',
+              cyan: '#06B6D4',
+              purple: '#8B5CF6',
+              lime: '#A3E635',
+              dark: '#0F172A'
+            }
+          },
+          boxShadow: {
+            'pop-sm': '3px 3px 0px #0F172A',
+            'pop': '4px 4px 0px #0F172A',
+            'pop-lg': '6px 6px 0px #0F172A',
+            'pop-xl': '8px 8px 0px #0F172A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(254, 226, 226, 0.65) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(224, 242, 254, 0.75) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(243, 232, 255, 0.7) 0px, transparent 45%),
+        radial-gradient(at 100% 100%, rgba(209, 250, 229, 0.6) 0px, transparent 45%);
+      min-height: 100vh;
+    }
+    .shake {
+      animation: shake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+    .neo-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0F172A !important;
+    }
+    .colorblind-mode .cb-indicator {
+      display: inline-flex !important;
+    }
+
+    /* === ANIMACIONES DE FEEDBACK Y CELEBRACIÓN === */
+    @keyframes scoreFloatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 20px) scale(0.6) rotate(-8deg);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-50%, -10px) scale(1.25) rotate(5deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translate(-50%, -40px) scale(1.05) rotate(-3deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -75px) scale(0.9) rotate(0deg);
+      }
+    }
+    .floating-popup {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: scoreFloatUp 0.9s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      text-shadow: 2px 2px 0px #0F172A;
+    }
+
+    @keyframes popPulseNumber {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.48); filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7)); }
+      100% { transform: scale(1); filter: none; }
+    }
+    .counter-bump {
+      animation: popPulseNumber 0.35s ease-out;
+    }
+
+    @keyframes winGlowPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7), 4px 4px 0px #0F172A; }
+      50% { box-shadow: 0 0 25px 8px rgba(16, 185, 129, 0.55), 4px 4px 0px #0F172A; }
+      100% { box-shadow: 4px 4px 0px #0F172A; }
+    }
+    .win-glow-active {
+      animation: winGlowPulse 0.65s ease-out;
+    }
+
+    @keyframes victoryPopIn {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      60% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+      80% { transform: scale(0.97) rotate(-1deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .victory-modal-anim {
+      animation: victoryPopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-900 selection:bg-pop-yellow selection:text-slate-900 flex flex-col justify-between overflow-x-hidden relative font-sans"><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+
+  <!-- Canvas Confetti -->
+  <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-50 w-full h-full"></canvas>
+
+  <!-- Contenedor de Textos Flotantes de Puntos y Combos -->
+  <div id="floating-feedback-container" class="pointer-events-none fixed inset-0 z-50 overflow-hidden"></div>
+
+  <!-- ================= MODAL PERFIL DE JUGADOR (BIENVENIDA / EDICIÓN) ================= -->
+  <div id="profile-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-pop-xl space-y-5 text-center relative overflow-hidden">
+      <!-- Decoraciones de fondo -->
+      <div class="absolute -top-10 -right-10 w-28 h-28 bg-pop-yellow/40 rounded-full blur-xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-pop-pink/30 rounded-full blur-xl pointer-events-none"></div>
+
+      <div class="space-y-1">
+        <span class="inline-block px-3 py-1 rounded-full bg-pop-yellow text-slate-900 text-[11px] font-black uppercase border-2 border-slate-900 shadow-pop-sm">
+          ¡Crea tu Identidad Arcade!
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight" id="profile-modal-title">¿Quién va a jugar?</h2>
+        <p class="text-xs font-bold text-slate-500">Elige tu avatar y apodo para registrar tus récords y duelos.</p>
+      </div>
+
+      <!-- Vista previa del Avatar Seleccionado -->
+      <div class="flex flex-col items-center justify-center gap-2">
+        <div id="avatar-preview-box" class="w-20 h-20 rounded-3xl bg-amber-200 border-4 border-slate-900 flex items-center justify-center text-4xl shadow-pop text-slate-900 transition-transform">
+          🧠
+        </div>
+        <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Toca un avatar abajo</span>
+      </div>
+
+      <!-- Selector de Avatares (Grid de Emojis) -->
+      <div class="grid grid-cols-6 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-2xl border-2 border-slate-900" id="avatar-picker-grid">
+        <!-- Rellenado por JS dinámicamente -->
+      </div>
+
+      <!-- Input de Nombre con Generador Aleatorio -->
+      <div class="space-y-2 text-left">
+        <label class="text-xs font-black uppercase tracking-wider text-slate-700 block">Tu Apodo de Jugador</label>
+        <div class="flex gap-2">
+          <input type="text" id="player-name-input" maxlength="16" placeholder="Escribe tu apodo..." class="flex-1 bg-white border-2 border-slate-900 rounded-2xl px-4 py-2.5 font-black text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-pop-yellow shadow-pop-sm">
+          <button type="button" onclick="generateRandomNickname()" class="neo-btn px-3.5 py-2.5 bg-purple-200 border-2 border-slate-900 rounded-2xl font-black text-xs shadow-pop-sm flex items-center gap-1.5" title="Generar Apodo Divertido">
+            <i class="fa-solid fa-dice text-purple-700 text-sm"></i>
+            <span class="hidden sm:inline">Aleatorio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Botón Confirmar Perfil -->
+      <button onclick="savePlayerProfile()" class="neo-btn w-full py-4 rounded-2xl bg-pop-yellow hover:bg-amber-300 border-2 border-slate-900 font-black text-sm uppercase tracking-wider shadow-pop text-slate-900 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-play"></i>
+        <span id="profile-btn-label">¡EMPEZAR A JUGAR!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Pantalla Completa de Victoria / Hito Épico -->
+  <div id="epic-victory-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="epic-victory-card" class="victory-modal-anim bg-white border-4 border-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-pop-xl text-center space-y-4 relative overflow-hidden">
+      <!-- Decoración de fondo -->
+      <div class="absolute -top-12 -right-12 w-32 h-32 bg-pop-yellow/40 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-pop-pink/30 rounded-full blur-2xl pointer-events-none"></div>
+
+      <!-- Icono y estrellas animadas -->
+      <div class="relative flex items-center justify-center">
+        <i class="fa-solid fa-star text-amber-400 text-3xl animate-bounce delay-100 mr-2"></i>
+        <div class="w-20 h-20 rounded-3xl bg-pop-yellow border-4 border-slate-900 flex items-center justify-center text-4xl shadow-pop text-slate-900">
+          <i id="victory-card-icon" class="fa-solid fa-crown"></i>
+        </div>
+        <i class="fa-solid fa-star text-amber-400 text-3xl animate-bounce ml-2"></i>
+      </div>
+
+      <div class="space-y-1">
+        <span id="victory-card-sub" class="text-xs font-black uppercase text-pop-pink tracking-wider">¡ÉXITO ROTUNDO!</span>
+        <h2 id="victory-card-title" class="text-3xl font-black text-slate-900">¡VICTORIA ÉPICA!</h2>
+        <div id="victory-player-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border-2 border-slate-900 font-black text-xs text-slate-800">
+          <span id="vic-avatar">🧠</span> <span id="vic-player-name">Jugador</span>
+        </div>
+        <p id="victory-card-msg" class="text-xs sm:text-sm font-bold text-slate-600 mt-1">Has demostrado una velocidad y agilidad mental sin límites.</p>
+      </div>
+
+      <div id="victory-card-stats" class="bg-slate-50 border-2 border-slate-900 rounded-2xl p-3 text-xs font-mono font-black flex items-center justify-around shadow-pop-sm">
+        <div class="text-emerald-600"><span id="vic-stat-hits">+1 Punto</span></div>
+        <span class="text-slate-300">|</span>
+        <div class="text-amber-500"><span id="vic-stat-streak">🔥 Racha activa</span></div>
+      </div>
+
+      <button onclick="closeVictoryOverlay()" class="neo-btn w-full py-3.5 rounded-2xl bg-pop-yellow hover:bg-amber-300 border-2 border-slate-900 font-black text-sm uppercase shadow-pop">
+        ¡Continuar Jugando! (Espacio)
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container para Logros y Alertas -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- ================= HEADER SUPERIOR FIJO ================= -->
+  <header class="w-full border-b-4 border-slate-900 bg-white/95 backdrop-blur-md sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Cápsula de Perfil de Jugador -->
+      <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2 cursor-pointer group" onclick="navigateTo('menu')">
+          <div class="w-11 h-11 rounded-2xl bg-pop-yellow border-2 border-slate-900 flex items-center justify-center shadow-pop group-hover:-translate-y-0.5 group-hover:rotate-3 transition-transform">
+            <i class="fa-solid fa-bolt-lightning text-xl text-slate-900"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-2xl font-black tracking-tight uppercase">¡ESPABILA!</span>
+              <span id="rank-badge" class="bg-pop-yellow text-slate-900 text-[10px] font-black px-2.5 py-0.5 rounded-full border border-slate-900 uppercase shadow-pop-sm flex items-center gap-1">
+                <i class="fa-solid fa-snail"></i> Caracol
+              </span>
+            </div>
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider hidden sm:block">Laboratorio Cognitivo de Reflejos</p>
+          </div>
+        </div>
+
+        <!-- Cápsula interactiva para Editar Perfil (Avatar + Nombre) -->
+        <button onclick="openProfileModal(false)" class="neo-btn flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border-2 border-slate-900 rounded-2xl px-2.5 py-1.5 shadow-pop-sm ml-1 group" title="Editar Nombre y Avatar">
+          <span id="header-avatar" class="text-xl leading-none">🧠</span>
+          <div class="text-left hidden md:block">
+            <span id="header-player-name" class="text-xs font-black text-slate-900 block leading-tight max-w-[90px] truncate">Jugador</span>
+            <span class="text-[9px] font-bold text-slate-400 block group-hover:text-pop-pink leading-tight">Editar ✎</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Marcador Global en Tiempo Real -->
+      <div class="flex items-center flex-wrap gap-2">
+        <div class="flex items-center bg-white border-2 border-slate-900 rounded-2xl px-3 py-1.5 shadow-pop gap-2.5 text-xs font-mono font-black">
+          <div class="flex items-center gap-1 text-emerald-600" title="Aciertos Globales">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="global-hits">0</span>
+          </div>
+          <span class="text-slate-300">/</span>
+          <div class="flex items-center gap-1 text-rose-500" title="Fallos Globales">
+            <i class="fa-solid fa-circle-xmark"></i>
+            <span id="global-misses">0</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div class="text-indigo-600 hidden sm:flex items-center gap-1" title="Precisión">
+            <i class="fa-solid fa-bullseye text-slate-400"></i>
+            <span id="global-accuracy">100%</span>
+          </div>
+          <span class="text-slate-300 hidden md:inline">|</span>
+          <div class="text-amber-500 hidden md:flex items-center gap-1" title="Racha Máxima">
+            <i class="fa-solid fa-fire"></i>
+            <span id="global-streak">0</span>
+          </div>
+          <span class="text-slate-300 hidden lg:inline">|</span>
+          <div class="text-cyan-700 hidden lg:flex items-center gap-1" title="Tiempo de Respuesta Promedio">
+            <i class="fa-solid fa-stopwatch text-slate-400"></i>
+            <span id="global-avg-rt">-- ms</span>
+          </div>
+        </div>
+
+        <!-- Botones de Acción Globales -->
+        <div class="flex items-center gap-1.5">
+          <!-- Botón Logros -->
+          <button onclick="openModal('achievements-modal')" class="neo-btn px-2.5 py-2 rounded-xl bg-amber-300 border-2 border-slate-900 text-slate-900 text-xs font-black shadow-pop-sm flex items-center gap-1" title="Ver Medallas y Logros">
+            <i class="fa-solid fa-trophy"></i>
+            <span id="badge-count-pill" class="bg-white text-slate-900 text-[10px] px-1.5 py-0.2 rounded-full border border-slate-900">0/6</span>
+          </button>
+
+          <!-- Botón Informe / Radar -->
+          <button onclick="openCognitiveReport()" class="neo-btn px-2.5 py-2 rounded-xl bg-purple-300 border-2 border-slate-900 text-slate-900 text-xs font-black shadow-pop-sm flex items-center gap-1" title="Informe de Habilidades">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span class="hidden sm:inline">Radar</span>
+          </button>
+
+          <!-- Ajustes & Accesibilidad (Daltónico & Dificultad) -->
+          <button onclick="openModal('settings-modal')" class="neo-btn w-9 h-9 rounded-xl bg-slate-100 border-2 border-slate-900 text-slate-800 text-sm flex items-center justify-center shadow-pop-sm" title="Ajustes y Accesibilidad">
+            <i class="fa-solid fa-sliders"></i>
+          </button>
+
+          <!-- Botón Audio -->
+          <button id="btn-sound-toggle" onclick="toggleAudio()" class="neo-btn w-9 h-9 rounded-xl bg-white border-2 border-slate-900 text-slate-800 text-sm flex items-center justify-center shadow-pop-sm" title="Silenciar / Activar Sonido">
+            <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+          </button>
+
+          <!-- Volver a Menú -->
+          <button id="btn-back-menu" onclick="navigateTo('menu')" class="neo-btn hidden px-3 py-2 rounded-xl bg-rose-200 border-2 border-slate-900 text-slate-900 font-black text-xs shadow-pop-sm flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span class="hidden sm:inline">Menú (ESC)</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= CONTENEDOR PRINCIPAL ================= -->
+  <main class="w-full max-w-5xl mx-auto px-4 py-6 flex-1 flex flex-col justify-center">
+
+    <!-- -------------------------------------------------------------
+         0. HUB PRINCIPAL
+         ------------------------------------------------------------- -->
+    <section id="view-menu" class="space-y-6">
+
+      <!-- Banner de bienvenida & Modos Especiales -->
+      <div class="bg-white border-4 border-slate-900 rounded-3xl p-6 sm:p-8 shadow-pop-lg relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-3 max-w-lg z-10 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pop-yellow border-2 border-slate-900 text-slate-900 text-xs font-black uppercase shadow-pop-sm">
+            <i class="fa-solid fa-shield-halved text-pop-pink"></i>
+            Retos de Agilidad Mental
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-none">
+            ¿Tu cerebro está al <span class="text-transparent bg-clip-text bg-gradient-to-r from-pop-pink via-purple-600 to-pop-cyan">100%</span>?
+          </h1>
+          <p class="text-slate-600 text-xs sm:text-sm font-bold">
+            Entrena tu atención selectiva, cálculo relámpago, memoria de chimpancé y reflejos en milisegundos.
+          </p>
+          <!-- Teclas Rápidas Info -->
+          <div class="flex items-center justify-center md:justify-start gap-2 pt-2 text-[11px] font-bold text-slate-500">
+            <span class="bg-slate-100 border border-slate-400 px-2 py-0.5 rounded shadow-sm text-slate-800">1</span>
+            <span class="bg-slate-100 border border-slate-400 px-2 py-0.5 rounded shadow-sm text-slate-800">2</span>
+            <span class="bg-slate-100 border border-slate-400 px-2 py-0.5 rounded shadow-sm text-slate-800">3</span>
+            <span class="bg-slate-100 border border-slate-400 px-2 py-0.5 rounded shadow-sm text-slate-800">4</span>
+            <span class="bg-slate-100 border border-slate-400 px-2 py-0.5 rounded shadow-sm text-slate-800">Espacio</span>
+            <span class="text-slate-400">Atajos activos</span>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos a los 2 NUEVOS MODOS ESTRELLA -->
+        <div class="flex flex-col sm:flex-row md:flex-col gap-3 w-full md:w-auto z-10">
+          <!-- Modo Online P2P Multijugador -->
+          <button onclick="openOnlineLobby()" class="neo-btn px-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 border-2 border-slate-900 text-slate-900 font-black text-sm uppercase tracking-wider shadow-pop flex items-center justify-between gap-4">
+            <div class="text-left">
+              <span class="block text-[10px] text-emerald-900">DOS DISPOSITIVOS DISTINTOS</span>
+              <span class="text-base font-black">⚡ Jugar Online P2P</span>
+            </div>
+            <i class="fa-solid fa-earth-americas text-2xl animate-spin text-slate-900" style="animation-duration: 10s;"></i>
+          </button>
+
+          <!-- Modo Triatlón / Supervivencia -->
+          <button onclick="startSurvivalMode()" class="neo-btn px-6 py-4 rounded-2xl bg-gradient-to-r from-rose-400 to-pop-pink border-2 border-slate-900 text-white font-black text-sm uppercase tracking-wider shadow-pop flex items-center justify-between gap-4">
+            <div class="text-left">
+              <span class="block text-[10px] text-yellow-200">MODO SUPREMO</span>
+              <span class="text-base font-black">Triatlón 3 Vidas</span>
+            </div>
+            <i class="fa-solid fa-heart-pulse text-2xl animate-pulse"></i>
+          </button>
+
+          <!-- Modo Duelo 1 vs 1 -->
+          <button onclick="navigateTo('duel')" class="neo-btn px-6 py-4 rounded-2xl bg-gradient-to-r from-pop-cyan to-indigo-400 border-2 border-slate-900 text-white font-black text-sm uppercase tracking-wider shadow-pop flex items-center justify-between gap-4">
+            <div class="text-left">
+              <span class="block text-[10px] text-cyan-100">MISMO TECLADO</span>
+              <span class="text-base font-black">Duelo Cara a Cara</span>
+            </div>
+            <i class="fa-solid fa-user-group text-2xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Selección de Juegos Individuales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- 1. Ojo al Engaño (Stroop) -->
+        <div onclick="navigateTo('stroop')" class="neo-btn group bg-white border-2 border-slate-900 p-5 rounded-3xl cursor-pointer flex flex-col justify-between shadow-pop hover:shadow-pop-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-rose-100 border-2 border-slate-900 flex items-center justify-center text-xl text-rose-500 shadow-pop-sm">
+                <i class="fa-solid fa-eye"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800 border border-slate-900">
+                Atención Selectiva
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900 group-hover:text-pop-pink transition-colors">¡Ojo al Engaño!</h3>
+              <p class="text-xs text-slate-600 mt-1 font-semibold">
+                Efecto Stroop contrarreloj. Pulsa el color de la tinta o el texto según la regla fugaz.
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between text-xs font-black text-rose-600">
+            <span id="menu-stroop-score">Récord: 0</span>
+            <span class="group-hover:translate-x-1 transition-transform flex items-center gap-1 text-slate-900">Jugar <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+
+        <!-- 2. Memoria Ninja (Chimpancé) -->
+        <div onclick="navigateTo('chimp')" class="neo-btn group bg-white border-2 border-slate-900 p-5 rounded-3xl cursor-pointer flex flex-col justify-between shadow-pop hover:shadow-pop-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center text-xl text-amber-600 shadow-pop-sm">
+                <i class="fa-solid fa-user-ninja"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-slate-900">
+                Memoria Espacial
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900 group-hover:text-amber-600 transition-colors">Memoria Ninja</h3>
+              <p class="text-xs text-slate-600 mt-1 font-semibold">
+                Test de chimpancé: toca el 1, todas las fichas quedan ciegas y debes recordar el orden exacto.
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between text-xs font-black text-amber-600">
+            <span id="menu-chimp-score">Nivel Máx: 5</span>
+            <span class="group-hover:translate-x-1 transition-transform flex items-center gap-1 text-slate-900">Jugar <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+
+        <!-- 3. Mates a Toda Pastilla -->
+        <div onclick="navigateTo('math')" class="neo-btn group bg-white border-2 border-slate-900 p-5 rounded-3xl cursor-pointer flex flex-col justify-between shadow-pop hover:shadow-pop-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-100 border-2 border-slate-900 flex items-center justify-center text-xl text-cyan-600 shadow-pop-sm">
+                <i class="fa-solid fa-calculator"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-cyan-100 text-cyan-800 border border-slate-900">
+                Velocidad Aritmética
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900 group-hover:text-cyan-600 transition-colors">Mates a Toda Pastilla</h3>
+              <p class="text-xs text-slate-600 mt-1 font-semibold">
+                Operaciones bajo presión extrema. Un parpadeo y la barra de tiempo se vacía.
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between text-xs font-black text-cyan-600">
+            <span id="menu-math-score">Racha Récord: 0</span>
+            <span class="group-hover:translate-x-1 transition-transform flex items-center gap-1 text-slate-900">Jugar <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+
+        <!-- 4. Secuencia Extrema (Simón Hexagonal) -->
+        <div onclick="navigateTo('simon')" class="neo-btn group bg-white border-2 border-slate-900 p-5 rounded-3xl cursor-pointer flex flex-col justify-between shadow-pop hover:shadow-pop-lg">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 border-2 border-slate-900 flex items-center justify-center text-xl text-emerald-600 shadow-pop-sm">
+                <i class="fa-solid fa-wave-square"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-slate-900">
+                Memoria Auditiva/Secuencial
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900 group-hover:text-emerald-600 transition-colors">Secuencia Extrema</h3>
+              <p class="text-xs text-slate-600 mt-1 font-semibold">
+                6 notas armónicas aceleradas. Retén cadenas largas sin errar ni una sola pulsación.
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between text-xs font-black text-emerald-600">
+            <span id="menu-simon-score">Récord: 0 Rondas</span>
+            <span class="group-hover:translate-x-1 transition-transform flex items-center gap-1 text-slate-900">Jugar <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+
+        <!-- 5. La Cuadrícula Maldita (Minimax) -->
+        <div onclick="navigateTo('tictactoe')" class="neo-btn group bg-white border-2 border-slate-900 p-5 rounded-3xl cursor-pointer flex flex-col justify-between shadow-pop hover:shadow-pop-lg sm:col-span-2 lg:col-span-2">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-purple-100 border-2 border-slate-900 flex items-center justify-center text-xl text-purple-600 shadow-pop-sm">
+                <i class="fa-solid fa-brain"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-100 text-purple-800 border border-slate-900">
+                Control Inhibitorio & Táctica
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900 group-hover:text-purple-600 transition-colors">La Cuadrícula Maldita</h3>
+              <p class="text-xs text-slate-600 mt-1 font-semibold">
+                Tres en raya con IA perfecta potenciada por algoritmo Minimax recursivo. Imposible de vencer si no juegas impecable.
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-slate-100 flex items-center justify-between text-xs font-black text-purple-600">
+            <span>Dificultad Minimax Activa</span>
+            <span class="group-hover:translate-x-1 transition-transform flex items-center gap-1 text-slate-900">Desafiar a la IA <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- -------------------------------------------------------------
+         1. MODO: SUPERVIVENCIA / TRIATLÓN MENTAL (3 VIDAS)
+         ------------------------------------------------------------- -->
+    <section id="view-survival" class="hidden max-w-xl mx-auto w-full space-y-4">
+      <div class="bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop-lg flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-pop-pink border-2 border-slate-900 text-white flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-black leading-none">Triatlón Mental</h2>
+            <span class="text-[11px] font-bold text-slate-500">Sobrevive a retos aleatorios</span>
+          </div>
+        </div>
+
+        <!-- Vidas y Ronda -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1 text-rose-500 text-lg" id="survival-hearts">
+            <i class="fa-solid fa-heart"></i>
+            <i class="fa-solid fa-heart"></i>
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <div class="bg-slate-100 border-2 border-slate-900 px-3 py-1 rounded-xl text-xs font-mono font-black shadow-pop-sm">
+            Ronda: <span id="survival-stage" class="text-pop-pink font-bold">1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de cuenta atrás de la ronda de supervivencia -->
+      <div class="w-full bg-slate-200 rounded-full h-4 border-2 border-slate-900 overflow-hidden shadow-inner">
+        <div id="survival-timer-bar" class="h-full bg-gradient-to-r from-pop-mint via-pop-yellow to-pop-coral transition-all duration-75 w-full"></div>
+      </div>
+
+      <!-- Contenedor dinámico del sub-juego de la ronda de supervivencia -->
+      <div id="survival-arena" class="bg-white border-4 border-slate-900 rounded-3xl p-6 text-center space-y-4 shadow-pop-lg min-h-[300px] flex flex-col justify-center">
+        <!-- Renderizado al vuelo (Stroop / Math / Flash) -->
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------
+         2. MODO: DUELO 1 VS 1 (PANTALLA PARTIDA)
+         ------------------------------------------------------------- -->
+    <section id="view-duel" class="hidden max-w-4xl mx-auto w-full space-y-4">
+      <div class="bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop-lg flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-pop-cyan border-2 border-slate-900 text-slate-900 flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-user-group"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-black leading-none">Duelo Cara a Cara 1 vs 1</h2>
+            <span class="text-[11px] font-bold text-slate-500">Mismo teclado: responde antes para puntuar</span>
+          </div>
+        </div>
+        <button onclick="duelStartGame()" class="neo-btn px-4 py-2 bg-pop-yellow border-2 border-slate-900 rounded-xl text-xs font-black shadow-pop-sm">
+          Nueva Partida
+        </button>
+      </div>
+
+      <!-- Pantalla dividida J1 vs J2 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Lado Jugador 1 -->
+        <div id="p1-duel-box" class="bg-cyan-50 border-4 border-slate-900 rounded-3xl p-5 shadow-pop space-y-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b-2 border-slate-900/20 pb-2">
+            <div class="flex items-center gap-2">
+              <span id="p1-duel-avatar" class="text-2xl">🧠</span>
+              <div>
+                <span id="p1-duel-name" class="font-black text-sm uppercase block leading-tight">Jugador 1</span>
+                <span class="text-[10px] font-bold text-cyan-600">(Tu perfil)</span>
+              </div>
+            </div>
+            <div class="text-2xl font-black font-mono text-cyan-700" id="p1-score">0 pts</div>
+          </div>
+
+          <div class="py-6 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-2 uppercase">Problema común:</div>
+            <div id="duel-question-p1" class="text-4xl font-black font-mono">¿? + ¿?</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-black text-center text-slate-500">PULSA TUS TECLAS:</div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono font-black" id="p1-options-container">
+              <button onclick="duelPlayerSubmit(1, 0)" class="p1-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-cyan-600 block">[Q]</span> <span class="p1-val">--</span>
+              </button>
+              <button onclick="duelPlayerSubmit(1, 1)" class="p1-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-cyan-600 block">[W]</span> <span class="p1-val">--</span>
+              </button>
+              <button onclick="duelPlayerSubmit(1, 2)" class="p1-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-cyan-600 block">[A]</span> <span class="p1-val">--</span>
+              </button>
+              <button onclick="duelPlayerSubmit(1, 3)" class="p1-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-cyan-600 block">[S]</span> <span class="p1-val">--</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lado Jugador 2 -->
+        <div id="p2-duel-box" class="bg-rose-50 border-4 border-slate-900 rounded-3xl p-5 shadow-pop space-y-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b-2 border-slate-900/20 pb-2">
+            <div class="flex items-center gap-2">
+              <span id="p2-duel-avatar" class="text-2xl cursor-pointer" onclick="cycleP2Avatar()" title="Haz clic para cambiar avatar del J2">🤖</span>
+              <div>
+                <input type="text" id="p2-duel-name-input" value="Rival 2" maxlength="12" class="font-black text-sm uppercase bg-transparent border-b border-rose-300 focus:outline-none focus:border-slate-900 w-24">
+                <span class="text-[10px] font-bold text-rose-500 block">Toca icono para cambiar</span>
+              </div>
+            </div>
+            <div class="text-2xl font-black font-mono text-rose-600" id="p2-score">0 pts</div>
+          </div>
+
+          <div class="py-6 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-2 uppercase">Problema común:</div>
+            <div id="duel-question-p2" class="text-4xl font-black font-mono">¿? + ¿?</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-black text-center text-slate-500">PULSA TUS TECLAS:</div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono font-black" id="p2-options-container">
+              <button onclick="duelPlayerSubmit(2, 0)" class="p2-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-rose-600 block">[U] o [7]</span> <span class="p2-val">--</span>
+              </button>
+              <button onclick="duelPlayerSubmit(2, 1)" class="p2-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-rose-600 block">[I] o [8]</span> <span class="p2-val">--</span>
+              </button>
+              <button onclick="duelPlayerSubmit(2, 2)" class="p2-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-rose-600 block">[J] o [4]</span> <span class="p2-val">--</span>
+              </button>
+              <button onclick="duelPlayerSubmit(2, 3)" class="p2-btn p-3 bg-white border-2 border-slate-900 rounded-xl shadow-pop-sm text-center">
+                <span class="text-[10px] text-rose-600 block">[K] o [5]</span> <span class="p2-val">--</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="text-center font-bold text-xs text-slate-500 bg-white border-2 border-slate-900 rounded-2xl py-2 px-4 shadow-pop-sm">
+        Primero a 5 puntos gana. Cada fallo propio da 1 punto al rival.
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------
+         2.5 MODO: DUELO ONLINE P2P EN TIEMPO REAL (PEERJS)
+         ------------------------------------------------------------- -->
+    <section id="view-online-arena" class="hidden max-w-2xl mx-auto w-full space-y-4">
+      <div class="bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-teal-300 border-2 border-slate-900 text-slate-900 flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-wifi"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-black leading-none">Duelo Online P2P</h2>
+            <span id="online-game-mode-label" class="text-[11px] font-bold text-slate-500">Mates a Toda Pastilla</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-slate-900 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> En vivo
+          </span>
+          <button onclick="leaveOnlineGame()" class="neo-btn px-2.5 py-1 bg-rose-100 border-2 border-slate-900 text-rose-700 text-xs font-black rounded-xl">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Jugadores VS con Marcador en Directo -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Jugador Local -->
+        <div id="online-p1-card" class="bg-cyan-50 border-3 border-slate-900 rounded-2xl p-3 shadow-pop-sm flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="online-my-avatar" class="text-3xl">🧠</span>
+            <div class="overflow-hidden">
+              <span id="online-my-name" class="font-black text-xs text-slate-900 block truncate">Tú</span>
+              <span class="text-[9px] font-bold text-cyan-600 uppercase">Local</span>
+            </div>
+          </div>
+          <div class="text-3xl font-black font-mono text-cyan-700" id="online-my-score">0</div>
+        </div>
+
+        <!-- Rival Conectado -->
+        <div id="online-p2-card" class="bg-rose-50 border-3 border-slate-900 rounded-2xl p-3 shadow-pop-sm flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="online-peer-avatar" class="text-3xl">🤖</span>
+            <div class="overflow-hidden">
+              <span id="online-peer-name" class="font-black text-xs text-slate-900 block truncate">Rival</span>
+              <span class="text-[9px] font-bold text-rose-500 uppercase">Rival Remoto</span>
+            </div>
+          </div>
+          <div class="text-3xl font-black font-mono text-rose-600" id="online-peer-score">0</div>
+        </div>
+      </div>
+
+      <!-- Barra de Estado / Notificación en el Duelo -->
+      <div id="online-match-alert" class="text-center font-black text-xs py-2 px-4 bg-yellow-100 border-2 border-slate-900 rounded-2xl shadow-pop-sm text-slate-800">
+        ¡Primero a 5 puntos gana! ¡Atentos al reto!
+      </div>
+
+      <!-- Cuadro Principal del Desafío Online -->
+      <div class="bg-white border-4 border-slate-900 rounded-3xl p-6 text-center space-y-4 shadow-pop-lg min-h-[280px] flex flex-col justify-center relative">
+        <div id="online-challenge-type-badge" class="inline-block mx-auto px-4 py-1 rounded-full font-black text-xs uppercase bg-pop-yellow text-slate-900 border-2 border-slate-900 shadow-pop-sm">
+          ¿Preparados?
+        </div>
+
+        <div id="online-question-display" class="text-5xl sm:text-6xl font-black font-mono py-2 select-none">
+          --
+        </div>
+
+        <p id="online-subtext" class="text-xs font-bold text-slate-500">Pulsa la opción correcta antes que tu oponente</p>
+      </div>
+
+      <!-- Cuadrícula de Respuestas con Hotkeys (1, 2, 3, 4) -->
+      <div class="grid grid-cols-2 gap-3" id="online-options-grid">
+        <button onclick="onlineSubmitChoice(0)" class="neo-btn online-opt-btn py-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-900 text-slate-900 font-mono text-xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[1]</span>
+          <span class="online-opt-text">--</span>
+        </button>
+        <button onclick="onlineSubmitChoice(1)" class="neo-btn online-opt-btn py-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-900 text-slate-900 font-mono text-xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[2]</span>
+          <span class="online-opt-text">--</span>
+        </button>
+        <button onclick="onlineSubmitChoice(2)" class="neo-btn online-opt-btn py-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-900 text-slate-900 font-mono text-xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[3]</span>
+          <span class="online-opt-text">--</span>
+        </button>
+        <button onclick="onlineSubmitChoice(3)" class="neo-btn online-opt-btn py-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-900 text-slate-900 font-mono text-xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[4]</span>
+          <span class="online-opt-text">--</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------
+         3. JUEGO 1: ¡OJO AL ENGAÑO! (STROOP TEST)
+         ------------------------------------------------------------- -->
+    <section id="view-stroop" class="hidden max-w-lg mx-auto w-full space-y-4">
+      <div class="flex items-center justify-between bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-eye text-pop-pink"></i> ¡Ojo al Engaño!
+          </h2>
+          <span id="stroop-rt-indicator" class="text-[11px] font-mono font-bold text-slate-500">Último: -- ms</span>
+        </div>
+        <div class="flex gap-2 font-mono text-xs font-black">
+          <div class="px-3 py-1 rounded-xl bg-emerald-100 border-2 border-slate-900 text-emerald-800 shadow-pop-sm">
+            <span class="text-[9px] block">Aciertos</span>
+            <span id="stroop-hits" class="text-sm">0</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-rose-100 border-2 border-slate-900 text-rose-800 shadow-pop-sm">
+            <span class="text-[9px] block">Fallos</span>
+            <span id="stroop-misses" class="text-sm">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Tiempo Stroop -->
+      <div class="w-full bg-slate-200 rounded-full h-4 border-2 border-slate-900 overflow-hidden shadow-inner">
+        <div id="stroop-timer-bar" class="h-full bg-gradient-to-r from-pop-mint via-pop-yellow to-pop-coral transition-all duration-75 w-full"></div>
+      </div>
+
+      <!-- Tarjeta Principal del Reto -->
+      <div class="bg-white border-4 border-slate-900 rounded-3xl p-6 text-center space-y-4 shadow-pop-lg">
+        <div class="inline-block px-4 py-1.5 rounded-full font-black text-xs uppercase tracking-wider border-2 border-slate-900 shadow-pop-sm" id="stroop-rule-badge">
+          Regla: ¡Pulsa el COLOR DE LA TINTA!
+        </div>
+
+        <div id="stroop-word" class="text-5xl sm:text-6xl font-black py-4 select-none tracking-wide">
+          LISTOS
+        </div>
+
+        <p id="stroop-streak-text" class="text-xs font-black text-slate-600">Racha: 0 &bull; Récord: 0</p>
+      </div>
+
+      <!-- Botones con teclas 1, 2, 3, 4 visibles -->
+      <div class="grid grid-cols-2 gap-3" id="stroop-options-grid">
+        <button onclick="stroopAnswer('ROJO')" class="neo-btn py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 border-2 border-slate-900 text-white font-black text-sm uppercase shadow-pop flex items-center justify-between px-4">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-shapes cb-indicator hidden text-xs"></i> ROJO</span>
+          <span class="bg-white/30 text-white text-[10px] px-1.5 py-0.5 rounded border border-white/50">1 / Q</span>
+        </button>
+        <button onclick="stroopAnswer('AZUL')" class="neo-btn py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 border-2 border-slate-900 text-white font-black text-sm uppercase shadow-pop flex items-center justify-between px-4">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle cb-indicator hidden text-xs"></i> AZUL</span>
+          <span class="bg-white/30 text-white text-[10px] px-1.5 py-0.5 rounded border border-white/50">2 / W</span>
+        </button>
+        <button onclick="stroopAnswer('VERDE')" class="neo-btn py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 border-2 border-slate-900 text-white font-black text-sm uppercase shadow-pop flex items-center justify-between px-4">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-square cb-indicator hidden text-xs"></i> VERDE</span>
+          <span class="bg-white/30 text-white text-[10px] px-1.5 py-0.5 rounded border border-white/50">3 / E</span>
+        </button>
+        <button onclick="stroopAnswer('AMARILLO')" class="neo-btn py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 border-2 border-slate-900 text-slate-900 font-black text-sm uppercase shadow-pop flex items-center justify-between px-4">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-star cb-indicator hidden text-xs"></i> AMARILLO</span>
+          <span class="bg-slate-900/20 text-slate-900 text-[10px] px-1.5 py-0.5 rounded border border-slate-900/30">4 / R</span>
+        </button>
+      </div>
+
+      <button id="stroop-action-btn" onclick="stroopStartGame()" class="neo-btn w-full py-3.5 rounded-2xl bg-pop-yellow border-2 border-slate-900 font-black text-sm uppercase text-slate-900 shadow-pop">
+        Comenzar Reto (Espacio)
+      </button>
+    </section>
+
+    <!-- -------------------------------------------------------------
+         4. JUEGO 2: MEMORIA NINJA (CHIMPANCÉ)
+         ------------------------------------------------------------- -->
+    <section id="view-chimp" class="hidden max-w-lg mx-auto w-full space-y-4">
+      <div class="flex items-center justify-between bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-user-ninja text-amber-500"></i> Memoria Ninja
+          </h2>
+          <span id="chimp-rt-indicator" class="text-[11px] font-mono font-bold text-slate-500">Tiempo ronda: -- ms</span>
+        </div>
+        <div class="flex gap-2 font-mono text-xs font-black">
+          <div class="px-3 py-1 rounded-xl bg-emerald-100 border-2 border-slate-900 text-emerald-800 shadow-pop-sm">
+            <span class="text-[9px] block">Aciertos</span>
+            <span id="chimp-hits" class="text-sm">0</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-rose-100 border-2 border-slate-900 text-rose-800 shadow-pop-sm">
+            <span class="text-[9px] block">Fallos</span>
+            <span id="chimp-misses" class="text-sm">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-2 text-xs font-black">
+        <span class="bg-amber-100 border-2 border-slate-900 px-3 py-1 rounded-full shadow-pop-sm">
+          Nivel: <span id="chimp-level-display">5 Números</span>
+        </span>
+        <span id="chimp-status" class="text-slate-600 font-bold">Pulsa el 1 para empezar</span>
+      </div>
+
+      <!-- Cuadrícula 5x5 -->
+      <div id="chimp-board" class="grid grid-cols-5 gap-2 bg-slate-100 p-3.5 rounded-3xl border-4 border-slate-900 shadow-pop-lg aspect-square w-full max-w-[420px] mx-auto select-none">
+        <!-- Render dinámico -->
+      </div>
+
+      <button onclick="chimpInitRound(chimpCount)" class="neo-btn w-full py-3.5 rounded-2xl bg-pop-yellow border-2 border-slate-900 font-black text-xs uppercase shadow-pop">
+        Reiniciar Ronda (Espacio)
+      </button>
+    </section>
+
+    <!-- -------------------------------------------------------------
+         5. JUEGO 3: MATES A TODA PASTILLA
+         ------------------------------------------------------------- -->
+    <section id="view-math" class="hidden max-w-lg mx-auto w-full space-y-4">
+      <div class="flex items-center justify-between bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-calculator text-pop-cyan"></i> Mates a Toda Pastilla
+          </h2>
+          <span id="math-rt-indicator" class="text-[11px] font-mono font-bold text-slate-500">Último: -- ms</span>
+        </div>
+        <div class="flex gap-2 font-mono text-xs font-black">
+          <div class="px-3 py-1 rounded-xl bg-emerald-100 border-2 border-slate-900 text-emerald-800 shadow-pop-sm">
+            <span class="text-[9px] block">Aciertos</span>
+            <span id="math-hits" class="text-sm">0</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-rose-100 border-2 border-slate-900 text-rose-800 shadow-pop-sm">
+            <span class="text-[9px] block">Fallos</span>
+            <span id="math-misses" class="text-sm">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de tiempo mates -->
+      <div class="w-full bg-slate-200 rounded-full h-4 border-2 border-slate-900 overflow-hidden shadow-inner">
+        <div id="math-timer-bar" class="h-full bg-gradient-to-r from-pop-cyan to-indigo-500 transition-all duration-75 w-full"></div>
+      </div>
+
+      <div class="bg-white border-4 border-slate-900 rounded-3xl p-6 text-center space-y-2 shadow-pop-lg">
+        <div class="text-xs font-black uppercase text-pop-cyan">Calcula lo más rápido posible</div>
+        <div id="math-expression" class="text-5xl sm:text-6xl font-black font-mono py-2">
+          ? + ?
+        </div>
+        <p id="math-stats" class="text-xs font-bold text-slate-500">Racha: 0 &bull; Mejor: 0</p>
+      </div>
+
+      <!-- 4 Opciones con Hotkeys -->
+      <div class="grid grid-cols-2 gap-3" id="math-options-container">
+        <button onclick="mathCheckAnswer(0)" class="neo-btn math-opt-btn py-4 rounded-2xl bg-white border-2 border-slate-900 font-mono text-2xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[1]</span>
+          <span class="opt-text">0</span>
+        </button>
+        <button onclick="mathCheckAnswer(1)" class="neo-btn math-opt-btn py-4 rounded-2xl bg-white border-2 border-slate-900 font-mono text-2xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[2]</span>
+          <span class="opt-text">0</span>
+        </button>
+        <button onclick="mathCheckAnswer(2)" class="neo-btn math-opt-btn py-4 rounded-2xl bg-white border-2 border-slate-900 font-mono text-2xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[3]</span>
+          <span class="opt-text">0</span>
+        </button>
+        <button onclick="mathCheckAnswer(3)" class="neo-btn math-opt-btn py-4 rounded-2xl bg-white border-2 border-slate-900 font-mono text-2xl font-black shadow-pop relative flex items-center justify-center">
+          <span class="absolute top-2 left-3 text-[10px] text-slate-400 font-sans">[4]</span>
+          <span class="opt-text">0</span>
+        </button>
+      </div>
+
+      <button id="math-start-btn" onclick="mathStartGame()" class="neo-btn w-full py-3.5 rounded-2xl bg-pop-cyan border-2 border-slate-900 font-black text-sm uppercase text-slate-900 shadow-pop">
+        Comenzar Reto (Espacio)
+      </button>
+    </section>
+
+    <!-- -------------------------------------------------------------
+         6. JUEGO 4: SECUENCIA EXTREMA (SIMÓN 6 COLORES)
+         ------------------------------------------------------------- -->
+    <section id="view-simon" class="hidden max-w-md mx-auto w-full space-y-4">
+      <div class="flex items-center justify-between bg-white border-4 border-slate-900 p-4 rounded-3xl shadow-pop">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-wave-square text-emerald-500"></i> Secuencia Extrema
+          </h2>
+          <span class="text-[11px] font-bold text-slate-500">6 notas y patrones escalados</span>
+        </div>
+        <div class="flex gap-2 font-mono text-xs font-black">
+          <div class="px-3 py-1 rounded-xl bg-emerald-100 border-2 border-slate-900 text-emerald-800 shadow-pop-sm">
+            <span class="text-[9px] block">Rondas</span>
+            <span id="simon-hits" class="text-sm">0</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-rose-100 border-2 border-slate-900 text-rose-800 shadow-pop-sm">
+            <span class="text-[9px] block">Fallos</span>
+            <span id="simon-misses" class="text-sm">0</span>
+          </div>
+        </div>
+      </div>
+
+  <!-- ================= MODAL: SALA ONLINE MULTIJUGADOR P2P ================= -->
+  <div id="online-lobby-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-pop-xl space-y-5 relative overflow-hidden">
+      
+      <!-- Cabecera del Lobby -->
+      <div class="flex items-center justify-between border-b-2 border-slate-900/20 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-emerald-400 border-2 border-slate-900 text-slate-900 flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-earth-americas"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black leading-none">Multijugador Online P2P</h3>
+            <span class="text-[11px] font-bold text-slate-500">Conexión directa entre navegadores sin servidor</span>
+          </div>
+        </div>
+        <button onclick="closeOnlineLobby()" class="w-8 h-8 rounded-xl border-2 border-slate-900 bg-slate-100 flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <!-- Pestañas: Crear Sala / Unirse a Sala -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border-2 border-slate-900">
+        <button id="tab-host-btn" onclick="switchOnlineTab('host')" class="py-2 rounded-xl text-xs font-black uppercase transition-all bg-white shadow-pop-sm border border-slate-900">
+          <i class="fa-solid fa-plus-circle mr-1"></i> Crear Sala
+        </button>
+        <button id="tab-join-btn" onclick="switchOnlineTab('join')" class="py-2 rounded-xl text-xs font-black uppercase transition-all text-slate-600 hover:text-slate-900">
+          <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> Unirse
+        </button>
+      </div>
+
+      <!-- Vista: CREAR SALA (HOST) -->
+      <div id="online-panel-host" class="space-y-4">
+        <div class="bg-amber-50 border-2 border-slate-900 rounded-2xl p-4 text-center space-y-2 shadow-pop-sm">
+          <span class="text-[11px] font-black uppercase text-amber-800 tracking-wider">Tu Código de Sala</span>
+          <div id="host-room-code-display" class="font-mono text-3xl font-black tracking-widest text-slate-900 bg-white py-2 px-4 rounded-xl border-2 border-slate-900 inline-block shadow-pop-sm select-all">
+            GENERANDO...
+          </div>
+          <p class="text-xs font-bold text-slate-600">Pásale este código o el enlace a tu amigo para que juegue desde su PC/móvil.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="copyRoomLink()" class="neo-btn flex-1 py-3 bg-pop-yellow hover:bg-amber-300 border-2 border-slate-900 rounded-xl font-black text-xs uppercase shadow-pop-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-link"></i>
+            <span>Copiar Enlace de Invitación</span>
+          </button>
+          <button onclick="copyRoomCode()" class="neo-btn px-4 py-3 bg-slate-100 hover:bg-slate-200 border-2 border-slate-900 rounded-xl font-black text-xs uppercase shadow-pop-sm flex items-center gap-1.5" title="Copiar sólo código">
+            <i class="fa-solid fa-copy"></i> Código
+          </button>
+        </div>
+
+        <!-- Selector de Modo para la Sala -->
+        <div class="space-y-1 text-left">
+          <label class="text-[11px] font-black uppercase tracking-wider text-slate-600">Modo de Duelo Online:</label>
+          <select id="online-mode-select" class="w-full bg-white border-2 border-slate-900 rounded-xl px-3 py-2 font-black text-xs focus:ring-0 shadow-pop-sm">
+            <option value="math">Mates a Toda Pastilla (Cálculo Sincronizado)</option>
+            <option value="stroop">¡Ojo al Engaño! (Reflejo Stroop Online)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vista: UNIRSE A SALA (GUEST) -->
+      <div id="online-panel-join" class="hidden space-y-4">
+        <div class="space-y-2 text-left">
+          <label class="text-xs font-black uppercase tracking-wider text-slate-700">Código de Sala del Amigo:</label>
+          <input type="text" id="join-code-input" placeholder="Ej: ESPA-74" maxlength="14" class="w-full bg-white border-2 border-slate-900 rounded-2xl px-4 py-3 font-mono text-xl uppercase font-black text-center tracking-widest focus:ring-2 focus:ring-pop-yellow shadow-pop-sm">
+        </div>
+        <button onclick="connectToRoom()" id="btn-do-join" class="neo-btn w-full py-3.5 bg-pop-cyan hover:bg-cyan-300 border-2 border-slate-900 rounded-2xl font-black text-xs uppercase shadow-pop flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plug"></i>
+          <span>Conectar con Rival</span>
+        </button>
+      </div>
+
+      <!-- Tarjeta de Estado de Emparejamiento / Rival -->
+      <div class="bg-slate-50 border-2 border-slate-900 rounded-2xl p-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-amber-400 animate-ping" id="p2p-status-dot"></span>
+          <span id="p2p-status-text" class="text-xs font-bold text-slate-700">Iniciando sistema P2P...</span>
+        </div>
+        <div id="p2p-peer-preview" class="hidden items-center gap-1.5 font-black text-xs bg-emerald-100 border border-slate-900 px-2 py-0.5 rounded-full text-emerald-800">
+          <span id="preview-avatar">🤖</span>
+          <span id="preview-name">Rival</span>
+        </div>
+      </div>
+
+      <!-- Botón de Inicio (Solo activo cuando rival se conecta o host lanza) -->
+      <button id="btn-start-online-match" onclick="hostStartOnlineGame()" disabled class="neo-btn w-full py-4 rounded-2xl bg-pop-mint border-2 border-slate-900 font-black text-sm uppercase text-slate-900 shadow-pop opacity-50 cursor-not-allowed flex items-center justify-center gap-2">
+        <i class="fa-solid fa-play"></i>
+        <span id="btn-start-online-label">Esperando a que se una el rival...</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INFORME COGNITIVO & RADAR ================= -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-pop-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-slate-900/20 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-purple-400 border-2 border-slate-900 text-white flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black leading-none">Radar de Habilidades Cognitivas</h3>
+            <span class="text-[11px] font-bold text-slate-500">Evaluación de tus 4 dimensiones mentales</span>
+          </div>
+        </div>
+        <button onclick="closeModal('report-modal')" class="w-8 h-8 rounded-xl border-2 border-slate-900 bg-slate-100 flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <!-- Gráfico Radar Canvas -->
+      <div class="w-full max-w-[320px] mx-auto aspect-square">
+        <canvas id="cognitiveRadarChart"></canvas>
+      </div>
+
+      <!-- Resumen estadístico numérico -->
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold bg-slate-50 p-3 rounded-2xl border-2 border-slate-900">
+        <div>👤 Jugador: <span id="rep-player" class="font-mono font-black text-slate-900">🧠 Jugador</span></div>
+        <div>🎯 Precisión Global: <span id="rep-accuracy" class="font-mono font-black text-indigo-600">100%</span></div>
+        <div>⚡ Tiempo Medio: <span id="rep-rt" class="font-mono font-black text-amber-600">0 ms</span></div>
+        <div>🏆 Racha Máxima: <span id="rep-streak" class="font-mono font-black text-emerald-600">0</span></div>
+        <div class="col-span-2">🎖️ Rango Obtenido: <span id="rep-rank" class="font-mono font-black text-pop-pink">Caracol</span></div>
+      </div>
+
+      <!-- Botón de compartir listo para portapapeles -->
+      <button onclick="copyCognitiveReport()" class="neo-btn w-full py-3.5 rounded-2xl bg-pop-yellow border-2 border-slate-900 font-black text-xs uppercase shadow-pop flex items-center justify-center gap-2">
+        <i class="fa-solid fa-copy"></i>
+        <span>Copiar Informe para WhatsApp / Redes</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MEDALLAS Y LOGROS ================= -->
+  <div id="achievements-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-pop-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-slate-900/20 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 border-2 border-slate-900 text-slate-900 flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black leading-none">Vitrina de Medallas</h3>
+            <span class="text-[11px] font-bold text-slate-500">Logros desbloqueados en directo</span>
+          </div>
+        </div>
+        <button onclick="closeModal('achievements-modal')" class="w-8 h-8 rounded-xl border-2 border-slate-900 bg-slate-100 flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <!-- Lista de Logros -->
+      <div class="space-y-3" id="badges-list-container">
+        <!-- Rellenado por JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: AJUSTES & ACCESIBILIDAD ================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-slate-900 rounded-3xl max-w-md w-full p-6 shadow-pop-xl space-y-5">
+      <div class="flex items-center justify-between border-b-2 border-slate-900/20 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-pop-cyan border-2 border-slate-900 text-slate-900 flex items-center justify-center text-lg shadow-pop-sm">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black leading-none">Ajustes & Accesibilidad</h3>
+            <span class="text-[11px] font-bold text-slate-500">Personaliza la experiencia</span>
+          </div>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-xl border-2 border-slate-900 bg-slate-100 flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <!-- Conmutador Modo Daltónico -->
+      <div class="flex items-center justify-between p-3 bg-slate-50 border-2 border-slate-900 rounded-2xl">
+        <div>
+          <span class="font-black text-sm block">Modo Daltónico</span>
+          <span class="text-[11px] text-slate-500 font-semibold">Añade símbolos geométricos e iconos a colores</span>
+        </div>
+        <input type="checkbox" id="cb-toggle" onchange="toggleColorblindMode()" class="w-6 h-6 rounded border-2 border-slate-900 text-pop-yellow focus:ring-0 cursor-pointer">
+      </div>
+
+      <!-- Selector de Dificultad -->
+      <div class="space-y-2">
+        <label class="font-black text-xs uppercase tracking-wider block">Nivel de Dificultad</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setDifficulty('easy')" id="diff-btn-easy" class="diff-btn py-2.5 rounded-xl border-2 border-slate-900 text-xs font-black shadow-pop-sm">Fácil</button>
+          <button onclick="setDifficulty('medium')" id="diff-btn-medium" class="diff-btn py-2.5 rounded-xl border-2 border-slate-900 text-xs font-black shadow-pop-sm bg-pop-yellow">Medio</button>
+          <button onclick="setDifficulty('hard')" id="diff-btn-hard" class="diff-btn py-2.5 rounded-xl border-2 border-slate-900 text-xs font-black shadow-pop-sm">Extremo</button>
+        </div>
+        <span class="text-[11px] text-slate-500 font-semibold block" id="diff-description">Medio: tiempos estándar y desafíos equilibrados.</span>
+      </div>
+
+      <!-- Botón de Reset de Récords -->
+      <div class="pt-2 border-t-2 border-slate-100">
+        <button onclick="resetAllRecords()" class="neo-btn w-full py-2.5 rounded-xl bg-rose-100 border-2 border-slate-900 text-rose-700 text-xs font-black shadow-pop-sm">
+          Borrar Estadísticas y Récords Locales
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="w-full border-t-4 border-slate-900 bg-white py-3 text-center text-xs font-bold text-slate-600">
+    ¡ESPABILA! Arcade v3 &bull; Modo Duelo &bull; Triatlón 3 Vidas &bull; Control Total por Teclado
+  </footer>
+
+  <!-- ================= JAVASCRIPT GLOBAL Y DE JUEGOS ================= -->
+  <script>
+    /* =========================================================
+       0. SISTEMA DE PERFIL DE JUGADOR (AVATAR & APODO)
+       ========================================================= */
+    const AVATARS_LIST = [
+      '🧠', '⚡', '🐱', '🦊', '🤖', '🚀',
+      '🥷', '🦁', '👾', '🥑', '🥋', '🏆'
+    ];
+
+    const FUN_RANDOM_NAMES = [
+      'CerebroRelámpago', 'RayoNeuronal', 'CapitánReflejos',
+      'NinjaSinFreno', 'ChimpancéPro', 'MatemáticoLoco',
+      'OjoDeHalcón', 'NeuronaAtómica', 'TurboGamer',
+      'LinceÁgil', 'FlashMental', 'MaestroZen'
+    ];
+
+    let playerProfile = {
+      name: 'NinjaMental',
+      avatar: '🧠'
+    };
+
+    let p2Avatar = '🤖';
+
+    function initProfileUI() {
+      // Cargar de localStorage
+      const savedName = localStorage.getItem('espabila_player_name');
+      const savedAvatar = localStorage.getItem('espabila_player_avatar');
+
+      if (savedName) playerProfile.name = savedName;
+      if (savedAvatar) playerProfile.avatar = savedAvatar;
+
+      // Renderizar grid de avatares en el modal
+      const picker = document.getElementById('avatar-picker-grid');
+      picker.innerHTML = '';
+      AVATARS_LIST.forEach(av => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `avatar-option-btn neo-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl text-xl flex items-center justify-center border-2 border-slate-900 ${av === playerProfile.avatar ? 'bg-pop-yellow shadow-pop-sm scale-105' : 'bg-white hover:bg-slate-100'}`;
+        btn.textContent = av;
+        btn.onclick = () => selectProfileAvatar(av);
+        picker.appendChild(btn);
+      });
+
+      document.getElementById('player-name-input').value = playerProfile.name;
+      document.getElementById('avatar-preview-box').textContent = playerProfile.avatar;
+
+      updateProfileBadges();
+
+      // Si nunca ha guardado, mantener el modal visible como Onboarding inicial
+      if (!savedName) {
+        document.getElementById('profile-modal').classList.remove('hidden');
+        document.getElementById('profile-btn-label').textContent = '¡EMPEZAR A JUGAR!';
+        document.getElementById('profile-modal-title').textContent = '¡Bienvenido a ¡ESPABILA!!';
+      } else {
+        document.getElementById('profile-modal').classList.add('hidden');
+      }
+    }
+
+    function selectProfileAvatar(av) {
+      playerProfile.avatar = av;
+      document.getElementById('avatar-preview-box').textContent = av;
+      document.querySelectorAll('.avatar-option-btn').forEach(b => {
+        if (b.textContent.trim() === av) {
+          b.className = 'avatar-option-btn neo-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl text-xl flex items-center justify-center border-2 border-slate-900 bg-pop-yellow shadow-pop-sm scale-105';
+        } else {
+          b.className = 'avatar-option-btn neo-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl text-xl flex items-center justify-center border-2 border-slate-900 bg-white hover:bg-slate-100';
+        }
+      });
+      playArcadeFx('click');
+    }
+
+    function generateRandomNickname() {
+      const random = FUN_RANDOM_NAMES[Math.floor(Math.random() * FUN_RANDOM_NAMES.length)];
+      document.getElementById('player-name-input').value = random;
+      playArcadeFx('click');
+    }
+
+    function openProfileModal(isFirstTime = false) {
+      document.getElementById('player-name-input').value = playerProfile.name;
+      selectProfileAvatar(playerProfile.avatar);
+      document.getElementById('profile-btn-label').textContent = isFirstTime ? '¡EMPEZAR A JUGAR!' : 'GUARDAR PERFIL';
+      document.getElementById('profile-modal-title').textContent = isFirstTime ? '¡Bienvenido a ¡ESPABILA!!' : 'Editar Perfil Arcade';
+      document.getElementById('profile-modal').classList.remove('hidden');
+      playArcadeFx('click');
+    }
+
+    function savePlayerProfile() {
+      const input = document.getElementById('player-name-input');
+      const val = input.value.trim();
+      playerProfile.name = val ? val.slice(0, 16) : 'NinjaMental';
+
+      localStorage.setItem('espabila_player_name', playerProfile.name);
+      localStorage.setItem('espabila_player_avatar', playerProfile.avatar);
+
+      updateProfileBadges();
+      document.getElementById('profile-modal').classList.add('hidden');
+
+      playArcadeFx('fanfare');
+      launchConfettiParticles(35);
+      createFloatingScorePopup(`¡HOLA ${playerProfile.name.toUpperCase()}! 👋`);
+    }
+
+    function updateProfileBadges() {
+      document.getElementById('header-avatar').textContent = playerProfile.avatar;
+      document.getElementById('header-player-name').textContent = playerProfile.name;
+
+      // Actualizar también en Duel mode J1
+      const p1Av = document.getElementById('p1-duel-avatar');
+      const p1Nm = document.getElementById('p1-duel-name');
+      if (p1Av) p1Av.textContent = playerProfile.avatar;
+      if (p1Nm) p1Nm.textContent = playerProfile.name;
+    }
+
+    function cycleP2Avatar() {
+      const currentIdx = AVATARS_LIST.indexOf(p2Avatar);
+      const nextIdx = (currentIdx + 1) % AVATARS_LIST.length;
+      p2Avatar = AVATARS_LIST[nextIdx];
+      document.getElementById('p2-duel-avatar').textContent = p2Avatar;
+      playArcadeFx('click');
+    }
+
+    /* =========================================================
+       1. ESTADO GLOBAL, RANGOS DINÁMICOS & LOGROS
+       ========================================================= */
+    let globalHits = 0;
+    let globalMisses = 0;
+    let globalStreak = 0;
+    let totalReactionTime = 0;
+    let reactionTimeCount = 0;
+
+    let currentDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
+    let difficultyMultipliers = {
+      easy: { timeMultiplier: 1.35, desc: 'Fácil: +35% de tiempo de respuesta para pensar con calma.' },
+      medium: { timeMultiplier: 1.0, desc: 'Medio: equilibrio estándar entre reflejos y precisión.' },
+      hard: { timeMultiplier: 0.72, desc: 'Extremo: -28% de tiempo. Solo para reflejos ninja.' }
+    };
+
+    // Radar Metrics (4 Dimensiones Cognitivas)
+    let cognitiveMetrics = {
+      attention: 50,  // Stroop
+      memory: 50,     // Chimp
+      speed: 50,      // Math
+      tactics: 50     // TicTacToe / Simon
+    };
+
+    const RANKS = [
+      { name: 'Caracol Dormido', minHits: 0, minAcc: 0, icon: 'fa-snail', color: 'bg-slate-200' },
+      { name: 'Despierto', minHits: 12, minAcc: 65, icon: 'fa-eye', color: 'bg-blue-200' },
+      { name: 'Máquina de Reflejos', minHits: 30, minAcc: 80, icon: 'fa-bolt', color: 'bg-pop-yellow' },
+      { name: 'Nivel Ninja Alienígena', minHits: 60, minAcc: 90, icon: 'fa-user-ninja', color: 'bg-pop-pink text-white' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_blood', name: 'Primer Chispazo', desc: 'Consigue tu primer acierto.', icon: 'fa-lightbulb', unlocked: false },
+      { id: 'stroop_master', name: 'Inmune al Engaño', desc: 'Alcanza una racha de 10 aciertos en ¡Ojo al Engaño!.', icon: 'fa-eye', unlocked: false },
+      { id: 'human_calc', name: 'Calculadora Humana', desc: 'Logra 12 aciertos seguidos en Mates a Toda Pastilla.', icon: 'fa-calculator', unlocked: false },
+      { id: 'chimp_pro', name: 'Memoria de Chimpancé', desc: 'Supera el nivel de 8 números en Memoria Ninja.', icon: 'fa-brain', unlocked: false },
+      { id: 'streak_beast', name: 'Racha Imparable', desc: 'Consigue 20 aciertos consecutivos globales.', icon: 'fa-fire', unlocked: false },
+      { id: 'triathlon_survivor', name: 'Héroe del Triatlón', desc: 'Sobrevive a 10 rondas continuas en Triatlón Mental.', icon: 'fa-heart-pulse', unlocked: false }
+    ];
+
+    function calculateRank() {
+      const total = globalHits + globalMisses;
+      const acc = total > 0 ? (globalHits / total) * 100 : 100;
+
+      let currentRank = RANKS[0];
+      for (let i = RANKS.length - 1; i >= 0; i--) {
+        if (globalHits >= RANKS[i].minHits && acc >= RANKS[i].minAcc) {
+          currentRank = RANKS[i];
+          break;
+        }
+      }
+      return currentRank;
+    }
+
+    function updateGlobalStatsUI() {
+      document.getElementById('global-hits').textContent = globalHits;
+      document.getElementById('global-misses').textContent = globalMisses;
+      document.getElementById('global-streak').textContent = globalStreak;
+
+      const total = globalHits + globalMisses;
+      const acc = total > 0 ? Math.round((globalHits / total) * 100) : 100;
+      document.getElementById('global-accuracy').textContent = `${acc}%`;
+
+      const avgRt = reactionTimeCount > 0 ? Math.round(totalReactionTime / reactionTimeCount) : '--';
+      document.getElementById('global-avg-rt').textContent = `${avgRt} ms`;
+
+      // Actualizar Rango UI
+      const r = calculateRank();
+      const badge = document.getElementById('rank-badge');
+      badge.className = `${r.color} text-slate-900 text-[10px] font-black px-2.5 py-0.5 rounded-full border border-slate-900 uppercase shadow-pop-sm flex items-center gap-1`;
+      badge.innerHTML = `<i class="fa-solid ${r.icon}"></i> ${r.name}`;
+    }
+
+    function recordReactionTime(ms) {
+      if (!ms || ms <= 0) return;
+      totalReactionTime += ms;
+      reactionTimeCount++;
+      updateGlobalStatsUI();
+    }
+
+    function registerHit(gameKey, responseTimeMs = null, customLabel = null) {
+      globalHits++;
+      globalStreak++;
+      if (responseTimeMs) recordReactionTime(responseTimeMs);
+      updateGlobalStatsUI();
+      playArcadeFx('success');
+
+      // Animaciones Visuales Integradas
+      triggerHitAnimations(gameKey, responseTimeMs, customLabel);
+
+      // Ajuste métricas Radar
+      if (gameKey === 'stroop') {
+        stroopHits++;
+        document.getElementById('stroop-hits').textContent = stroopHits;
+        cognitiveMetrics.attention = Math.min(100, cognitiveMetrics.attention + 3);
+      } else if (gameKey === 'chimp') {
+        chimpHits++;
+        document.getElementById('chimp-hits').textContent = chimpHits;
+        cognitiveMetrics.memory = Math.min(100, cognitiveMetrics.memory + 4);
+      } else if (gameKey === 'math') {
+        mathHits++;
+        document.getElementById('math-hits').textContent = mathHits;
+        cognitiveMetrics.speed = Math.min(100, cognitiveMetrics.speed + 3);
+      } else if (gameKey === 'simon') {
+        simonHits++;
+        document.getElementById('simon-hits').textContent = simonHits;
+        cognitiveMetrics.tactics = Math.min(100, cognitiveMetrics.tactics + 3);
+      } else if (gameKey === 'ttt') {
+        tttWins++;
+        document.getElementById('ttt-hits').textContent = tttWins;
+        cognitiveMetrics.tactics = Math.min(100, cognitiveMetrics.tactics + 6);
+      }
+
+      checkAchievements();
+    }
+
+    /* =========================================================
+       NUEVO: MOTOR DE CELEBRACIONES & ANIMACIONES VISUALES
+       ========================================================= */
+    function triggerHitAnimations(gameKey, responseTimeMs, customLabel) {
+      // 1. Confeti dinámico
+      launchConfettiParticles();
+
+      // 2. Efecto bump en contadores del header
+      bumpElement('global-hits');
+      if (globalStreak > 1) bumpElement('global-streak');
+
+      // 3. Resplandor verde en contenedor del juego
+      const gameContainer = document.querySelector(`#view-${gameKey} > div:not(#floating-feedback-container)`);
+      if (gameContainer) {
+        gameContainer.classList.remove('win-glow-active');
+        void gameContainer.offsetWidth; // trigger reflow
+        gameContainer.classList.add('win-glow-active');
+      }
+
+      // 4. Texto flotante llamativo (+PUNTOS, ¡COMBO!, ¡PERFECTO!)
+      let text = customLabel || '+100 PTS';
+      if (!customLabel) {
+        if (responseTimeMs && responseTimeMs < 650) {
+          text = '⚡ ¡REFLEJO BRUTAL! +150';
+        } else if (globalStreak >= 10) {
+          text = `🔥 ¡COMBO x${globalStreak}!`;
+        } else if (globalStreak === 5) {
+          text = '⭐ ¡RACHA x5!';
+        } else {
+          const praises = ['¡PERFECTO!', '¡ACIERTO!', '¡CLAVADO!', '¡EXCELENTE!', '+100 PTS'];
+          text = praises[Math.floor(Math.random() * praises.length)];
+        }
+      }
+      createFloatingScorePopup(text);
+    }
+
+    function bumpElement(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('counter-bump');
+      void el.offsetWidth;
+      el.classList.add('counter-bump');
+      setTimeout(() => el.classList.remove('counter-bump'), 400);
+    }
+
+    function createFloatingScorePopup(text) {
+      const container = document.getElementById('floating-feedback-container');
+      const popup = document.createElement('div');
+      
+      const colors = ['bg-pop-yellow text-slate-900', 'bg-pop-mint text-white', 'bg-pop-pink text-white', 'bg-pop-cyan text-slate-900'];
+      const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+
+      popup.className = `floating-popup font-mono font-black text-sm sm:text-base px-3.5 py-1.5 rounded-2xl border-2 border-slate-900 shadow-pop ${chosenColor}`;
+      popup.style.left = `${50 + (Math.random() - 0.5) * 16}%`;
+      popup.style.top = `${45 + (Math.random() - 0.5) * 12}%`;
+      popup.innerHTML = `<span>${text}</span>`;
+
+      container.appendChild(popup);
+      setTimeout(() => popup.remove(), 950);
+    }
+
+    function showVictoryOverlay(title, subtitle, message, icon = 'fa-crown') {
+      const overlay = document.getElementById('epic-victory-overlay');
+      document.getElementById('victory-card-title').textContent = title;
+      document.getElementById('victory-card-sub').textContent = subtitle;
+      document.getElementById('victory-card-msg').textContent = message;
+      document.getElementById('victory-card-icon').className = `fa-solid ${icon}`;
+      document.getElementById('vic-stat-hits').textContent = `🎯 Aciertos: ${globalHits}`;
+      document.getElementById('vic-stat-streak').textContent = `🔥 Racha: ${globalStreak}`;
+
+      // Mostrar avatar y apodo del jugador
+      document.getElementById('vic-avatar').textContent = playerProfile.avatar;
+      document.getElementById('vic-player-name').textContent = playerProfile.name;
+
+      overlay.classList.remove('hidden');
+      playArcadeFx('fanfare');
+      
+      // Multiráfaga de confeti para la victoria
+      launchConfettiParticles(65);
+      setTimeout(() => launchConfettiParticles(45), 250);
+      setTimeout(() => launchConfettiParticles(35), 550);
+    }
+
+    function closeVictoryOverlay() {
+      document.getElementById('epic-victory-overlay').classList.add('hidden');
+    }
+
+    function registerMiss(gameKey) {
+      globalMisses++;
+      globalStreak = 0;
+      updateGlobalStatsUI();
+      playArcadeFx('error');
+
+      document.body.classList.add('shake');
+      setTimeout(() => document.body.classList.remove('shake'), 380);
+
+      if (gameKey === 'stroop') {
+        stroopMisses++;
+        document.getElementById('stroop-misses').textContent = stroopMisses;
+        cognitiveMetrics.attention = Math.max(15, cognitiveMetrics.attention - 2);
+      } else if (gameKey === 'chimp') {
+        chimpMisses++;
+        document.getElementById('chimp-misses').textContent = chimpMisses;
+        cognitiveMetrics.memory = Math.max(15, cognitiveMetrics.memory - 2);
+      } else if (gameKey === 'math') {
+        mathMisses++;
+        document.getElementById('math-misses').textContent = mathMisses;
+        cognitiveMetrics.speed = Math.max(15, cognitiveMetrics.speed - 2);
+      } else if (gameKey === 'simon') {
+        simonMisses++;
+        document.getElementById('simon-misses').textContent = simonMisses;
+        cognitiveMetrics.tactics = Math.max(15, cognitiveMetrics.tactics - 2);
+      } else if (gameKey === 'ttt') {
+        tttLosses++;
+        document.getElementById('ttt-misses').textContent = tttLosses;
+        cognitiveMetrics.tactics = Math.max(15, cognitiveMetrics.tactics - 3);
+      }
+    }
+
+    /* =========================================================
+       2. SISTEMA DE LOGROS & TOASTS NOTIFICACIONES
+       ========================================================= */
+    function checkAchievements() {
+      if (globalHits >= 1) unlockAchievement('first_blood');
+      if (stroopStreak >= 10) unlockAchievement('stroop_master');
+      if (mathStreak >= 12) unlockAchievement('human_calc');
+      if (chimpCount >= 8) unlockAchievement('chimp_pro');
+      if (globalStreak >= 20) unlockAchievement('streak_beast');
+      if (survivalRound >= 10) unlockAchievement('triathlon_survivor');
+    }
+
+    function unlockAchievement(id) {
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (ach && !ach.unlocked) {
+        ach.unlocked = true;
+        saveAchievements();
+        showToastAchievement(ach);
+        updateAchievementsPill();
+      }
+    }
+
+    function showToastAchievement(ach) {
+      const toast = document.createElement('div');
+      toast.className = 'neo-btn bg-white border-2 border-slate-900 p-3 rounded-2xl shadow-pop flex items-center gap-3 animate-bounce';
+      toast.innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-pop-yellow border-2 border-slate-900 flex items-center justify-center text-slate-900 text-lg">
+          <i class="fa-solid ${ach.icon}"></i>
+        </div>
+        <div>
+          <span class="text-[9px] font-black uppercase text-pop-pink block">¡Logro Desbloqueado!</span>
+          <span class="text-xs font-black text-slate-900">${ach.name}</span>
+        </div>
+      `;
+      document.getElementById('toast-container').appendChild(toast);
+      playArcadeFx('fanfare');
+      setTimeout(() => {
+        toast.remove();
+      }, 4200);
+    }
+
+    function updateAchievementsPill() {
+      const count = ACHIEVEMENTS.filter(a => a.unlocked).length;
+      document.getElementById('badge-count-pill').textContent = `${count}/${ACHIEVEMENTS.length}`;
+      renderAchievementsList();
+    }
+
+    function renderAchievementsList() {
+      const container = document.getElementById('badges-list-container');
+      container.innerHTML = '';
+      ACHIEVEMENTS.forEach(a => {
+        const item = document.createElement('div');
+        item.className = `p-3 rounded-2xl border-2 border-slate-900 flex items-center gap-3 ${a.unlocked ? 'bg-amber-50 shadow-pop-sm' : 'bg-slate-100 opacity-60'}`;
+        item.innerHTML = `
+          <div class="w-10 h-10 rounded-xl border-2 border-slate-900 flex items-center justify-center text-lg ${a.unlocked ? 'bg-pop-yellow text-slate-900' : 'bg-slate-300 text-slate-500'}">
+            <i class="fa-solid ${a.icon}"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-slate-900">${a.name}</span>
+              ${a.unlocked ? '<span class="text-[10px] font-black text-emerald-600 uppercase bg-emerald-100 px-2 py-0.5 rounded-full border border-slate-900">Desbloqueado</span>' : '<span class="text-[10px] font-bold text-slate-400">Bloqueado</span>'}
+            </div>
+            <p class="text-[11px] font-semibold text-slate-600 mt-0.5">${a.desc}</p>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function saveAchievements() {
+      const saved = ACHIEVEMENTS.filter(a => a.unlocked).map(a => a.id);
+      localStorage.setItem('espabila_achievements', JSON.stringify(saved));
+    }
+
+    function loadAchievements() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('espabila_achievements') || '[]');
+        ACHIEVEMENTS.forEach(a => {
+          if (saved.includes(a.id)) a.unlocked = true;
+        });
+      } catch(e) {}
+      updateAchievementsPill();
+    }
+
+    /* =========================================================
+       3. EFECTOS DE SONIDO SINTETIZADOS (Web Audio API)
+       ========================================================= */
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('sound-icon');
+      if (audioEnabled) {
+        icon.className = 'fa-solid fa-volume-high';
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.08) {
+      if (!audioEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (err) {}
+    }
+
+    function playArcadeFx(type) {
+      if (!audioEnabled) return;
+      switch (type) {
+        case 'click':
+          playTone(550, 'sine', 0.04, 0.05);
+          break;
+        case 'success':
+          setTimeout(() => playTone(587.33, 'triangle', 0.08, 0.08), 0);
+          setTimeout(() => playTone(880.00, 'triangle', 0.14, 0.09), 65);
+          break;
+        case 'error':
+          setTimeout(() => playTone(220, 'sawtooth', 0.1, 0.08), 0);
+          setTimeout(() => playTone(146.83, 'sawtooth', 0.2, 0.09), 70);
+          break;
+        case 'fanfare':
+          [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+            setTimeout(() => playTone(f, 'sine', 0.16, 0.09), i * 75);
+          });
+          break;
+      }
+    }
+
+    /* =========================================================
+       4. CONFETTI CANVAS PARTICLES
+       ========================================================= */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfettiParticles(amount = 26) {
+      const colors = ['#FF4D8D', '#06B6D4', '#FFE043', '#10B981', '#8B5CF6', '#F59E0B', '#3B82F6'];
+      for (let i = 0; i < amount; i++) {
+        particles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -(Math.random() * 8 + 4), // Impulso explosivo hacia arriba
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 8,
+          alpha: 1
+        });
+      }
+    }
+
+    function updateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28; // Gravedad
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.02;
+
+        if (p.alpha <= 0 || p.y > canvas.height) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+      requestAnimationFrame(updateParticles);
+    }
+    requestAnimationFrame(updateParticles);
+
+    /* =========================================================
+       5. ENRUTADOR DE VISTAS & MODALES
+       ========================================================= */
+    let currentActiveView = 'menu';
+    const allViews = ['menu', 'survival', 'duel', 'online-arena', 'stroop', 'chimp', 'math', 'simon', 'tictactoe'];
+
+    function navigateTo(viewName) {
+      playArcadeFx('click');
+      clearInterval(stroopTimerInterval);
+      clearInterval(mathTimerInterval);
+      clearInterval(survivalTimerInterval);
+
+      allViews.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const activeEl = document.getElementById(`view-${viewName}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      currentActiveView = viewName;
+      const btnBack = document.getElementById('btn-back-menu');
+
+      if (viewName === 'menu') {
+        btnBack.classList.add('hidden');
+        refreshRecordsUI();
+      } else {
+        btnBack.classList.remove('hidden');
+      }
+
+      // Reinicios según vista
+      if (viewName === 'chimp') chimpInitRound(chimpCount);
+      if (viewName === 'stroop') stroopReset();
+      if (viewName === 'math') mathReset();
+      if (viewName === 'tictactoe') tttResetBoard();
+      if (viewName === 'simon') simonReset();
+      if (viewName === 'duel') duelReset();
+    }
+
+    function refreshRecordsUI() {
+      document.getElementById('menu-stroop-score').textContent = `Récord: ${localStorage.getItem('rec_stroop') || 0}`;
+      document.getElementById('menu-chimp-score').textContent = `Nivel Máx: ${localStorage.getItem('rec_chimp') || 5}`;
+      document.getElementById('menu-math-score').textContent = `Racha Récord: ${localStorage.getItem('rec_math') || 0}`;
+      document.getElementById('menu-simon-score').textContent = `Récord: ${localStorage.getItem('rec_simon') || 0} Rondas`;
+    }
+
+    function openModal(id) {
+      playArcadeFx('click');
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'achievements-modal') renderAchievementsList();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    /* =========================================================
+       6. RADAR DE HABILIDADES & COMPARTIR INFORME
+       ========================================================= */
+    let radarChartInstance = null;
+
+    function openCognitiveReport() {
+      openModal('report-modal');
+
+      const total = globalHits + globalMisses;
+      const acc = total > 0 ? Math.round((globalHits / total) * 100) : 100;
+      const avgRt = reactionTimeCount > 0 ? Math.round(totalReactionTime / reactionTimeCount) : 0;
+      const rank = calculateRank().name;
+
+      document.getElementById('rep-player').textContent = `${playerProfile.avatar} ${playerProfile.name}`;
+      document.getElementById('rep-accuracy').textContent = `${acc}%`;
+      document.getElementById('rep-rt').textContent = `${avgRt} ms`;
+      document.getElementById('rep-streak').textContent = globalStreak;
+      document.getElementById('rep-rank').textContent = rank;
+
+      const ctxRadar = document.getElementById('cognitiveRadarChart').getContext('2d');
+      if (radarChartInstance) radarChartInstance.destroy();
+
+      radarChartInstance = new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: ['Atención Selectiva', 'Memoria Espacial', 'Velocidad Mates', 'Control e Inhibición'],
+          datasets: [{
+            label: 'Nivel Cognitivo (%)',
+            data: [
+              cognitiveMetrics.attention,
+              cognitiveMetrics.memory,
+              cognitiveMetrics.speed,
+              cognitiveMetrics.tactics
+            ],
+            backgroundColor: 'rgba(255, 77, 141, 0.25)',
+            borderColor: '#FF4D8D',
+            borderWidth: 3,
+            pointBackgroundColor: '#0F172A',
+            pointBorderColor: '#FFE043',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, display: false },
+              grid: { color: 'rgba(15, 23, 42, 0.15)' },
+              pointLabels: {
+                font: { family: 'Outfit', size: 11, weight: 'bold' },
+                color: '#0F172A'
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    function copyCognitiveReport() {
+      const total = globalHits + globalMisses;
+      const acc = total > 0 ? Math.round((globalHits / total) * 100) : 100;
+      const avgRt = reactionTimeCount > 0 ? Math.round(totalReactionTime / reactionTimeCount) : 0;
+      const rank = calculateRank().name;
+
+      const reportText = `🧠 ¡INFORME DE ENTRENAMIENTO MENTAL!\n` +
+        `👤 Jugador: ${playerProfile.avatar} ${playerProfile.name}\n` +
+        `🎖️ Rango: ${rank}\n` +
+        `🎯 Precisión: ${acc}% (${globalHits} Aciertos / ${globalMisses} Fallos)\n` +
+        `⚡ Tiempo medio de reacción: ${avgRt} ms\n` +
+        `🔥 Racha máxima: ${globalStreak}\n` +
+        `📊 Habilidades -> Atención: ${cognitiveMetrics.attention}% | Memoria: ${cognitiveMetrics.memory}% | Mates: ${cognitiveMetrics.speed}% | Control: ${cognitiveMetrics.tactics}%\n` +
+        `¿Superas mis reflejos en ¡ESPABILA!? ⚡`;
+
+      const dummy = document.createElement("textarea");
+      document.body.appendChild(dummy);
+      dummy.value = reportText;
+      dummy.select();
+      document.execCommand("copy");
+      document.body.removeChild(dummy);
+
+      playArcadeFx('fanfare');
+      alert('¡Informe copiado al portapapeles! Ya puedes pegarlo en WhatsApp o tus redes.');
+    }
+
+    /* =========================================================
+       7. AJUSTES, ACCESIBILIDAD & DIFICULTAD
+       ========================================================= */
+    function toggleColorblindMode() {
+      const isChecked = document.getElementById('cb-toggle').checked;
+      if (isChecked) {
+        document.body.classList.add('colorblind-mode');
+      } else {
+        document.body.classList.remove('colorblind-mode');
+      }
+    }
+
+    function setDifficulty(level) {
+      currentDifficulty = level;
+      document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('bg-pop-yellow'));
+      document.getElementById(`diff-btn-${level}`).classList.add('bg-pop-yellow');
+      document.getElementById('diff-description').textContent = difficultyMultipliers[level].desc;
+      playArcadeFx('click');
+    }
+
+    function resetAllRecords() {
+      if (confirm('¿Deseas reiniciar todas las estadísticas y logros locales?')) {
+        localStorage.clear();
+        globalHits = 0;
+        globalMisses = 0;
+        globalStreak = 0;
+        totalReactionTime = 0;
+        reactionTimeCount = 0;
+        cognitiveMetrics = { attention: 50, memory: 50, speed: 50, tactics: 50 };
+        ACHIEVEMENTS.forEach(a => a.unlocked = false);
+        updateGlobalStatsUI();
+        refreshRecordsUI();
+        updateAchievementsPill();
+        closeModal('settings-modal');
+        playArcadeFx('error');
+      }
+    }
+
+    /* =========================================================
+       8. SOPORTE DE ATAJOS DE TECLADO GLOBALES
+       ========================================================= */
+    window.addEventListener('keydown', (e) => {
+      // Si la ventana de victoria está abierta, cerrar con espacio o enter
+      const victoryOverlay = document.getElementById('epic-victory-overlay');
+      if (!victoryOverlay.classList.contains('hidden')) {
+        if (e.code === 'Space' || e.key === 'Enter') {
+          e.preventDefault();
+          closeVictoryOverlay();
+          return;
+        }
+      }
+
+      if (e.key === 'Escape') {
+        closeModal('report-modal');
+        closeModal('achievements-modal');
+        closeModal('settings-modal');
+        closeVictoryOverlay();
+        navigateTo('menu');
+        return;
+      }
+
+      // Atajos según la pantalla activa
+      if (currentActiveView === 'stroop') {
+        if (e.key === '1' || e.key === 'q' || e.key === 'Q') stroopAnswer('ROJO');
+        else if (e.key === '2' || e.key === 'w' || e.key === 'W') stroopAnswer('AZUL');
+        else if (e.key === '3' || e.key === 'e' || e.key === 'E') stroopAnswer('VERDE');
+        else if (e.key === '4' || e.key === 'r' || e.key === 'R') stroopAnswer('AMARILLO');
+        else if (e.code === 'Space') { e.preventDefault(); stroopStartGame(); }
+      } else if (currentActiveView === 'math') {
+        if (e.key === '1') mathCheckAnswer(0);
+        else if (e.key === '2') mathCheckAnswer(1);
+        else if (e.key === '3') mathCheckAnswer(2);
+        else if (e.key === '4') mathCheckAnswer(3);
+        else if (e.code === 'Space') { e.preventDefault(); mathStartGame(); }
+      } else if (currentActiveView === 'online-arena') {
+        if (e.key === '1') onlineSubmitChoice(0);
+        else if (e.key === '2') onlineSubmitChoice(1);
+        else if (e.key === '3') onlineSubmitChoice(2);
+        else if (e.key === '4') onlineSubmitChoice(3);
+      } else if (currentActiveView === 'simon') {
+        if (['1','2','3','4','5','6'].includes(e.key)) simonUserClick(parseInt(e.key, 10) - 1);
+        else if (e.code === 'Space') { e.preventDefault(); simonStartGame(); }
+      } else if (currentActiveView === 'chimp' && e.code === 'Space') {
+        e.preventDefault();
+        chimpInitRound(chimpCount);
+      } else if (currentActiveView === 'tictactoe' && e.code === 'Space') {
+        e.preventDefault();
+        tttResetBoard();
+      }
+
+      // Teclas para Duelo Local 1 vs 1
+      if (currentActiveView === 'duel') {
+        // Jugador 1: Q, W, A, S
+        if (e.key === 'q' || e.key === 'Q') duelPlayerSubmit(1, 0);
+        else if (e.key === 'w' || e.key === 'W') duelPlayerSubmit(1, 1);
+        else if (e.key === 'a' || e.key === 'A') duelPlayerSubmit(1, 2);
+        else if (e.key === 's' || e.key === 'S') duelPlayerSubmit(1, 3);
+
+        // Jugador 2: U, I, J, K o numpad 7, 8, 4, 5
+        if (e.key === 'u' || e.key === 'U' || e.key === '7') duelPlayerSubmit(2, 0);
+        else if (e.key === 'i' || e.key === 'I' || e.key === '8') duelPlayerSubmit(2, 1);
+        else if (e.key === 'j' || e.key === 'J' || e.key === '4') duelPlayerSubmit(2, 2);
+        else if (e.key === 'k' || e.key === 'K' || e.key === '5') duelPlayerSubmit(2, 3);
+      }
+    });
+
+    /* =========================================================
+       9. MODO SUPERVIVENCIA: TRIATLÓN MENTAL (3 VIDAS)
+       ========================================================= */
+    let survivalLives = 3;
+    let survivalRound = 1;
+    let survivalTimerInterval = null;
+    let survivalSubAnswer = null;
+
+    function startSurvivalMode() {
+      survivalLives = 3;
+      survivalRound = 1;
+      navigateTo('survival');
+      updateSurvivalLivesUI();
+      survivalNextChallenge();
+    }
+
+    function updateSurvivalLivesUI() {
+      const container = document.getElementById('survival-hearts');
+      container.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        container.innerHTML += i < survivalLives ? '<i class="fa-solid fa-heart text-rose-500"></i>' : '<i class="fa-regular fa-heart text-slate-300"></i>';
+      }
+      document.getElementById('survival-stage').textContent = survivalRound;
+    }
+
+    function survivalNextChallenge() {
+      clearInterval(survivalTimerInterval);
+      if (survivalLives <= 0) {
+        survivalGameOver();
+        return;
+      }
+
+      updateSurvivalLivesUI();
+      const arena = document.getElementById('survival-arena');
+      arena.innerHTML = '';
+
+      // Tipo aleatorio: 0 = Math, 1 = Stroop
+      const type = Math.random() > 0.5 ? 'math' : 'stroop';
+      const baseTime = Math.max(1200, 2400 - (survivalRound * 80));
+      const effectiveTime = baseTime * difficultyMultipliers[currentDifficulty].timeMultiplier;
+      const startTime = Date.now();
+
+      if (type === 'math') {
+        const a = Math.floor(Math.random() * 20) + 3;
+        const b = Math.floor(Math.random() * 20) + 2;
+        const op = Math.random() > 0.5 ? '+' : '-';
+        const correct = op === '+' ? a + b : a - b;
+        survivalSubAnswer = correct;
+
+        arena.innerHTML = `
+          <div class="text-xs font-black text-pop-pink uppercase">¡Ronda de Cálculo Rápido!</div>
+          <div class="text-5xl font-black font-mono py-2">${a} ${op} ${b}</div>
+          <div class="grid grid-cols-2 gap-2 mt-4" id="surv-math-opts"></div>
+        `;
+
+        const opts = new Set([correct]);
+        while (opts.size < 4) opts.add(correct + (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 6) + 1));
+        const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+
+        const optsContainer = document.getElementById('surv-math-opts');
+        shuffled.forEach(num => {
+          const btn = document.createElement('button');
+          btn.className = 'neo-btn p-3 bg-white border-2 border-slate-900 rounded-xl font-mono text-xl font-black shadow-pop-sm';
+          btn.textContent = num;
+          btn.onclick = () => {
+            const rt = Date.now() - startTime;
+            if (num === survivalSubAnswer) {
+              registerHit('math', rt);
+              survivalRound++;
+              survivalNextChallenge();
+            } else {
+              survivalHandleMiss();
+            }
+          };
+          optsContainer.appendChild(btn);
+        });
+
+      } else {
+        // Stroop challenge
+        const words = ['ROJO', 'AZUL', 'VERDE'];
+        const hexes = { 'ROJO': '#EF4444', 'AZUL': '#0284C7', 'VERDE': '#10B981' };
+        const word = words[Math.floor(Math.random() * words.length)];
+        let colorWord;
+        do { colorWord = words[Math.floor(Math.random() * words.length)]; } while(colorWord === word);
+
+        survivalSubAnswer = colorWord; // Tinta
+
+        arena.innerHTML = `
+          <div class="text-xs font-black text-rose-600 uppercase">¡Pulsa el COLOR de la tinta!</div>
+          <div class="text-5xl font-black py-2 tracking-wide" style="color: ${hexes[colorWord]}">${word}</div>
+          <div class="grid grid-cols-3 gap-2 mt-4">
+            <button onclick="survivalStroopCheck('ROJO', ${startTime})" class="neo-btn p-3 bg-rose-500 text-white font-black rounded-xl border-2 border-slate-900 shadow-pop-sm">ROJO</button>
+            <button onclick="survivalStroopCheck('AZUL', ${startTime})" class="neo-btn p-3 bg-sky-500 text-white font-black rounded-xl border-2 border-slate-900 shadow-pop-sm">AZUL</button>
+            <button onclick="survivalStroopCheck('VERDE', ${startTime})" class="neo-btn p-3 bg-emerald-500 text-white font-black rounded-xl border-2 border-slate-900 shadow-pop-sm">VERDE</button>
+          </div>
+        `;
+      }
+
+      survivalTimerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const rem = Math.max(0, 100 - (elapsed / effectiveTime) * 100);
+        document.getElementById('survival-timer-bar').style.width = `${rem}%`;
+
+        if (rem <= 0) {
+          clearInterval(survivalTimerInterval);
+          survivalHandleMiss();
+        }
+      }, 30);
+    }
+
+    function survivalStroopCheck(choice, startTime) {
+      const rt = Date.now() - startTime;
+      if (choice === survivalSubAnswer) {
+        registerHit('stroop', rt);
+        survivalRound++;
+        survivalNextChallenge();
+      } else {
+        survivalHandleMiss();
+      }
+    }
+
+    function survivalHandleMiss() {
+      clearInterval(survivalTimerInterval);
+      survivalLives--;
+      registerMiss('stroop');
+      if (survivalLives <= 0) {
+        survivalGameOver();
+      } else {
+        setTimeout(survivalNextChallenge, 500);
+      }
+    }
+
+    function survivalGameOver() {
+      clearInterval(survivalTimerInterval);
+      const arena = document.getElementById('survival-arena');
+      arena.innerHTML = `
+        <div class="space-y-3">
+          <i class="fa-solid fa-skull text-5xl text-rose-500"></i>
+          <h3 class="text-2xl font-black">¡Fin de la Partida!</h3>
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full border border-slate-900 text-xs font-black">
+            <span>${playerProfile.avatar}</span> <span>${playerProfile.name}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-600">Sobreviviste hasta la ronda <strong>${survivalRound}</strong></p>
+          <button onclick="startSurvivalMode()" class="neo-btn px-6 py-3 rounded-2xl bg-pop-yellow border-2 border-slate-900 font-black text-xs uppercase shadow-pop">
+            Reintentar Triatlón
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       10. MODO DUELO 1 VS 1 LOCAL
+       ========================================================= */
+    let duelP1Score = 0;
+    let duelP2Score = 0;
+    let duelCorrect = 0;
+    let duelActive = false;
+
+    function duelReset() {
+      duelP1Score = 0;
+      duelP2Score = 0;
+      duelActive = false;
+      document.getElementById('p1-score').textContent = '0 pts';
+      document.getElementById('p2-score').textContent = '0 pts';
+      document.getElementById('duel-question-p1').textContent = '¿? + ¿?';
+      document.getElementById('duel-question-p2').textContent = '¿? + ¿?';
+    }
+
+    function duelStartGame() {
+      duelReset();
+      duelActive = true;
+      duelNextRound();
+    }
+
+    function duelNextRound() {
+      if (!duelActive) return;
+
+      const a = Math.floor(Math.random() * 25) + 3;
+      const b = Math.floor(Math.random() * 25) + 3;
+      duelCorrect = a + b;
+
+      const expr = `${a} + ${b}`;
+      document.getElementById('duel-question-p1').textContent = expr;
+      document.getElementById('duel-question-p2').textContent = expr;
+
+      const answers = new Set([duelCorrect]);
+      while (answers.size < 4) {
+        answers.add(duelCorrect + (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 5) + 1));
+      }
+      const shuffled = Array.from(answers).sort(() => Math.random() - 0.5);
+
+      document.querySelectorAll('.p1-val').forEach((el, i) => {
+        el.textContent = shuffled[i];
+        el.parentElement.dataset.val = shuffled[i];
+      });
+      document.querySelectorAll('.p2-val').forEach((el, i) => {
+        el.textContent = shuffled[i];
+        el.parentElement.dataset.val = shuffled[i];
+      });
+    }
+
+    function duelPlayerSubmit(player, btnIndex) {
+      if (!duelActive) return;
+
+      const btns = document.querySelectorAll(player === 1 ? '.p1-btn' : '.p2-btn');
+      const val = parseInt(btns[btnIndex].dataset.val, 10);
+      const p2Name = document.getElementById('p2-duel-name-input').value.trim() || 'Rival 2';
+
+      if (val === duelCorrect) {
+        playArcadeFx('success');
+        if (player === 1) duelP1Score++;
+        else duelP2Score++;
+        createFloatingScorePopup(player === 1 ? `¡PUNTO ${playerProfile.name.toUpperCase()}! 💥` : `¡PUNTO ${p2Name.toUpperCase()}! 💥`);
+      } else {
+        playArcadeFx('error');
+        // El fallo le da punto al oponente
+        if (player === 1) duelP2Score++;
+        else duelP1Score++;
+        createFloatingScorePopup('¡FALLO! PUNTO RIVAL');
+      }
+
+      document.getElementById('p1-score').textContent = `${duelP1Score} pts`;
+      document.getElementById('p2-score').textContent = `${duelP2Score} pts`;
+      bumpElement(player === 1 ? 'p1-score' : 'p2-score');
+
+      if (duelP1Score >= 5 || duelP2Score >= 5) {
+        duelActive = false;
+        const winner = duelP1Score >= 5 ? `¡${playerProfile.avatar} ${playerProfile.name.toUpperCase()} GANA EL DUELO!` : `¡${p2Avatar} ${p2Name.toUpperCase()} GANA EL DUELO!`;
+        showVictoryOverlay(winner, 'DUELO CARA A CARA', 'Demostró reflejos superiores en el mismo teclado.', 'fa-trophy');
+      } else {
+        duelNextRound();
+      }
+    }
+
+    /* =========================================================
+       10.5 SISTEMA MULTIJUGADOR ONLINE P2P (PEERJS / WEBRTC)
+       ========================================================= */
+    let peerInstance = null;
+    let peerConnection = null;
+    let onlineRoomCode = null;
+    let isOnlineHost = false;
+    let onlineOpponent = { name: 'Rival', avatar: '🤖' };
+
+    let onlineMyScore = 0;
+    let onlinePeerScore = 0;
+    let onlineRoundActive = false;
+    let onlineCurrentCorrect = null;
+    let onlineGameMode = 'math'; // 'math' | 'stroop'
+
+    const P2P_PREFIX = 'espabila-';
+
+    function initPeerNetwork(callback) {
+      if (peerInstance && !peerInstance.destroyed) {
+        if (callback) callback();
+        return;
+      }
+
+      // Generar ID único amigable para PeerJS
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000).toString();
+      onlineRoomCode = `ESPA-${randomSuffix}`;
+
+      try {
+        peerInstance = new Peer(`${P2P_PREFIX}${onlineRoomCode}`, {
+          debug: 1
+        });
+
+        peerInstance.on('open', (id) => {
+          document.getElementById('host-room-code-display').textContent = onlineRoomCode;
+          document.getElementById('p2p-status-dot').className = 'w-3 h-3 rounded-full bg-emerald-500';
+          document.getElementById('p2p-status-text').textContent = 'Listo. Comparte el código o enlace.';
+          if (callback) callback();
+        });
+
+        // Escuchar conexiones entrantes (siendo Host)
+        peerInstance.on('connection', (conn) => {
+          isOnlineHost = true;
+          setupDataConnection(conn);
+        });
+
+        peerInstance.on('error', (err) => {
+          console.warn('Peer error:', err);
+          document.getElementById('p2p-status-dot').className = 'w-3 h-3 rounded-full bg-rose-500';
+          document.getElementById('p2p-status-text').textContent = 'Aviso de conexión o código duplicado.';
+        });
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function openOnlineLobby() {
+      openModal('online-lobby-modal');
+      switchOnlineTab('host');
+      initPeerNetwork();
+    }
+
+    function closeOnlineLobby() {
+      closeModal('online-lobby-modal');
+    }
+
+    function switchOnlineTab(tab) {
+      const hostBtn = document.getElementById('tab-host-btn');
+      const joinBtn = document.getElementById('tab-join-btn');
+      const panelHost = document.getElementById('online-panel-host');
+      const panelJoin = document.getElementById('online-panel-join');
+
+      if (tab === 'host') {
+        hostBtn.className = 'py-2 rounded-xl text-xs font-black uppercase transition-all bg-white shadow-pop-sm border border-slate-900';
+        joinBtn.className = 'py-2 rounded-xl text-xs font-black uppercase transition-all text-slate-600 hover:text-slate-900';
+        panelHost.classList.remove('hidden');
+        panelJoin.classList.add('hidden');
+      } else {
+        joinBtn.className = 'py-2 rounded-xl text-xs font-black uppercase transition-all bg-white shadow-pop-sm border border-slate-900';
+        hostBtn.className = 'py-2 rounded-xl text-xs font-black uppercase transition-all text-slate-600 hover:text-slate-900';
+        panelJoin.classList.remove('hidden');
+        panelHost.classList.add('hidden');
+      }
+      playArcadeFx('click');
+    }
+
+    function copyRoomCode() {
+      if (!onlineRoomCode) return;
+      copyTextToClipboard(onlineRoomCode);
+      createFloatingScorePopup('¡CÓDIGO COPIADO! 📋');
+      playArcadeFx('success');
+    }
+
+    function copyRoomLink() {
+      if (!onlineRoomCode) return;
+      const url = `${window.location.origin}${window.location.pathname}#join=${onlineRoomCode}`;
+      copyTextToClipboard(url);
+      createFloatingScorePopup('¡ENLACE COPIADO! 🔗');
+      playArcadeFx('fanfare');
+    }
+
+    function copyTextToClipboard(text) {
+      const dummy = document.createElement("textarea");
+      document.body.appendChild(dummy);
+      dummy.value = text;
+      dummy.select();
+      document.execCommand("copy");
+      document.body.removeChild(dummy);
+    }
+
+    function connectToRoom(codeToJoin = null) {
+      const rawCode = codeToJoin || document.getElementById('join-code-input').value.trim();
+      if (!rawCode) return;
+
+      const cleanCode = rawCode.toUpperCase().replace(/\s+/g, '');
+      document.getElementById('p2p-status-text').textContent = `Conectando con ${cleanCode}...`;
+      document.getElementById('p2p-status-dot').className = 'w-3 h-3 rounded-full bg-amber-400 animate-ping';
+
+      initPeerNetwork(() => {
+        isOnlineHost = false;
+        const targetPeerId = cleanCode.startsWith(P2P_PREFIX) ? cleanCode : `${P2P_PREFIX}${cleanCode}`;
+        const conn = peerInstance.connect(targetPeerId, { reliable: true });
+        setupDataConnection(conn);
+      });
+    }
+
+    function setupDataConnection(conn) {
+      peerConnection = conn;
+
+      peerConnection.on('open', () => {
+        document.getElementById('p2p-status-dot').className = 'w-3 h-3 rounded-full bg-emerald-500';
+        document.getElementById('p2p-status-text').textContent = '¡Rival conectado!';
+        playArcadeFx('fanfare');
+        launchConfettiParticles(35);
+
+        // Enviar mi perfil de inmediato
+        sendP2PMessage({
+          type: 'PROFILE_HANDSHAKE',
+          name: playerProfile.name,
+          avatar: playerProfile.avatar
+        });
+
+        if (isOnlineHost) {
+          const startBtn = document.getElementById('btn-start-online-match');
+          startBtn.disabled = false;
+          startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          document.getElementById('btn-start-online-label').textContent = '¡COMENZAR PARTIDA ONLINE!';
+        } else {
+          document.getElementById('btn-start-online-label').textContent = 'Esperando a que el Host inicie...';
+        }
+      });
+
+      peerConnection.on('data', (data) => {
+        handleP2PMessage(data);
+      });
+
+      peerConnection.on('close', () => {
+        document.getElementById('p2p-status-dot').className = 'w-3 h-3 rounded-full bg-rose-500';
+        document.getElementById('p2p-status-text').textContent = 'El rival se ha desconectado.';
+        createFloatingScorePopup('⚠️ RIVAL DESCONECTADO');
+        playArcadeFx('error');
+      });
+    }
+
+    function sendP2PMessage(msg) {
+      if (peerConnection && peerConnection.open) {
+        peerConnection.send(msg);
+      }
+    }
+
+    function handleP2PMessage(msg) {
+      if (!msg || !msg.type) return;
+
+      switch (msg.type) {
+        case 'PROFILE_HANDSHAKE':
+          onlineOpponent.name = msg.name || 'Rival';
+          onlineOpponent.avatar = msg.avatar || '🤖';
+
+          // Mostrar tarjeta de preview
+          const preview = document.getElementById('p2p-peer-preview');
+          preview.classList.remove('hidden');
+          preview.classList.add('flex');
+          document.getElementById('preview-avatar').textContent = onlineOpponent.avatar;
+          document.getElementById('preview-name').textContent = onlineOpponent.name;
+
+          // Responder con mi perfil si soy Guest
+          if (!isOnlineHost) {
+            sendP2PMessage({
+              type: 'PROFILE_ACK',
+              name: playerProfile.name,
+              avatar: playerProfile.avatar
+            });
+          }
+          break;
+
+        case 'PROFILE_ACK':
+          onlineOpponent.name = msg.name || 'Rival';
+          onlineOpponent.avatar = msg.avatar || '🤖';
+          const p = document.getElementById('p2p-peer-preview');
+          p.classList.remove('hidden');
+          p.classList.add('flex');
+          document.getElementById('preview-avatar').textContent = onlineOpponent.avatar;
+          document.getElementById('preview-name').textContent = onlineOpponent.name;
+          break;
+
+        case 'START_ONLINE_MATCH':
+          onlineGameMode = msg.mode;
+          closeOnlineLobby();
+          launchOnlineArena();
+          break;
+
+        case 'NEW_ROUND_CHALLENGE':
+          renderOnlineSynchronizedChallenge(msg.challenge);
+          break;
+
+        case 'ROUND_SCORED':
+          // El rival ha acertado antes
+          onlineRoundActive = false;
+          onlinePeerScore = msg.peerScore;
+          onlineMyScore = msg.myScore;
+          updateOnlineScoresUI();
+          bumpElement('online-peer-score');
+          playArcadeFx('error');
+          document.getElementById('online-match-alert').textContent = `⚡ ¡${onlineOpponent.name} ha respondido primero!`;
+
+          if (onlinePeerScore >= 5) {
+            showVictoryOverlay(`¡${onlineOpponent.avatar} ${onlineOpponent.name.toUpperCase()} GANA!`, 'DUELO ONLINE TERMINADO', 'Tu oponente sumó 5 puntos antes. ¡Pide revancha!', 'fa-trophy');
+          }
+          break;
+
+        case 'REQUEST_REMATCH':
+          if (confirm(`¡${onlineOpponent.name} solicita la Revancha! ¿Aceptas?`)) {
+            hostStartOnlineGame();
+          }
+          break;
+      }
+    }
+
+    function hostStartOnlineGame() {
+      onlineGameMode = document.getElementById('online-mode-select').value;
+      sendP2PMessage({
+        type: 'START_ONLINE_MATCH',
+        mode: onlineGameMode
+      });
+      closeOnlineLobby();
+      launchOnlineArena();
+      setTimeout(onlineHostGenerateChallenge, 600);
+    }
+
+    function launchOnlineArena() {
+      onlineMyScore = 0;
+      onlinePeerScore = 0;
+      navigateTo('online-arena');
+
+      // Actualizar cabeceras con perfiles
+      document.getElementById('online-my-avatar').textContent = playerProfile.avatar;
+      document.getElementById('online-my-name').textContent = playerProfile.name;
+      document.getElementById('online-peer-avatar').textContent = onlineOpponent.avatar;
+      document.getElementById('online-peer-name').textContent = onlineOpponent.name;
+      document.getElementById('online-game-mode-label').textContent = onlineGameMode === 'math' ? 'Mates a Toda Pastilla Online' : '¡Ojo al Engaño! Online';
+
+      updateOnlineScoresUI();
+      document.getElementById('online-match-alert').textContent = '¡Duelo sincronizado en directo! Primero a 5 gana.';
+    }
+
+    function updateOnlineScoresUI() {
+      document.getElementById('online-my-score').textContent = onlineMyScore;
+      document.getElementById('online-peer-score').textContent = onlinePeerScore;
+    }
+
+    function onlineHostGenerateChallenge() {
+      if (!isOnlineHost) return;
+
+      let challenge = {};
+      if (onlineGameMode === 'math') {
+        const a = Math.floor(Math.random() * 30) + 4;
+        const b = Math.floor(Math.random() * 30) + 4;
+        const correct = a + b;
+
+        const optionsSet = new Set([correct]);
+        while (optionsSet.size < 4) {
+          optionsSet.add(correct + (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 6) + 1));
+        }
+        const shuffled = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+
+        challenge = {
+          type: 'math',
+          question: `${a} + ${b}`,
+          badge: 'Cálculo Sincronizado',
+          badgeColor: 'bg-pop-yellow text-slate-900',
+          correctValue: correct,
+          options: shuffled
+        };
+      } else {
+        // Stroop Online
+        const words = ['ROJO', 'AZUL', 'VERDE', 'AMARILLO'];
+        const hexes = { 'ROJO': '#EF4444', 'AZUL': '#0284C7', 'VERDE': '#10B981', 'AMARILLO': '#D97706' };
+        const textWord = words[Math.floor(Math.random() * words.length)];
+        let colorWord;
+        do { colorWord = words[Math.floor(Math.random() * words.length)]; } while(colorWord === textWord);
+
+        challenge = {
+          type: 'stroop',
+          question: textWord,
+          badge: '¡Color de la TINTA!',
+          badgeColor: 'bg-rose-100 text-rose-800',
+          textColor: hexes[colorWord],
+          correctValue: colorWord,
+          options: ['ROJO', 'AZUL', 'VERDE', 'AMARILLO']
+        };
+      }
+
+      // Enviar a ambos
+      renderOnlineSynchronizedChallenge(challenge);
+      sendP2PMessage({
+        type: 'NEW_ROUND_CHALLENGE',
+        challenge: challenge
+      });
+    }
+
+    function renderOnlineSynchronizedChallenge(challenge) {
+      onlineRoundActive = true;
+      onlineCurrentCorrect = challenge.correctValue;
+
+      const qEl = document.getElementById('online-question-display');
+      const badge = document.getElementById('online-challenge-type-badge');
+
+      qEl.textContent = challenge.question;
+      qEl.style.color = challenge.textColor || '#0F172A';
+
+      badge.textContent = challenge.badge;
+      badge.className = `inline-block mx-auto px-4 py-1 rounded-full font-black text-xs uppercase border-2 border-slate-900 shadow-pop-sm ${challenge.badgeColor}`;
+
+      const btns = document.querySelectorAll('.online-opt-btn');
+      challenge.options.forEach((opt, idx) => {
+        btns[idx].querySelector('.online-opt-text').textContent = opt;
+        btns[idx].dataset.val = opt;
+      });
+    }
+
+    function onlineSubmitChoice(index) {
+      if (!onlineRoundActive) return;
+
+      const btns = document.querySelectorAll('.online-opt-btn');
+      const selected = btns[index].dataset.val;
+
+      const isMatch = (onlineGameMode === 'math') ? (parseInt(selected, 10) === parseInt(onlineCurrentCorrect, 10)) : (selected === onlineCurrentCorrect);
+
+      if (isMatch) {
+        onlineRoundActive = false;
+        onlineMyScore++;
+        updateOnlineScoresUI();
+        bumpElement('online-my-score');
+        registerHit('math', null, '¡PUNTO ONLINE! ⚡');
+        document.getElementById('online-match-alert').textContent = `¡Has respondido más rápido que ${onlineOpponent.name}! (+1 pt)`;
+
+        // Notificar al rival con las puntuaciones cruzadas
+        sendP2PMessage({
+          type: 'ROUND_SCORED',
+          myScore: onlinePeerScore,
+          peerScore: onlineMyScore
+        });
+
+        if (onlineMyScore >= 5) {
+          showVictoryOverlay('¡VICTORIA ONLINE!', 'DUELO EN TIEMPO REAL', `Has vencido a ${onlineOpponent.name} en el duelo multijugador.`, 'fa-crown');
+        } else {
+          // El host genera la siguiente ronda
+          if (isOnlineHost) {
+            setTimeout(onlineHostGenerateChallenge, 900);
+          }
+        }
+      } else {
+        playArcadeFx('error');
+        createFloatingScorePopup('¡RESPUESTA ERRÓNEA!');
+      }
+    }
+
+    function leaveOnlineGame() {
+      if (confirm('¿Deseas salir del duelo online?')) {
+        if (peerConnection) peerConnection.close();
+        navigateTo('menu');
+      }
+    }
+
+    // Auto-unión si la URL contiene #join=ESPA-XXXX
+    function checkAutoJoinHash() {
+      const hash = window.location.hash;
+      if (hash && hash.includes('#join=')) {
+        const code = hash.replace('#join=', '').trim();
+        if (code) {
+          openModal('online-lobby-modal');
+          switchOnlineTab('join');
+          document.getElementById('join-code-input').value = code;
+          connectToRoom(code);
+        }
+      }
+    }
+
+    /* =========================================================
+       11. JUEGO 1: ¡OJO AL ENGAÑO! (STROOP TEST)
+       ========================================================= */
+    const STROOP_COLORS = [
+      { name: 'ROJO', hex: '#EF4444' },
+      { name: 'AZUL', hex: '#0284C7' },
+      { name: 'VERDE', hex: '#10B981' },
+      { name: 'AMARILLO', hex: '#D97706' }
+    ];
+
+    let stroopHits = 0;
+    let stroopMisses = 0;
+    let stroopStreak = 0;
+    let stroopTimerInterval = null;
+    let stroopCorrectAnswer = '';
+    let stroopActive = false;
+    let stroopStartTime = 0;
+
+    function stroopReset() {
+      clearInterval(stroopTimerInterval);
+      stroopActive = false;
+      stroopStreak = 0;
+      document.getElementById('stroop-streak-text').textContent = `Racha: 0 • Récord: ${localStorage.getItem('rec_stroop') || 0}`;
+      document.getElementById('stroop-action-btn').textContent = 'Comenzar Reto (Espacio)';
+      document.getElementById('stroop-timer-bar').style.width = '100%';
+      document.getElementById('stroop-word').textContent = 'LISTOS';
+      document.getElementById('stroop-word').style.color = '#0F172A';
+    }
+
+    function stroopStartGame() {
+      stroopReset();
+      stroopActive = true;
+      document.getElementById('stroop-action-btn').textContent = 'Reiniciar Reto (Espacio)';
+      stroopNextRound();
+    }
+
+    function stroopNextRound() {
+      if (!stroopActive) return;
+      clearInterval(stroopTimerInterval);
+
+      const ruleType = Math.random() > 0.4 ? 'TINTA' : 'PALABRA';
+      const ruleBadge = document.getElementById('stroop-rule-badge');
+      if (ruleType === 'TINTA') {
+        ruleBadge.textContent = '¡ATENCIÓN: Pulsa el COLOR DE LA TINTA!';
+        ruleBadge.className = 'inline-block px-4 py-1.5 rounded-full font-black text-xs uppercase bg-rose-100 text-rose-800 border-2 border-slate-900 shadow-pop-sm';
+      } else {
+        ruleBadge.textContent = '¡CAMBIO: Pulsa lo que DICE EL TEXTO!';
+        ruleBadge.className = 'inline-block px-4 py-1.5 rounded-full font-black text-xs uppercase bg-amber-100 text-amber-800 border-2 border-slate-900 shadow-pop-sm';
+      }
+
+      const textItem = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      let colorItem;
+      do {
+        colorItem = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      } while (colorItem.name === textItem.name);
+
+      stroopCorrectAnswer = ruleType === 'TINTA' ? colorItem.name : textItem.name;
+
+      const wordEl = document.getElementById('stroop-word');
+      wordEl.textContent = textItem.name;
+      wordEl.style.color = colorItem.hex;
+
+      const baseLimit = Math.max(900, 1850 - (stroopStreak * 45));
+      const timeLimit = baseLimit * difficultyMultipliers[currentDifficulty].timeMultiplier;
+      stroopStartTime = Date.now();
+
+      stroopTimerInterval = setInterval(() => {
+        const elapsed = Date.now() - stroopStartTime;
+        const remaining = Math.max(0, 100 - (elapsed / timeLimit) * 100);
+        document.getElementById('stroop-timer-bar').style.width = `${remaining}%`;
+
+        if (remaining <= 0) {
+          clearInterval(stroopTimerInterval);
+          registerMiss('stroop');
+          stroopStreak = 0;
+          document.getElementById('stroop-streak-text').textContent = `¡Tiempo fuera! Racha: 0`;
+          stroopNextRound();
+        }
+      }, 30);
+    }
+
+    function stroopAnswer(selected) {
+      if (!stroopActive) return;
+      const rt = Date.now() - stroopStartTime;
+      document.getElementById('stroop-rt-indicator').textContent = `Último: ${rt} ms`;
+
+      if (selected === stroopCorrectAnswer) {
+        registerHit('stroop', rt);
+        stroopStreak++;
+        const best = parseInt(localStorage.getItem('rec_stroop') || 0, 10);
+        if (stroopStreak > best) localStorage.setItem('rec_stroop', stroopStreak);
+        document.getElementById('stroop-streak-text').textContent = `🔥 Racha: ${stroopStreak} • Récord: ${Math.max(best, stroopStreak)}`;
+        stroopNextRound();
+      } else {
+        registerMiss('stroop');
+        stroopStreak = 0;
+        document.getElementById('stroop-streak-text').textContent = `¡Error! Era ${stroopCorrectAnswer} • Racha: 0`;
+        stroopNextRound();
+      }
+    }
+
+    /* =========================================================
+       12. JUEGO 2: MEMORIA NINJA (TEST AYUMU)
+       ========================================================= */
+    let chimpHits = 0;
+    let chimpMisses = 0;
+    let chimpCount = 5;
+    let chimpExpected = 1;
+    let chimpHidden = false;
+    let chimpRoundStartTime = 0;
+
+    function chimpInitRound(numCount) {
+      chimpCount = Math.min(9, Math.max(4, numCount));
+      chimpExpected = 1;
+      chimpHidden = false;
+      document.getElementById('chimp-level-display').textContent = `${chimpCount} Números`;
+      document.getElementById('chimp-status').textContent = 'Pulsa el 1 para empezar';
+
+      const board = document.getElementById('chimp-board');
+      board.innerHTML = '';
+
+      const positions = Array.from({ length: 25 }, (_, i) => i).sort(() => Math.random() - 0.5);
+      const chosenSpots = positions.slice(0, chimpCount);
+
+      for (let i = 0; i < 25; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'w-full h-full flex items-center justify-center';
+
+        const numberIndex = chosenSpots.indexOf(i);
+        if (numberIndex !== -1) {
+          const numValue = numberIndex + 1;
+          const btn = document.createElement('button');
+          btn.id = `chimp-btn-${numValue}`;
+          btn.dataset.val = numValue;
+          btn.textContent = numValue;
+          btn.className = 'neo-btn chimp-btn w-full h-full rounded-2xl bg-pop-yellow text-slate-900 font-black text-xl sm:text-2xl shadow-pop-sm border-2 border-slate-900 flex items-center justify-center';
+          btn.onclick = () => chimpHandleClick(numValue, btn);
+          cell.appendChild(btn);
+        }
+        board.appendChild(cell);
+      }
+    }
+
+    function chimpHandleClick(val, btn) {
+      if (val === 1 && !chimpHidden) {
+        chimpHidden = true;
+        chimpRoundStartTime = Date.now();
+        document.getElementById('chimp-status').textContent = '¡Recuerda y pulsa en orden secuencial!';
+        document.querySelectorAll('.chimp-btn').forEach(b => {
+          if (b.dataset.val !== '1') {
+            b.textContent = '';
+            b.className = 'neo-btn chimp-btn w-full h-full rounded-2xl bg-white border-2 border-slate-900 shadow-pop-sm flex items-center justify-center';
+          }
+        });
+      }
+
+      if (val === chimpExpected) {
+        playArcadeFx('click');
+        btn.classList.add('opacity-0', 'pointer-events-none');
+        chimpExpected++;
+
+        if (chimpExpected > chimpCount) {
+          const totalMs = Date.now() - chimpRoundStartTime;
+          document.getElementById('chimp-rt-indicator').textContent = `Tiempo ronda: ${totalMs} ms`;
+          registerHit('chimp', totalMs, `¡NIVEL ${chimpCount} COMPLETADO! 🧠`);
+          document.getElementById('chimp-status').textContent = '¡Nivel Superado!';
+
+          const maxChimp = parseInt(localStorage.getItem('rec_chimp') || 5, 10);
+          if (chimpCount >= maxChimp) localStorage.setItem('rec_chimp', chimpCount + 1);
+
+          if (chimpCount >= 8) {
+            showVictoryOverlay(`¡NIVEL ${chimpCount} SUPERADO!`, 'MEMORIA DE OTRO PLANETA', 'Has igualado y superado la memoria fotográfica del experimento de chimpancés.', 'fa-brain');
+          }
+
+          setTimeout(() => chimpInitRound(chimpCount + 1), 750);
+        }
+      } else {
+        registerMiss('chimp');
+        document.getElementById('chimp-status').textContent = '¡Fallo en la memoria!';
+        document.querySelectorAll('.chimp-btn').forEach(b => {
+          b.textContent = b.dataset.val;
+          b.className = 'neo-btn chimp-btn w-full h-full rounded-2xl bg-rose-500 text-white font-black text-xl border-2 border-slate-900 flex items-center justify-center';
+        });
+        setTimeout(() => chimpInitRound(chimpCount), 1100);
+      }
+    }
+
+    /* =========================================================
+       13. JUEGO 3: MATES A TODA PASTILLA
+       ========================================================= */
+    let mathHits = 0;
+    let mathMisses = 0;
+    let mathStreak = 0;
+    let mathCorrect = 0;
+    let mathTimerInterval = null;
+    let mathActive = false;
+    let mathStartTime = 0;
+
+    function mathReset() {
+      clearInterval(mathTimerInterval);
+      mathActive = false;
+      mathStreak = 0;
+      document.getElementById('math-stats').textContent = `Racha: 0 • Mejor: ${localStorage.getItem('rec_math') || 0}`;
+      document.getElementById('math-expression').textContent = '? + ?';
+      document.getElementById('math-timer-bar').style.width = '100%';
+      document.getElementById('math-start-btn').textContent = 'Comenzar Reto (Espacio)';
+    }
+
+    function mathStartGame() {
+      mathReset();
+      mathActive = true;
+      document.getElementById('math-start-btn').textContent = 'Reiniciar Reto (Espacio)';
+      mathNextProblem();
+    }
+
+    function mathNextProblem() {
+      if (!mathActive) return;
+      clearInterval(mathTimerInterval);
+
+      const ops = ['+', '-', '*'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a, b;
+
+      if (op === '+') {
+        a = Math.floor(Math.random() * 45) + 5;
+        b = Math.floor(Math.random() * 45) + 5;
+        mathCorrect = a + b;
+      } else if (op === '-') {
+        a = Math.floor(Math.random() * 55) + 20;
+        b = Math.floor(Math.random() * (a - 5)) + 5;
+        mathCorrect = a - b;
+      } else {
+        a = Math.floor(Math.random() * 11) + 2;
+        b = Math.floor(Math.random() * 11) + 2;
+        mathCorrect = a * b;
+      }
+
+      document.getElementById('math-expression').textContent = `${a} ${op === '*' ? '×' : op} ${b}`;
+
+      const answers = new Set([mathCorrect]);
+      while (answers.size < 4) {
+        const offset = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 8) + 1);
+        answers.add(mathCorrect + offset);
+      }
+      const shuffled = Array.from(answers).sort(() => Math.random() - 0.5);
+
+      const btns = document.querySelectorAll('.math-opt-btn');
+      btns.forEach((btn, idx) => {
+        btn.querySelector('.opt-text').textContent = shuffled[idx];
+        btn.dataset.val = shuffled[idx];
+      });
+
+      const baseLimit = 3000;
+      const timeLimit = baseLimit * difficultyMultipliers[currentDifficulty].timeMultiplier;
+      mathStartTime = Date.now();
+
+      mathTimerInterval = setInterval(() => {
+        const elapsed = Date.now() - mathStartTime;
+        const remaining = Math.max(0, 100 - (elapsed / timeLimit) * 100);
+        document.getElementById('math-timer-bar').style.width = `${remaining}%`;
+
+        if (remaining <= 0) {
+          clearInterval(mathTimerInterval);
+          registerMiss('math');
+          mathStreak = 0;
+          document.getElementById('math-stats').textContent = `¡Tiempo agotado! Racha: 0`;
+          mathNextProblem();
+        }
+      }, 30);
+    }
+
+    function mathCheckAnswer(index) {
+      if (!mathActive) return;
+      const rt = Date.now() - mathStartTime;
+      document.getElementById('math-rt-indicator').textContent = `Último: ${rt} ms`;
+
+      const btns = document.querySelectorAll('.math-opt-btn');
+      const chosen = parseInt(btns[index].dataset.val, 10);
+
+      if (chosen === mathCorrect) {
+        registerHit('math', rt);
+        mathStreak++;
+        const best = parseInt(localStorage.getItem('rec_math') || 0, 10);
+        if (mathStreak > best) localStorage.setItem('rec_math', mathStreak);
+        document.getElementById('math-stats').textContent = `🔥 Racha: ${mathStreak} • Mejor: ${Math.max(best, mathStreak)}`;
+        mathNextProblem();
+      } else {
+        registerMiss('math');
+        mathStreak = 0;
+        document.getElementById('math-stats').textContent = `¡Fallo! Era ${mathCorrect} • Racha: 0`;
+        mathNextProblem();
+      }
+    }
+
+    /* =========================================================
+       14. JUEGO 4: SECUENCIA EXTREMA (SIMÓN HEXAGONAL)
+       ========================================================= */
+    const simonFreqs = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+    let simonHits = 0;
+    let simonMisses = 0;
+    let simonSequence = [];
+    let simonPlayerIdx = 0;
+    let simonIsPlaying = false;
+    let simonActive = false;
+
+    function simonReset() {
+      simonSequence = [];
+      simonPlayerIdx = 0;
+      simonIsPlaying = false;
+      simonActive = false;
+      document.getElementById('simon-status').textContent = 'Pulsa Comenzar';
+      document.getElementById('simon-action-btn').textContent = 'Comenzar Partida (Espacio)';
+    }
+
+    function simonStartGame() {
+      simonReset();
+      simonActive = true;
+      document.getElementById('simon-action-btn').textContent = 'Reiniciar Partida';
+      simonNextRound();
+    }
+
+    function simonNextRound() {
+      simonPlayerIdx = 0;
+      simonSequence.push(Math.floor(Math.random() * 6));
+      document.getElementById('simon-status').textContent = `Ronda ${simonSequence.length}: Atento...`;
+      simonPlaySequence();
+    }
+
+    function simonPlaySequence() {
+      simonIsPlaying = true;
+      let i = 0;
+      const baseSpeed = Math.max(160, 440 - (simonSequence.length * 18));
+      const speed = baseSpeed * difficultyMultipliers[currentDifficulty].timeMultiplier;
+
+      const interval = setInterval(() => {
+        if (i >= simonSequence.length) {
+          clearInterval(interval);
+          simonIsPlaying = false;
+          document.getElementById('simon-status').textContent = '¡Tu turno! Repite la secuencia';
+          return;
+        }
+        simonFlashPad(simonSequence[i], speed * 0.7);
+        i++;
+      }, speed);
+    }
+
+    function simonFlashPad(idx, duration = 220) {
+      const pad = document.getElementById(`simon-pad-${idx}`);
+      if (!pad) return;
+
+      playTone(simonFreqs[idx], 'sine', duration / 1000, 0.12);
+      pad.classList.add('brightness-125', 'scale-95', 'ring-4', 'ring-slate-900');
+
+      setTimeout(() => {
+        pad.classList.remove('brightness-125', 'scale-95', 'ring-4', 'ring-slate-900');
+      }, duration);
+    }
+
+    function simonUserClick(idx) {
+      if (!simonActive || simonIsPlaying) return;
+
+      simonFlashPad(idx, 200);
+
+      if (idx === simonSequence[simonPlayerIdx]) {
+        simonPlayerIdx++;
+        if (simonPlayerIdx === simonSequence.length) {
+          registerHit('simon', null, `¡RONDA ${simonSequence.length} SUPERADA! 🎵`);
+          document.getElementById('simon-status').textContent = '¡Ronda superada!';
+          simonIsPlaying = true;
+
+          const best = parseInt(localStorage.getItem('rec_simon') || 0, 10);
+          if (simonSequence.length > best) localStorage.setItem('rec_simon', simonSequence.length);
+
+          if (simonSequence.length === 5 || simonSequence.length === 10) {
+            showVictoryOverlay(`¡HITO: ${simonSequence.length} NOTAS!`, 'SECUENCIA EXTREMA', 'Tu memoria auditiva y retención secuencial están a un nivel estratosférico.', 'fa-music');
+          }
+
+          setTimeout(simonNextRound, 650);
+        }
+      } else {
+        registerMiss('simon');
+        document.getElementById('simon-status').textContent = `¡Fallaste en la nota ${simonPlayerIdx + 1}!`;
+        simonActive = false;
+        document.getElementById('simon-action-btn').textContent = 'Intentar de Nuevo';
+      }
+    }
+
+    /* =========================================================
+       15. JUEGO 5: LA CUADRÍCULA MALDITA (MINIMAX)
+       ========================================================= */
+    let tttWins = 0;
+    let tttLosses = 0;
+    let tttDraws = 0;
+    let tttBoard = Array(9).fill(null);
+    let tttGameOver = false;
+    let tttDifficultMinimax = true;
+
+    const tttWinningCombos = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function tttToggleDifficulty() {
+      tttDifficultMinimax = !tttDifficultMinimax;
+      const badge = document.getElementById('ttt-diff-badge');
+      if (tttDifficultMinimax) {
+        badge.textContent = 'Dificultad: Imposible';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-purple-100 text-purple-800 border-2 border-slate-900 shadow-pop-sm uppercase';
+      } else {
+        badge.textContent = 'Dificultad: Humana';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border-2 border-slate-900 shadow-pop-sm uppercase';
+      }
+      tttResetBoard();
+    }
+
+    function tttHandleClick(index) {
+      if (tttGameOver || tttBoard[index]) return;
+
+      tttPlace(index, 'X');
+
+      if (tttEvaluateWinner(tttBoard, 'X')) {
+        tttGameOver = true;
+        registerHit('ttt', null, '¡VICTORIA CONTRA LA IA!');
+        document.getElementById('ttt-status').textContent = '¡Increíble! Has ganado 🎉';
+        showVictoryOverlay('¡VENCISTE A LA IA!', 'CUADRÍCULA MALDITA', 'Superaste el algoritmo Minimax con una táctica impecable.', 'fa-robot');
+        return;
+      }
+
+      if (tttIsBoardFull(tttBoard)) {
+        tttGameOver = true;
+        tttDraws++;
+        document.getElementById('ttt-draws').textContent = tttDraws;
+        bumpElement('ttt-draws');
+        document.getElementById('ttt-status').textContent = '¡Tablas! (Empate)';
+        createFloatingScorePopup('¡TABLAS TÁCTICAS! 🤝');
+        playTone(400, 'triangle', 0.15);
+        return;
+      }
+
+      document.getElementById('ttt-status').textContent = 'IA Minimax evaluando...';
+      setTimeout(tttAiTurn, 200);
+    }
+
+    function tttPlace(index, player) {
+      tttBoard[index] = player;
+      playArcadeFx('click');
+      const cells = document.querySelectorAll('.ttt-cell');
+      cells[index].textContent = player;
+      cells[index].className = `ttt-cell h-24 rounded-2xl bg-white border-2 border-slate-900 text-4xl sm:text-5xl font-black flex items-center justify-center shadow-pop ${player === 'X' ? 'text-emerald-600' : 'text-rose-600'}`;
+    }
+
+    function tttAiTurn() {
+      if (tttGameOver) return;
+
+      let move;
+      if (tttDifficultMinimax) {
+        move = tttGetBestMinimaxMove(tttBoard);
+      } else {
+        if (Math.random() > 0.45) move = tttGetBestMinimaxMove(tttBoard);
+        else {
+          const empty = tttBoard.map((v, i) => v === null ? i : null).filter(v => v !== null);
+          move = empty[Math.floor(Math.random() * empty.length)];
+        }
+      }
+
+      if (move !== undefined && move !== null) {
+        tttPlace(move, 'O');
+
+        if (tttEvaluateWinner(tttBoard, 'O')) {
+          tttGameOver = true;
+          registerMiss('ttt');
+          document.getElementById('ttt-status').textContent = 'La IA te ha ganado 💀';
+          return;
+        }
+
+        if (tttIsBoardFull(tttBoard)) {
+          tttGameOver = true;
+          tttDraws++;
+          document.getElementById('ttt-draws').textContent = tttDraws;
+          document.getElementById('ttt-status').textContent = '¡Tablas! (Empate)';
+          playTone(400, 'triangle', 0.15);
+          return;
+        }
+
+        document.getElementById('ttt-status').textContent = 'Tu turno (X)';
+      }
+    }
+
+    function tttIsBoardFull(b) {
+      return b.every(c => c !== null);
+    }
+
+    function tttEvaluateWinner(b, player) {
+      return tttWinningCombos.some(([x, y, z]) => b[x] === player && b[y] === player && b[z] === player);
+    }
+
+    function tttGetBestMinimaxMove(board) {
+      let bestScore = -Infinity;
+      let move;
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === null) {
+          board[i] = 'O';
+          let score = minimax(board, 0, false);
+          board[i] = null;
+          if (score > bestScore) {
+            bestScore = score;
+            move = i;
+          }
+        }
+      }
+      return move;
+    }
+
+    function minimax(board, depth, isMaximizing) {
+      if (tttEvaluateWinner(board, 'O')) return 10 - depth;
+      if (tttEvaluateWinner(board, 'X')) return depth - 10;
+      if (tttIsBoardFull(board)) return 0;
+
+      if (isMaximizing) {
+        let maxEval = -Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === null) {
+            board[i] = 'O';
+            let evaluation = minimax(board, depth + 1, false);
+            board[i] = null;
+            maxEval = Math.max(maxEval, evaluation);
+          }
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === null) {
+            board[i] = 'X';
+            let evaluation = minimax(board, depth + 1, true);
+            board[i] = null;
+            minEval = Math.min(minEval, evaluation);
+          }
+        }
+        return minEval;
+      }
+    }
+
+    function tttResetBoard() {
+      tttBoard = Array(9).fill(null);
+      tttGameOver = false;
+      document.getElementById('ttt-status').textContent = 'Tu turno (X)';
+      document.querySelectorAll('.ttt-cell').forEach(c => {
+        c.textContent = '';
+        c.className = 'ttt-cell h-24 rounded-2xl bg-white border-2 border-slate-900 text-4xl sm:text-5xl font-black flex items-center justify-center hover:bg-slate-50 shadow-pop neo-btn';
+      });
+    }
+
+    /* =========================================================
+       16. INICIALIZACIÓN
+       ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      initProfileUI();
+      refreshRecordsUI();
+      updateGlobalStatsUI();
+      loadAchievements();
+      checkAutoJoinHash();
+    });
+  </script>
+</body>
+</html>

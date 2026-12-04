@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveTraining — Plan de Entrenamiento Personalizado</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+        }
+
+        /* Animación suave entre pasos */
+        .step-transition {
+            animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar personalizada para el modo oscuro */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Estilos limpios para Impresión / Guardar PDF */
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-bg-clean {
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border-color: #cbd5e1 !important;
+                color: #0f172a !important;
+            }
+            .print-text-dark {
+                color: #0f172a !important;
+            }
+            .print-text-muted {
+                color: #334155 !important;
+            }
+            .print-break-inside {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-show-all-days {
+                display: block !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+                background: #ffffff !important;
+            }
+            svg.exercise-svg {
+                background-color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-200 bg-[url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop')] bg-cover bg-center bg-fixed antialiased selection:bg-cyan-500/30 selection:text-cyan-200"><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+
+    <!-- Superposición oscura global con desenfoque -->
+    <div class="min-h-screen bg-slate-950/85 backdrop-blur-sm flex flex-col print-bg-clean">
+
+        <!-- Cabecera Principal -->
+        <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md no-print">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                            Live<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Training</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Entrenamiento personalizado basado en salud</p>
+                    </div>
+                </div>
+
+                <!-- Indicador Visual de Progreso (3 Pasos) -->
+                <nav aria-label="Progreso del plan" class="flex items-center gap-2 sm:gap-3">
+                    <!-- Paso 1 -->
+                    <div id="stepper-1" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        <span class="w-5 h-5 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center text-xs font-bold">1</span>
+                        <span class="hidden md:inline">Perfil y Salud</span>
+                        <span class="md:hidden">Perfil</span>
+                    </div>
+                    <div id="line-1-2" class="w-4 sm:w-8 h-0.5 bg-slate-700 rounded-full transition-colors"></div>
+                    <!-- Paso 2 -->
+                    <div id="stepper-2" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-slate-800/70 text-slate-400 border border-slate-700/60">
+                        <span class="w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold">2</span>
+                        <span class="hidden md:inline">Días y Objetivo</span>
+                        <span class="md:hidden">Objetivo</span>
+                    </div>
+                    <div id="line-2-3" class="w-4 sm:w-8 h-0.5 bg-slate-700 rounded-full transition-colors"></div>
+                    <!-- Paso 3 -->
+                    <div id="stepper-3" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-slate-800/70 text-slate-400 border border-slate-700/60">
+                        <span class="w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold">3</span>
+                        <span class="hidden md:inline">Tu Rutina</span>
+                        <span class="md:hidden">Rutina</span>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Contenedor Principal -->
+        <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+            <!-- Contenedor de mensajes de validación (reemplaza alert()) -->
+            <div id="error-banner" class="hidden max-w-xl mx-auto mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm flex items-center gap-3 backdrop-blur-md no-print" role="alert">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="error-message">Por favor, completa todos los campos obligatorios.</span>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- PESTAÑA 1: PERFIL Y SALUD                                 -->
+            <!-- ========================================================= -->
+            <section id="step-1" class="step-transition max-w-xl mx-auto bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-2xl border border-slate-700/70">
+                <div class="mb-7">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-3">Paso 1 de 3</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Perfil y Salud</h2>
+                    <p class="text-slate-400 text-sm mt-1">Cuéntanos un poco sobre ti para adaptar la seguridad e intensidad del plan.</p>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Nombre -->
+                    <div>
+                        <label for="input-name" class="block text-sm font-medium text-slate-300 mb-1.5">Nombre completo o apodo <span class="text-cyan-400">*</span></label>
+                        <input type="text" id="input-name" autocomplete="name" placeholder="Ej. Carlitos"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                    </div>
+
+                    <!-- Edad y Peso -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-age" class="block text-sm font-medium text-slate-300 mb-1.5">Edad (años) <span class="text-cyan-400">*</span></label>
+                            <input type="number" id="input-age" min="14" max="100" placeholder="Ej. 52"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                        </div>
+                        <div>
+                            <label for="input-weight" class="block text-sm font-medium text-slate-300 mb-1.5">Peso (kg) <span class="text-cyan-400">*</span></label>
+                            <input type="number" id="input-weight" min="30" max="280" step="0.1" placeholder="Ej. 85.5"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Sexo -->
+                    <div>
+                        <label for="input-sex" class="block text-sm font-medium text-slate-300 mb-1.5">Sexo <span class="text-cyan-400">*</span></label>
+                        <select id="input-sex"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                            <option value="" disabled selected>Selecciona una opción...</option>
+                            <option value="Hombre">Hombre</option>
+                            <option value="Mujer">Mujer</option>
+                            <option value="Otro / Prefiero no decir">Otro / Prefiero no decir</option>
+                        </select>
+                    </div>
+
+                    <!-- Dolencia o Condición Médica -->
+                    <div>
+                        <label for="input-condition" class="block text-sm font-medium text-slate-300 mb-1.5">Dolencia o Condición Médica <span class="text-cyan-400">*</span></label>
+                        <select id="input-condition"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                            <option value="" disabled selected>Selecciona tu condición...</option>
+                            <option value="ninguna">Ninguna (Sin patologías previas)</option>
+                            <option value="obesidad">Obesidad / Sobrepeso</option>
+                            <option value="hipertension">Hipertensión</option>
+                            <option value="diabetes">Diabetes</option>
+                            <option value="articular">Dolor Articular / Lesión</option>
+                            <option value="otro">Otro (Especificar)</option>
+                        </select>
+                    </div>
+
+                    <!-- Campo condicional para 'Otro' -->
+                    <div id="other-condition-wrapper" class="hidden step-transition">
+                        <label for="input-other-condition" class="block text-sm font-medium text-emerald-300 mb-1.5">Especifica tu dolencia o condición <span class="text-cyan-400">*</span></label>
+                        <input type="text" id="input-other-condition" placeholder="Ej. Lumbalgia leve, asma controlada, escoliosis..."
+                            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-emerald-500/50 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all">
+                    </div>
+
+                    <!-- Botón Siguiente -->
+                    <div class="pt-3">
+                        <button type="button" id="btn-to-step-2"
+                            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-base shadow-lg shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                            <span>Siguiente paso</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- PESTAÑA 2: DISPONIBILIDAD Y OBJETIVO                      -->
+            <!-- ========================================================= -->
+            <section id="step-2" class="hidden step-transition max-w-3xl mx-auto bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-2xl border border-slate-700/70">
+                <div class="mb-7">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3">Paso 2 de 3</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Disponibilidad y Objetivo</h2>
+                    <p class="text-slate-400 text-sm mt-1">Configura tu frecuencia semanal y la meta principal de tu entrenamiento.</p>
+                </div>
+
+                <!-- Selector de Días -->
+                <div class="mb-8">
+                    <label class="block text-sm font-semibold text-slate-200 mb-3">¿Cuántos días a la semana vas a entrenar? <span class="text-cyan-400">*</span></label>
+                    <div id="days-selector" class="grid grid-cols-5 gap-2.5 sm:gap-4">
+                        <button type="button" data-days="2" class="day-btn group p-3 sm:p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 text-center transition-all">
+                            <span class="block text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-300">2</span>
+                            <span class="block text-[11px] sm:text-xs text-slate-400 mt-0.5">días/sem</span>
+                        </button>
+                        <button type="button" data-days="3" class="day-btn group p-3 sm:p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 text-center transition-all">
+                            <span class="block text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-300">3</span>
+                            <span class="block text-[11px] sm:text-xs text-slate-400 mt-0.5">días/sem</span>
+                        </button>
+                        <button type="button" data-days="4" class="day-btn group p-3 sm:p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 text-center transition-all">
+                            <span class="block text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-300">4</span>
+                            <span class="block text-[11px] sm:text-xs text-slate-400 mt-0.5">días/sem</span>
+                        </button>
+                        <button type="button" data-days="5" class="day-btn group p-3 sm:p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 text-center transition-all">
+                            <span class="block text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-300">5</span>
+                            <span class="block text-[11px] sm:text-xs text-slate-400 mt-0.5">días/sem</span>
+                        </button>
+                        <button type="button" data-days="6" class="day-btn group p-3 sm:p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 text-center transition-all">
+                            <span class="block text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-300">6</span>
+                            <span class="block text-[11px] sm:text-xs text-slate-400 mt-0.5">días/sem</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selector de Objetivo -->
+                <div class="mb-8">
+                    <label class="block text-sm font-semibold text-slate-200 mb-3">¿Cuál es tu objetivo principal? <span class="text-cyan-400">*</span></label>
+                    <div id="objective-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Pérdida de peso -->
+                        <button type="button" data-objective="perdida_peso" class="obj-card text-left p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 transition-all flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Pérdida de peso</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Gasto calórico sostenible combinando cardio seguro y fuerza base.</p>
+                            </div>
+                        </button>
+
+                        <!-- Hipertrofia -->
+                        <button type="button" data-objective="hipertrofia" class="obj-card text-left p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 transition-all flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h2v8H4V8zm14 0h2v8h-2V8zM7 6h2v12H7V6zm8 0h2v12h-2V6zM9 11h6v2H9v-2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Hipertrofia (Ganancia muscular)</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Estímulo progresivo de fuerza y volumen muscular controlado.</p>
+                            </div>
+                        </button>
+
+                        <!-- Tonificación -->
+                        <button type="button" data-objective="tonificacion" class="obj-card text-left p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 transition-all flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Tonificación y firmeza</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Mejora del tono muscular, postura y definición corporal equilibrada.</p>
+                            </div>
+                        </button>
+
+                        <!-- Resistencia cardiovascular -->
+                        <button type="button" data-objective="resistencia" class="obj-card text-left p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 transition-all flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Resistencia cardiovascular</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Aumenta tu capacidad aeróbica, energía diaria y salud del corazón.</p>
+                            </div>
+                        </button>
+
+                        <!-- Salud y movilidad articular -->
+                        <button type="button" data-objective="movilidad" class="obj-card sm:col-span-2 text-left p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 transition-all flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">Salud y movilidad articular</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Enfoque terapéutico: flexibilidad, estabilidad del core y protección de articulaciones.</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botones de navegación Paso 2 -->
+                <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+                    <button type="button" id="btn-back-to-1"
+                        class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-600 transition-all flex items-center justify-center gap-2">
+                        <span aria-hidden="true">←</span>
+                        <span>Volver</span>
+                    </button>
+                    <button type="button" id="btn-generate"
+                        class="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-base shadow-lg shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Generar mi entrenamiento</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- PESTAÑA 3: TU PLAN DE ENTRENAMIENTO PERSONALIZADO         -->
+            <!-- ========================================================= -->
+            <section id="step-3" class="hidden step-transition space-y-8">
+
+                <!-- Cabecera Personalizada + Botones de Acción -->
+                <div class="bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border border-slate-700/70 shadow-2xl print-bg-clean">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3 no-print">Plan Activo · Paso 3 de 3</span>
+                            <h2 id="result-greeting" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight print-text-dark"></h2>
+                            <p class="text-slate-400 mt-1.5 text-sm sm:text-base print-text-muted">Hemos diseñado tu semana equilibrando carga, seguridad y recuperación.</p>
+                        </div>
+
+                        <!-- Botones de Acción Superiores -->
+                        <div class="flex flex-wrap gap-3 no-print">
+                            <button type="button" id="btn-edit-top"
+                                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-600 transition-all flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                <span>Modificar datos</span>
+                            </button>
+                            <button type="button" id="btn-print-top"
+                                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-cyan-500/20 transition-all flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                </svg>
+                                <span>Imprimir / Guardar PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Badges de Resumen del Usuario -->
+                    <div id="user-badges" class="flex flex-wrap gap-2.5 mt-6 pt-5 border-t border-slate-800">
+                        <!-- Inyectado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Alerta de Seguridad y Validación Médica -->
+                <div id="safety-alert-box" class="bg-amber-500/10 backdrop-blur-xl p-6 rounded-3xl border border-amber-500/35 shadow-xl print-bg-clean print-break-inside">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+
+                <!-- TABLA DE ENTRENAMIENTO SEMANAL (Lunes a Domingo) -->
+                <div class="bg-slate-900/85 backdrop-blur-xl rounded-3xl border border-slate-700/70 shadow-2xl overflow-hidden print-bg-clean">
+                    <div class="p-5 sm:p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xl font-bold text-white print-text-dark flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 no-print"></span>
+                                Tabla de Entrenamiento Semanal
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-0.5 print-text-muted">Distribución inteligente de lunes a domingo con miniaturas visuales de cada movimiento.</p>
+                        </div>
+                        <span id="table-days-badge" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"></span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[780px]">
+                            <thead>
+                                <tr class="bg-slate-950/70 text-slate-300 text-xs uppercase tracking-wider border-b border-slate-800">
+                                    <th class="px-5 py-4 font-semibold">Día</th>
+                                    <th class="px-5 py-4 font-semibold">Enfoque / Sesión</th>
+                                    <th class="px-5 py-4 font-semibold">Ejercicios Detallados</th>
+                                    <th class="px-5 py-4 font-semibold">Series / Duración</th>
+                                    <th class="px-5 py-4 font-semibold">Intensidad (RPE)</th>
+                                    <th class="px-5 py-4 font-semibold">Notas Técnicas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weekly-table-body" class="divide-y divide-slate-800/80 text-sm">
+                                <!-- Filas inyectadas por JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN VISUAL DE EJERCICIOS POR DÍA -->
+                <div class="bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border border-slate-700/70 shadow-2xl print-bg-clean">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white print-text-dark flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 no-print"></span>
+                                Guía Visual de Ejercicios por Día
+                            </h3>
+                            <p class="text-sm text-slate-400 mt-1 print-text-muted">Selecciona un día de entrenamiento para ver las ilustraciones paso a paso, músculos implicados y consejos de ejecución.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pestañas por día de entrenamiento -->
+                    <div id="day-tabs-container" class="flex flex-wrap gap-2 mb-6 pb-4 border-b border-slate-800 no-print">
+                        <!-- Botones de días inyectados por JS -->
+                    </div>
+
+                    <!-- Contenedor de tarjetas de ejercicios por día -->
+                    <div id="visual-exercises-container" class="space-y-8">
+                        <!-- Paneles por día inyectados por JS -->
+                    </div>
+                </div>
+
+                <!-- Botones de Acción Inferiores -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 pb-8 no-print">
+                    <button type="button" id="btn-edit-bottom"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-600 transition-all flex items-center justify-center gap-2">
+                        <span>← Modificar datos</span>
+                    </button>
+                    <button type="button" id="btn-print-bottom"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                        <span>Imprimir / Guardar PDF</span>
+                    </button>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500 bg-slate-950/60 no-print">
+            <div class="max-w-6xl mx-auto px-4">
+                <p><strong class="text-slate-300">LiveTraining</strong> · Herramienta educativa de planificación física saludable. Consulta siempre con un profesional sanitario antes de iniciar un nuevo programa de ejercicio.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                      -->
+    <!-- ========================================================================= -->
+    <script>
+        /* =======================================================================
+           1. ESTADO GLOBAL DE LA APLICACIÓN
+           ======================================================================= */
+        const appState = {
+            currentStep: 1,
+            name: '',
+            age: null,
+            weight: null,
+            sex: '',
+            condition: '',
+            otherCondition: '',
+            days: 3, // Valor inicial recomendado
+            objective: '',
+            activeVisualDay: null
+        };
+
+        /* =======================================================================
+           2. GENERADOR DE ILUSTRACIONES VECTORIALES SVG (ESTILO GUÍA FITNESS NEÓN)
+           Cada ilustración representa claramente el movimiento en tonos cian/esmeralda
+           ======================================================================= */
+        function getExerciseSVG(type, isMini = false) {
+            const sizeClass = isMini
+                ? 'w-12 h-9 rounded-lg border border-slate-700/80 shrink-0 exercise-svg'
+                : 'w-full h-44 rounded-2xl border border-slate-700/70 exercise-svg';
+
+            // Base de estilo compartido (cuadrícula sutil y línea de suelo)
+            const bgGrid = `
+                <defs>
+                    <linearGradient id="neonGrad-${type}-${isMini?'m':'f'}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#22d3ee" />
+                        <stop offset="100%" stop-color="#34d399" />
+                    </linearGradient>
+                </defs>
+                <rect width="240" height="160" fill="#0b1222" rx="12"/>
+                <line x1="20" y1="138" x2="220" y2="138" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            `;
+
+            const strokeMain = `url(#neonGrad-${type}-${isMini?'m':'f'})`;
+            let artwork = '';
+
+            switch (type) {
+                case 'squat_chair':
+                    // Sentadilla asistida en silla
+                    artwork = `
+                        <!-- Silla -->
+                        <path d="M55 138 V92 H96 V138 M55 92 V56" stroke="#475569" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Persona bajando hacia la silla -->
+                        <circle cx="136" cy="42" r="11" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M132 54 L112 90 L144 96 L140 136" stroke="${strokeMain}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Brazos al frente para equilibrio -->
+                        <path d="M126 65 L168 65" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- Flecha de movimiento vertical -->
+                        <path d="M188 68 V106 M181 99 L188 107 L195 99 M181 75 L188 67 L195 75" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'squat_free':
+                    // Sentadilla libre controlada
+                    artwork = `
+                        <!-- Silueta en sentadilla -->
+                        <circle cx="118" cy="40" r="11" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M114 52 L92 92 L134 94 L126 136" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M108 64 L152 60" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- Flecha guía -->
+                        <path d="M62 72 V112 M55 104 L62 112 L69 104" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'pushup_wall':
+                    // Flexiones apoyado en la pared
+                    artwork = `
+                        <!-- Pared -->
+                        <line x1="184" y1="22" x2="184" y2="138" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Cuerpo inclinado hacia la pared -->
+                        <circle cx="132" cy="46" r="11" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M125 57 L82 136" stroke="${strokeMain}" stroke-width="5.5" stroke-linecap="round"/>
+                        <!-- Brazos empujando la pared -->
+                        <path d="M120 68 L154 78 L182 68" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Flecha horizontal -->
+                        <path d="M140 30 H168 M161 24 L169 30 L161 36" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'pushup_floor':
+                    // Flexiones en suelo / rodillas
+                    artwork = `
+                        <!-- Cuerpo en posición de flexión -->
+                        <circle cx="176" cy="76" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M164 84 L74 128" stroke="${strokeMain}" stroke-width="5.5" stroke-linecap="round"/>
+                        <!-- Brazos -->
+                        <path d="M156 89 L164 136" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- Flecha arriba/abajo -->
+                        <path d="M120 62 V94 M113 87 L120 95 L127 87 M113 69 L120 61 L127 69" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'glute_bridge':
+                    // Puente de glúteo en colchoneta
+                    artwork = `
+                        <!-- Colchoneta -->
+                        <line x1="36" y1="134" x2="204" y2="134" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Cabeza y espalda subiendo cadera -->
+                        <circle cx="62" cy="120" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M74 126 L132 88 L158 132" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Brazo apoyado -->
+                        <path d="M84 126 H124" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Flecha elevación de cadera -->
+                        <path d="M132 76 V48 M125 56 L132 47 L139 56" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'plank':
+                    // Plancha isométrica (rodillas o completa)
+                    artwork = `
+                        <!-- Colchoneta -->
+                        <line x1="34" y1="134" x2="206" y2="134" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Cuerpo recto -->
+                        <circle cx="176" cy="84" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M164 92 L64 114 L54 132" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Antebrazo apoyado -->
+                        <path d="M156 95 L154 130 H176" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Indicador de estabilidad del core -->
+                        <path d="M98 86 H134" stroke="#34d399" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+                    `;
+                    break;
+
+                case 'bike':
+                    // Bicicleta estática / Elíptica
+                    artwork = `
+                        <!-- Estructura bici -->
+                        <circle cx="152" cy="116" r="18" fill="none" stroke="#475569" stroke-width="4"/>
+                        <path d="M86 134 L152 134 M102 134 L112 96 H94 M152 116 L166 70 H180" stroke="#64748b" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Ciclista -->
+                        <circle cx="122" cy="40" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M118 52 L106 88 L138 104 L148 122" stroke="${strokeMain}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M116 62 L162 70" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Flecha circular de pedaleo -->
+                        <path d="M168 102 A22 22 0 0 1 170 128" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    `;
+                    break;
+
+                case 'walk':
+                    // Caminata activa / Trote suave
+                    artwork = `
+                        <!-- Persona caminando enérgicamente -->
+                        <circle cx="128" cy="36" r="11" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M124 49 L118 86 L92 136 M118 86 L146 110 L138 136" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Braceo -->
+                        <path d="M122 60 L152 76 M122 60 L96 76" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                        <!-- Líneas de avance -->
+                        <path d="M54 64 H78 M46 82 H74 M176 58 H202 M195 52 L203 58 L195 64" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'row':
+                    // Remo con banda elástica o mancuerna
+                    artwork = `
+                        <!-- Punto de anclaje banda -->
+                        <line x1="48" y1="32" x2="48" y2="138" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="48" y1="78" x2="118" y2="78" stroke="#34d399" stroke-width="3" stroke-dasharray="5 3"/>
+                        <!-- Persona traccionando -->
+                        <circle cx="144" cy="40" r="11" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M144 52 L144 92 L134 136 M144 92 L160 136" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Brazo en remo -->
+                        <path d="M144 64 L164 78 L118 78" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Flecha tracción -->
+                        <path d="M84 62 H112 M105 56 L113 62 L105 68" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'shoulder_press':
+                    // Press de hombro con mancuernas
+                    artwork = `
+                        <!-- Cabeza y tronco -->
+                        <circle cx="120" cy="48" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M120 60 V102 L106 136 M120 102 L134 136" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Brazos empujando arriba -->
+                        <path d="M120 68 L90 54 L90 28 M120 68 L150 54 L150 28" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Mancuernas -->
+                        <line x1="80" y1="28" x2="100" y2="28" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="140" y1="28" x2="160" y2="28" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Flecha vertical -->
+                        <path d="M180 62 V32 M174 39 L180 31 L186 39" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'lunge':
+                    // Zancada / Paso controlado
+                    artwork = `
+                        <circle cx="122" cy="38" r="11" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M122 50 V88 L156 96 L156 136 M122 88 L90 120 L74 136" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M122 64 L106 84 M122 64 L138 82" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Flecha descenso vertical -->
+                        <path d="M188 68 V104 M182 97 L188 105 L194 97" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'hinge':
+                    // Bisagra de cadera / Peso muerto rumano ligero
+                    artwork = `
+                        <circle cx="164" cy="54" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M154 62 L106 80 L112 136" stroke="${strokeMain}" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Brazos sosteniendo mancuerna hacia abajo -->
+                        <path d="M142 68 L138 112" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"/>
+                        <line x1="128" y1="114" x2="148" y2="114" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Flecha cadera atrás -->
+                        <path d="M88 78 H62 M69 72 L61 78 L69 84" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    `;
+                    break;
+
+                case 'mobility':
+                default:
+                    // Estiramientos y movilidad articular (Gato-Camello / Apertura torácica)
+                    artwork = `
+                        <line x1="40" y1="134" x2="200" y2="134" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="118" cy="40" r="10" fill="none" stroke="${strokeMain}" stroke-width="4"/>
+                        <path d="M118 52 Q126 76 118 98 L94 134 M118 98 L142 134" stroke="${strokeMain}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Brazos en arco de estiramiento -->
+                        <path d="M118 64 Q80 48 68 72 M118 64 Q156 48 168 72" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- Arco guía superior -->
+                        <path d="M78 34 Q118 16 158 34" stroke="#34d399" stroke-width="2.5" stroke-dasharray="4 4" fill="none" stroke-linecap="round"/>
+                    `;
+                    break;
+            }
+
+            return `<svg viewBox="0 0 240 160" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración de ejercicio">${bgGrid}${artwork}</svg>`;
+        }
+
+        /* =======================================================================
+           3. CATÁLOGO DE EJERCICIOS Y ADAPTACIONES POR SALUD
+           ======================================================================= */
+        const EXERCISES_CATALOG = {
+            squat_chair: {
+                name: 'Sentadilla Asistida en Silla',
+                svg: 'squat_chair',
+                muscles: 'Cuádriceps, glúteos y estabilidad lumbar',
+                rest: '60 - 90 seg',
+                tips: 'Siéntate controladamente hasta rozar la silla y levántate empujando con los talones. Mantén las rodillas alineadas con las puntas de los pies.'
+            },
+            squat_free: {
+                name: 'Sentadilla Libre Controlada',
+                svg: 'squat_free',
+                muscles: 'Cuádriceps, glúteos, isquiosurales y core',
+                rest: '60 - 90 seg',
+                tips: 'Desciende llevando la cadera atrás y manteniendo el pecho erguido. Inhala al bajar y exhala al subir sin bloquear bruscamente las rodillas.'
+            },
+            pushup_wall: {
+                name: 'Flexiones Inclinadas en Pared',
+                svg: 'pushup_wall',
+                muscles: 'Pectoral, hombros (deltoides) y tríceps',
+                rest: '60 seg',
+                tips: 'Apoya las manos a la altura del pecho. Flexiona los codos a 45° acercando el torso sin arquear la zona lumbar. Exhala al empujar.'
+            },
+            pushup_floor: {
+                name: 'Flexiones Controladas (Suelo / Rodillas)',
+                svg: 'pushup_floor',
+                muscles: 'Pectoral, deltoides anterior, tríceps y core',
+                rest: '75 - 90 seg',
+                tips: 'Mantén una línea recta desde la cabeza hasta las rodillas o talones. Controla la bajada en 2 segundos y empuja con firmeza.'
+            },
+            glute_bridge: {
+                name: 'Puente de Glúteo en Suelo',
+                svg: 'glute_bridge',
+                muscles: 'Glúteo mayor, isquiosurales y estabilizadores lumbares',
+                rest: '45 - 60 seg',
+                tips: 'Tumbado boca arriba con rodillas flexionadas, eleva la pelvis apretando los glúteos arriba durante 2 segundos sin hiperextender la espalda baja.'
+            },
+            plank: {
+                name: 'Plancha Isométrica Adaptada',
+                svg: 'plank',
+                muscles: 'Transverso abdominal, recto abdominal y hombros',
+                rest: '60 seg',
+                tips: 'Apoya antebrazos y rodillas (o pies). Activa el abdomen llevando el ombligo hacia adentro y respira de forma fluida sin contener el aire.'
+            },
+            bike: {
+                name: 'Bicicleta Estática o Elíptica',
+                svg: 'bike',
+                muscles: 'Sistema cardiovascular, cuádriceps y gemelos',
+                rest: 'Continuo',
+                tips: 'Ajusta el sillín para que la rodilla quede ligeramente flexionada abajo. Ideal para elevar pulsaciones con impacto articular prácticamente nulo.'
+            },
+            walk: {
+                name: 'Caminata Activa / Cardio Moderado',
+                svg: 'walk',
+                muscles: 'Sistema cardiovascular, tren inferior y postura',
+                rest: 'Continuo',
+                tips: 'Utiliza calzado con buena amortiguación. Acompaña el paso con un braceo natural manteniendo un ritmo que te permita hablar en frases cortas.'
+            },
+            row: {
+                name: 'Remo Horizontal con Banda o Mancuerna',
+                svg: 'row',
+                muscles: 'Dorsal ancho, romboides, trapecio medio y bíceps',
+                rest: '60 - 75 seg',
+                tips: 'Tira llevando los codos hacia atrás pegados al costado y junta suavemente los omóplatos. Evita encoger los hombros hacia las orejas.'
+            },
+            shoulder_press: {
+                name: 'Press de Hombro Controlado',
+                svg: 'shoulder_press',
+                muscles: 'Deltoides, tríceps y estabilizadores escapulares',
+                rest: '60 - 75 seg',
+                tips: 'Empuja las mancuernas o banda hacia arriba sin arquear la espalda. Exhala durante el empuje para evitar picos de presión arterial.'
+            },
+            lunge: {
+                name: 'Zancada Estática / Paso Controlado',
+                svg: 'lunge',
+                muscles: 'Cuádriceps, glúteos y equilibrio monopodal',
+                rest: '60 - 75 seg',
+                tips: 'Da un paso cómodo y baja en vertical. Puedes apoyarte ligeramente en una silla o pared para mayor estabilidad y proteger las rodillas.'
+            },
+            hinge: {
+                name: 'Bisagra de Cadera / Peso Muerto Ligero',
+                svg: 'hinge',
+                muscles: 'Cadena posterior (isquiosurales, glúteos y espalda baja)',
+                rest: '75 seg',
+                tips: 'Con rodillas semiflexionadas, lleva la cadera hacia atrás manteniendo la espalda completamente neutra. Vuelve a erguirte contrayendo los glúteos.'
+            },
+            mobility: {
+                name: 'Movilidad Articular y Estiramientos',
+                svg: 'mobility',
+                muscles: 'Columna torácica, caderas, hombros y tobillos',
+                rest: 'Fluido',
+                tips: 'Realiza círculos suaves de hombros, rotaciones torácicas y estiramientos estáticos sin rebotes. Busca sensación de alivio, nunca dolor agudo.'
+            }
+        };
+
+        /* =======================================================================
+           4. INFORMACIÓN MÉDICA Y SEGURIDAD POR DOLENCIA
+           ======================================================================= */
+        const SAFETY_INFO = {
+            ninguna: {
+                title: 'Recomendaciones Generales de Seguridad',
+                badge: 'Salud General',
+                points: [
+                    'Realiza siempre 5 minutos de calentamiento articular antes de iniciar la parte principal.',
+                    'Aumenta cargas o duración de forma gradual (no más de un 10% semanal).',
+                    'Mantén hidratación constante antes, durante y después de cada sesión.'
+                ],
+                alarms: 'Detén la sesión si percibes mareos, dolor agudo punzante en alguna articulación, opresión en el pecho o falta de aire desproporcionada.'
+            },
+            obesidad: {
+                title: 'Validación Médica y Seguridad — Obesidad / Sobrepeso',
+                badge: 'Prioridad: Bajo Impacto',
+                points: [
+                    'Validar con el médico estado cardiovascular, presión arterial y salud de rodillas/columna antes de iniciar.',
+                    'Priorizamos ejercicios de bajo impacto (silla, bicicleta, caminata) para proteger el cartílago articular.',
+                    'Utiliza calzado con excelente amortiguación y controla el esfuerzo con la Prueba del Habla (RPE 3-5).'
+                ],
+                alarms: 'Detener de inmediato ante dolor en pecho/mandíbula, mareos, palpitaciones irregulares o dolor punzante en rodillas o tobillos.'
+            },
+            hipertension: {
+                title: 'Validación Médica y Seguridad — Hipertensión Arterial',
+                badge: 'Prioridad: Control Respiratorio y RPE',
+                points: [
+                    'Confirmar con tu médico que la presión arterial está controlada y consultar cómo influye tu medicación en el pulso.',
+                    'NUNCA contengas la respiración al hacer fuerza (evitar maniobra de Valsalva): exhala siempre en el esfuerzo.',
+                    'Evita ejercicios isométricos muy prolongados y no entrenes si la presión en reposo supera 160/100 mmHg.'
+                ],
+                alarms: 'Detén el ejercicio inmediatamente ante dolor de cabeza intenso, visión borrosa, zumbido en oídos, mareo u opresión torácica.'
+            },
+            diabetes: {
+                title: 'Validación Médica y Seguridad — Diabetes',
+                badge: 'Prioridad: Control Glucémico',
+                points: [
+                    'Consulta con tu endocrino/médico los rangos seguros de glucosa antes y después del entrenamiento.',
+                    'No entrenes si la glucemia es inferior a 100 mg/dl (toma un carbohidrato rápido antes) o superior a 250 mg/dl con cetonas.',
+                    'Revisa tus pies tras el ejercicio y usa calzado deportivo cómodo sin costuras internas.'
+                ],
+                alarms: 'Detén la sesión ante sudoración fría, temblores, confusión, debilidad súbita o visión borrosa (posible hipoglucemia).'
+            },
+            articular: {
+                title: 'Validación Médica y Seguridad — Dolor Articular / Lesión',
+                badge: 'Prioridad: Rango Sin Dolor',
+                points: [
+                    'Validar con médico o fisioterapeuta los rangos articulares seguros para tu lesión específica.',
+                    'Trabaja siempre en un rango de movimiento libre de dolor agudo (escala de molestia máxima 2/10).',
+                    'Hemos sustituido saltos e impactos por variantes controladas en silla, pared, bicicleta y movilidad.'
+                ],
+                alarms: 'Detén cualquier ejercicio que provoque pinchazos articulares, chasquidos dolorosos o inflamación posterior.'
+            },
+            otro: {
+                title: 'Validación Médica y Seguridad — Condición Personalizada',
+                badge: 'Adaptación Preventiva',
+                points: [
+                    'Comparte esta tabla semanal con tu médico o fisioterapeuta para validar cada movimiento según tu dolencia específica.',
+                    'Comienza siempre en el extremo inferior de las series e intensidad (RPE 3-4) durante las dos primeras semanas.',
+                    'Prioriza la técnica impecable y la respiración fluida por encima del peso o la velocidad.'
+                ],
+                alarms: 'Interrumpe el entrenamiento ante cualquier síntoma inusual: dolor agudo, mareo, fatiga extrema o dificultad respiratoria.'
+            }
+        };
+
+        const OBJECTIVE_LABELS = {
+            perdida_peso: 'Pérdida de peso',
+            hipertrofia: 'Hipertrofia (Ganancia muscular)',
+            tonificacion: 'Tonificación y firmeza',
+            resistencia: 'Resistencia cardiovascular',
+            movilidad: 'Salud y movilidad articular'
+        };
+
+        const CONDITION_LABELS = {
+            ninguna: 'Sin dolencias previas',
+            obesidad: 'Obesidad / Sobrepeso',
+            hipertension: 'Hipertensión',
+            diabetes: 'Diabetes',
+            articular: 'Dolor Articular / Lesión',
+            otro: 'Otra condición'
+        };
+
+        /* =======================================================================
+           5. MOTOR DE GENERACIÓN INTELIGENTE DE LA RUTINA SEMANAL
+           ======================================================================= */
+        function buildWeeklyPlan(state) {
+            const weekDays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+            // Distribución óptima de días activos según elección (2 a 6 días)
+            const activeMaps = {
+                2: [0, 3],                // L, J
+                3: [0, 2, 4],             // L, X, V
+                4: [0, 1, 3, 4],          // L, M, J, V
+                5: [0, 1, 2, 4, 5],       // L, M, X, V, S
+                6: [0, 1, 2, 3, 4, 5]     // L, M, X, J, V, S
+            };
+            const activeIndices = activeMaps[state.days] || activeMaps[3];
+
+            // Determinar si requiere variantes de bajo impacto / asistidas
+            const needsLowImpact = ['obesidad', 'articular', 'hipertension', 'otro'].includes(state.condition) || state.age >= 55;
+            const isStrictRPE = ['hipertension', 'obesidad', 'articular'].includes(state.condition) || state.age >= 60;
+
+            // Selección de variantes seguras de ejercicios
+            const squatKey = needsLowImpact ? 'squat_chair' : 'squat_free';
+            const pushKey = needsLowImpact ? 'pushup_wall' : 'pushup_floor';
+            const lowerExtraKey = needsLowImpact ? 'glute_bridge' : 'lunge';
+            const cardioKey = ['obesidad', 'articular'].includes(state.condition) ? 'bike' : 'walk';
+            const cardioAltKey = cardioKey === 'bike' ? 'walk' : 'bike';
+
+            // Definición de plantillas de sesión según objetivo
+            const sessionTemplatesByObjective = {
+                perdida_peso: [
+                    {
+                        focus: 'Cardio Metabólico Bajo Impacto',
+                        exercises: [cardioKey, 'mobility'],
+                        volume: needsLowImpact ? '25-30 min + 10 min mov.' : '35-40 min + 10 min mov.',
+                        rpe: isStrictRPE ? 'RPE 3-4 (Moderado)' : 'RPE 5-6 (Moderado-Alto)',
+                        notes: 'Mantén un ritmo continuo que permita hablar. Prioriza la constancia sin impacto articular.'
+                    },
+                    {
+                        focus: 'Fuerza Circuito Cuerpo Completo',
+                        exercises: [squatKey, pushKey, 'row', 'plank'],
+                        volume: '3 series x 12-15 reps',
+                        rpe: isStrictRPE ? 'RPE 4-5 (Controlado)' : 'RPE 6 (Exigente)',
+                        notes: 'Descansa 60 seg entre ejercicios. Preservar masa muscular acelera el metabolismo.'
+                    },
+                    {
+                        focus: 'Cardio Variado + Core',
+                        exercises: [cardioAltKey, 'glute_bridge', 'plank'],
+                        volume: '25-30 min + 3 x 12 reps',
+                        rpe: isStrictRPE ? 'RPE 4 (Moderado)' : 'RPE 5-6 (Moderado)',
+                        notes: 'Alterna la actividad aeróbica para evitar fatiga local y fortalece la faja abdominal.'
+                    }
+                ],
+                hipertrofia: [
+                    {
+                        focus: 'Fuerza Tren Inferior y Glúteo',
+                        exercises: [squatKey, 'hinge', lowerExtraKey],
+                        volume: needsLowImpact ? '3 series x 10-12 reps' : '4 series x 8-12 reps',
+                        rpe: isStrictRPE ? 'RPE 5-6 (Seguro)' : 'RPE 7-8 (Intenso)',
+                        notes: 'Controla la fase de bajada en 2-3 segundos. Descanso de 90 seg entre series.'
+                    },
+                    {
+                        focus: 'Fuerza Tren Superior (Empuje y Tracción)',
+                        exercises: [pushKey, 'row', 'shoulder_press'],
+                        volume: needsLowImpact ? '3 series x 10-12 reps' : '4 series x 8-12 reps',
+                        rpe: isStrictRPE ? 'RPE 5-6 (Seguro)' : 'RPE 7-8 (Intenso)',
+                        notes: 'Exhala al empujar o traccionar. Mantén escápulas estables y rango articular cómodo.'
+                    },
+                    {
+                        focus: 'Full Body + Core y Estabilidad',
+                        exercises: [squatKey, 'row', 'glute_bridge', 'plank'],
+                        volume: '3 series x 12 reps',
+                        rpe: isStrictRPE ? 'RPE 5 (Controlado)' : 'RPE 7 (Moderado-Alto)',
+                        notes: 'Enfócate en la conexión mente-músculo y una técnica limpia en cada repetición.'
+                    }
+                ],
+                tonificacion: [
+                    {
+                        focus: 'Tren Inferior y Firmeza Glútea',
+                        exercises: [squatKey, 'glute_bridge', lowerExtraKey],
+                        volume: '3 series x 12-15 reps',
+                        rpe: isStrictRPE ? 'RPE 4-5 (Moderado)' : 'RPE 6 (Moderado)',
+                        notes: 'Pausa de 1 segundo en la contracción máxima para mejorar el tono muscular.'
+                    },
+                    {
+                        focus: 'Tren Superior y Postura',
+                        exercises: [pushKey, 'row', 'shoulder_press', 'plank'],
+                        volume: '3 series x 12-15 reps',
+                        rpe: isStrictRPE ? 'RPE 4-5 (Moderado)' : 'RPE 6 (Moderado)',
+                        notes: 'Cuida la alineación cervical y evita compensaciones con la zona lumbar.'
+                    },
+                    {
+                        focus: 'Acondicionamiento Mixto y Core',
+                        exercises: [cardioKey, 'hinge', 'plank', 'mobility'],
+                        volume: '20 min cardio + 3 x 12 reps',
+                        rpe: isStrictRPE ? 'RPE 4 (Moderado)' : 'RPE 5-6 (Moderado)',
+                        notes: 'Combina estímulo cardiovascular suave con fortalecimiento postural.'
+                    }
+                ],
+                resistencia: [
+                    {
+                        focus: 'Base Aeróbica Continua',
+                        exercises: [cardioKey, 'mobility'],
+                        volume: needsLowImpact ? '30 min continuos' : '40-45 min continuos',
+                        rpe: isStrictRPE ? 'RPE 3-4 (Zona 2)' : 'RPE 4-5 (Zona 2)',
+                        notes: 'Ritmo constante y respiración rítmica para mejorar la eficiencia cardíaca.'
+                    },
+                    {
+                        focus: 'Fuerza Resistencia Protectora',
+                        exercises: [squatKey, 'row', 'glute_bridge', 'plank'],
+                        volume: '3 series x 15 reps',
+                        rpe: isStrictRPE ? 'RPE 4-5 (Moderado)' : 'RPE 5-6 (Moderado)',
+                        notes: 'Fortalece tendones y musculatura estabilizadora para soportar mejor el cardio.'
+                    },
+                    {
+                        focus: 'Cambios de Ritmo Suaves (Fartlek)',
+                        exercises: [cardioAltKey, 'mobility'],
+                        volume: '25-35 min (bloques 3 min + 1 min)',
+                        rpe: isStrictRPE ? 'RPE 4-5 (Controlado)' : 'RPE 6-7 (Dinámico)',
+                        notes: 'Alterna 3 minutos cómodos con 1 minuto ligeramente más ágil. Enfría 5 min al terminar.'
+                    }
+                ],
+                movilidad: [
+                    {
+                        focus: 'Movilidad Global y Estabilidad Core',
+                        exercises: ['mobility', 'glute_bridge', 'plank'],
+                        volume: '25 min + 3 x 10-12 reps',
+                        rpe: 'RPE 2-3 (Suave)',
+                        notes: 'Movimientos lentos y conscientes coordinados con inhalaciones profundas.'
+                    },
+                    {
+                        focus: 'Fuerza Terapéutica Bajo Impacto',
+                        exercises: [squatKey, pushKey, 'row'],
+                        volume: '2-3 series x 10-12 reps',
+                        rpe: 'RPE 3-4 (Ligero-Moderado)',
+                        notes: 'Fortalecer la musculatura alrededor de las articulaciones reduce sobrecargas.'
+                    },
+                    {
+                        focus: 'Circulación Suave y Flexibilidad',
+                        exercises: [cardioKey, 'mobility'],
+                        volume: '20 min suaves + 15 min estir.',
+                        rpe: 'RPE 2-3 (Suave)',
+                        notes: 'Lubrica las articulaciones y libera tensión acumulada en espalda y caderas.'
+                    }
+                ]
+            };
+
+            const templates = sessionTemplatesByObjective[state.objective] || sessionTemplatesByObjective.perdida_peso;
+            let trainingSessionCounter = 0;
+
+            return weekDays.map((dayName, idx) => {
+                const isTrainingDay = activeIndices.includes(idx);
+
+                if (isTrainingDay) {
+                    const tpl = templates[trainingSessionCounter % templates.length];
+                    trainingSessionCounter++;
+
+                    // Nota extra por condición médica si aplica
+                    let extraNote = '';
+                    if (state.condition === 'hipertension') extraNote = ' Recuerda no contener la respiración.';
+                    if (state.condition === 'diabetes') extraNote = ' Revisa tu glucosa antes de iniciar.';
+                    if (state.condition === 'articular') extraNote = ' Trabaja siempre en rango sin dolor.';
+
+                    return {
+                        day: dayName,
+                        isTraining: true,
+                        focus: tpl.focus,
+                        exerciseKeys: tpl.exercises,
+                        volume: tpl.volume,
+                        rpe: tpl.rpe,
+                        notes: tpl.notes + extraNote
+                    };
+                } else {
+                    // Alternar entre Descanso Activo y Descanso Total
+                    const isSunday = idx === 6;
+                    return {
+                        day: dayName,
+                        isTraining: false,
+                        focus: isSunday ? 'Descanso Total y Recuperación' : 'Descanso Activo / Movilidad',
+                        exerciseKeys: isSunday ? [] : ['mobility'],
+                        volume: isSunday ? 'Libre' : '15-20 min suaves',
+                        rpe: isSunday ? 'RPE 1 (Reposo)' : 'RPE 2 (Muy suave)',
+                        notes: isSunday
+                            ? 'Prioriza el sueño reparador (7-8h) y una buena hidratación.'
+                            : 'Paseo relajado o estiramientos suaves para favorecer la recuperación muscular.'
+                    };
+                }
+            });
+        }
+
+        /* =======================================================================
+           6. REFERENCIAS AL DOM Y EVENTOS DE INTERFAZ
+           ======================================================================= */
+        const stepSections = {
+            1: document.getElementById('step-1'),
+            2: document.getElementById('step-2'),
+            3: document.getElementById('step-3')
+        };
+
+        const errorBanner = document.getElementById('error-banner');
+        const errorMessage = document.getElementById('error-message');
+
+        const inputName = document.getElementById('input-name');
+        const inputAge = document.getElementById('input-age');
+        const inputWeight = document.getElementById('input-weight');
+        const inputSex = document.getElementById('input-sex');
+        const inputCondition = document.getElementById('input-condition');
+        const otherWrapper = document.getElementById('other-condition-wrapper');
+        const inputOtherCondition = document.getElementById('input-other-condition');
+
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorBanner.classList.remove('hidden');
+            errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hideError() {
+            errorBanner.classList.add('hidden');
+        }
+
+        // Actualizar indicador de progreso superior
+        function updateStepper(step) {
+            const activeClass = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+            const doneClass = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            const idleClass = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-slate-800/70 text-slate-400 border border-slate-700/60';
+
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(`stepper-${i}`);
+                const circle = el.querySelector('span:first-child');
+                if (i < step) {
+                    el.className = doneClass;
+                    circle.className = 'w-5 h-5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-xs font-bold';
+                    circle.textContent = '✓';
+                } else if (i === step) {
+                    el.className = activeClass;
+                    circle.className = 'w-5 h-5 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center text-xs font-bold';
+                    circle.textContent = i;
+                } else {
+                    el.className = idleClass;
+                    circle.className = 'w-5 h-5 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold';
+                    circle.textContent = i;
+                }
+            }
+
+            document.getElementById('line-1-2').className = `w-4 sm:w-8 h-0.5 rounded-full transition-colors ${step >= 2 ? 'bg-emerald-400' : 'bg-slate-700'}`;
+            document.getElementById('line-2-3').className = `w-4 sm:w-8 h-0.5 rounded-full transition-colors ${step >= 3 ? 'bg-emerald-400' : 'bg-slate-700'}`;
+        }
+
+        function goToStep(step) {
+            hideError();
+            appState.currentStep = step;
+            Object.keys(stepSections).forEach(k => {
+                if (Number(k) === step) {
+                    stepSections[k].classList.remove('hidden');
+                } else {
+                    stepSections[k].classList.add('hidden');
+                }
+            });
+            updateStepper(step);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mostrar u ocultar campo "Otro" en Dolencia
+        inputCondition.addEventListener('change', () => {
+            if (inputCondition.value === 'otro') {
+                otherWrapper.classList.remove('hidden');
+                inputOtherCondition.focus();
+            } else {
+                otherWrapper.classList.add('hidden');
+            }
+        });
+
+        // Validación Paso 1 -> Paso 2
+        document.getElementById('btn-to-step-2').addEventListener('click', () => {
+            const name = inputName.value.trim();
+            const age = Number(inputAge.value);
+            const weight = Number(inputWeight.value);
+            const sex = inputSex.value;
+            const condition = inputCondition.value;
+            const otherCondition = inputOtherCondition.value.trim();
+
+            if (!name) return showError('Por favor, introduce tu nombre para personalizar el plan.');
+            if (!age || age < 14 || age > 100) return showError('Por favor, introduce una edad válida (entre 14 y 100 años).');
+            if (!weight || weight < 30 || weight > 280) return showError('Por favor, introduce un peso válido en kilogramos.');
+            if (!sex) return showError('Por favor, selecciona una opción en el campo Sexo.');
+            if (!condition) return showError('Por favor, selecciona tu dolencia o condición médica.');
+            if (condition === 'otro' && !otherCondition) return showError('Por favor, especifica tu dolencia o condición en el campo de texto.');
+
+            appState.name = name;
+            appState.age = age;
+            appState.weight = weight;
+            appState.sex = sex;
+            appState.condition = condition;
+            appState.otherCondition = otherCondition;
+
+            goToStep(2);
+        });
+
+        // Selector interactivo de Días (Paso 2)
+        const dayButtons = document.querySelectorAll('.day-btn');
+        function refreshDaysUI() {
+            dayButtons.forEach(btn => {
+                const val = Number(btn.dataset.days);
+                if (val === appState.days) {
+                    btn.className = 'day-btn group p-3 sm:p-4 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 text-center transition-all shadow-lg shadow-cyan-500/15 scale-[1.03]';
+                    btn.querySelector('span:first-child').className = 'block text-xl sm:text-2xl font-extrabold text-cyan-300';
+                } else {
+                    btn.className = 'day-btn group p-3 sm:p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 text-center transition-all';
+                    btn.querySelector('span:first-child').className = 'block text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-300';
+                }
+            });
+        }
+        dayButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.days = Number(btn.dataset.days);
+                refreshDaysUI();
+                hideError();
+            });
+        });
+        refreshDaysUI(); // Marcar 3 días por defecto
+
+        // Selector interactivo de Objetivo (Paso 2)
+        const objCards = document.querySelectorAll('.obj-card');
+        function refreshObjectiveUI() {
+            objCards.forEach(card => {
+                const val = card.dataset.objective;
+                const colSpan = val === 'movilidad' ? 'sm:col-span-2 ' : '';
+                if (val === appState.objective) {
+                    card.className = `obj-card ${colSpan}text-left p-4 rounded-2xl bg-emerald-500/15 border-2 border-emerald-400 transition-all flex items-start gap-3.5 shadow-lg shadow-emerald-500/15`;
+                } else {
+                    card.className = `obj-card ${colSpan}text-left p-4 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400/60 transition-all flex items-start gap-3.5`;
+                }
+            });
+        }
+        objCards.forEach(card => {
+            card.addEventListener('click', () => {
+                appState.objective = card.dataset.objective;
+                refreshObjectiveUI();
+                hideError();
+            });
+        });
+
+        // Botón Volver Paso 2 -> Paso 1
+        document.getElementById('btn-back-to-1').addEventListener('click', () => goToStep(1));
+
+        // Botón Generar Plan Paso 2 -> Paso 3
+        document.getElementById('btn-generate').addEventListener('click', () => {
+            if (!appState.days) return showError('Por favor, selecciona cuántos días a la semana vas a entrenar.');
+            if (!appState.objective) return showError('Por favor, elige tu objetivo principal antes de generar la rutina.');
+
+            renderResults();
+            goToStep(3);
+        });
+
+        // Botones Modificar Datos e Imprimir
+        document.getElementById('btn-edit-top').addEventListener('click', () => goToStep(1));
+        document.getElementById('btn-edit-bottom').addEventListener('click', () => goToStep(1));
+        document.getElementById('btn-print-top').addEventListener('click', () => window.print());
+        document.getElementById('btn-print-bottom').addEventListener('click', () => window.print());
+
+        /* =======================================================================
+           7. RENDERIZADO DE LA PESTAÑA 3 (RESULTADOS, TABLA Y TARJETAS SVG)
+           ======================================================================= */
+        function renderResults() {
+            const plan = buildWeeklyPlan(appState);
+            const conditionDisplay = appState.condition === 'otro'
+                ? appState.otherCondition
+                : CONDITION_LABELS[appState.condition];
+            const objectiveDisplay = OBJECTIVE_LABELS[appState.objective];
+
+            // 1. Saludo y Badges de Resumen
+            document.getElementById('result-greeting').textContent = `¡Tu plan personalizado está listo, ${appState.name}!`;
+
+            const badgesData = [
+                { label: 'Edad', value: `${appState.age} años`, color: 'bg-slate-800 text-slate-200 border-slate-700' },
+                { label: 'Peso', value: `${appState.weight} kg`, color: 'bg-slate-800 text-slate-200 border-slate-700' },
+                { label: 'Sexo', value: appState.sex, color: 'bg-slate-800 text-slate-200 border-slate-700' },
+                { label: 'Salud', value: conditionDisplay, color: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+                { label: 'Frecuencia', value: `${appState.days} días / semana`, color: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+                { label: 'Objetivo', value: objectiveDisplay, color: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' }
+            ];
+
+            document.getElementById('user-badges').innerHTML = badgesData.map(b => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border ${b.color} print-bg-clean">
+                    <span class="opacity-70">${b.label}:</span>
+                    <strong class="font-semibold">${escapeHTML(String(b.value))}</strong>
+                </span>
+            `).join('');
+
+            // 2. Alerta de Seguridad y Validación Médica
+            const safety = SAFETY_INFO[appState.condition] || SAFETY_INFO.otro;
+            const customNoteHTML = appState.condition === 'otro'
+                ? `<p class="text-xs text-amber-200/90 mb-3 print-text-dark"><strong>Condición especificada:</strong> ${escapeHTML(appState.otherCondition)}</p>`
+                : '';
+
+            document.getElementById('safety-alert-box').innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30 no-print">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <h3 class="text-base sm:text-lg font-bold text-amber-300 print-text-dark">${safety.title}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/30 print-text-dark">${safety.badge}</span>
+                        </div>
+                        ${customNoteHTML}
+                        <ul class="space-y-1.5 text-sm text-slate-200 mb-3 list-disc list-inside print-text-dark">
+                            ${safety.points.map(p => `<li>${p}</li>`).join('')}
+                        </ul>
+                        <div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs sm:text-sm text-rose-200 print-bg-clean print-text-dark">
+                            <strong class="text-rose-300 print-text-dark">Señales de alarma:</strong> ${safety.alarms}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 3. Tabla de Entrenamiento Semanal (con miniaturas SVG inline)
+            document.getElementById('table-days-badge').textContent = `${appState.days} días activos · ${7 - appState.days} de recuperación`;
+
+            const tbody = document.getElementById('weekly-table-body');
+            tbody.innerHTML = plan.map(row => {
+                // Color del badge RPE
+                let rpeBadge = 'bg-slate-800 text-slate-300 border-slate-700';
+                if (row.rpe.includes('1') || row.rpe.includes('2')) rpeBadge = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                else if (row.rpe.includes('3') || row.rpe.includes('4') || row.rpe.includes('5')) rpeBadge = 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+                else if (row.rpe.includes('6') || row.rpe.includes('7') || row.rpe.includes('8')) rpeBadge = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+                // Lista de ejercicios con mini-ilustración SVG
+                let exercisesHTML = '';
+                if (row.exerciseKeys.length === 0) {
+                    exercisesHTML = `<span class="text-slate-400 italic text-xs">Día libre de carga física.</span>`;
+                } else {
+                    exercisesHTML = `<div class="space-y-2">
+                        ${row.exerciseKeys.map(key => {
+                            const ex = EXERCISES_CATALOG[key];
+                            return `
+                                <div class="flex items-center gap-2.5">
+                                    ${getExerciseSVG(ex.svg, true)}
+                                    <span class="text-slate-200 font-medium text-xs sm:text-sm print-text-dark">${ex.name}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>`;
+                }
+
+                const rowBg = row.isTraining ? 'hover:bg-slate-800/50' : 'bg-slate-950/35 hover:bg-slate-800/30';
+
+                return `
+                    <tr class="${rowBg} transition-colors">
+                        <td class="px-5 py-4 align-top whitespace-nowrap">
+                            <span class="font-bold text-white print-text-dark block">${row.day}</span>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${row.isTraining ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400'}">
+                                ${row.isTraining ? 'Entreno' : 'Descanso'}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4 align-top">
+                            <span class="font-semibold ${row.isTraining ? 'text-emerald-300' : 'text-slate-400'} print-text-dark">${row.focus}</span>
+                        </td>
+                        <td class="px-5 py-4 align-top">
+                            ${exercisesHTML}
+                        </td>
+                        <td class="px-5 py-4 align-top whitespace-nowrap text-slate-300 font-medium print-text-dark">
+                            ${row.volume}
+                        </td>
+                        <td class="px-5 py-4 align-top whitespace-nowrap">
+                            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold border ${rpeBadge} print-bg-clean print-text-dark">${row.rpe}</span>
+                        </td>
+                        <td class="px-5 py-4 align-top text-xs text-slate-400 leading-relaxed max-w-xs print-text-muted">
+                            ${row.notes}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 4. Sección Visual de Ejercicios por Día (Pestañas + Tarjetas SVG)
+            const trainingDays = plan.filter(d => d.isTraining);
+            appState.activeVisualDay = trainingDays[0]?.day || null;
+
+            const tabsContainer = document.getElementById('day-tabs-container');
+            const panelsContainer = document.getElementById('visual-exercises-container');
+
+            tabsContainer.innerHTML = trainingDays.map((dayObj, idx) => `
+                <button type="button" data-visual-day="${dayObj.day}"
+                    class="visual-day-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border ${idx === 0 ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-md shadow-cyan-500/10' : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white hover:border-slate-500'}">
+                    ${dayObj.day}
+                </button>
+            `).join('');
+
+            panelsContainer.innerHTML = trainingDays.map((dayObj, idx) => `
+                <div data-visual-panel="${dayObj.day}" class="visual-day-panel ${idx === 0 ? '' : 'hidden'} print-show-all-days">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h4 class="text-lg font-bold text-white print-text-dark">${dayObj.day} — <span class="text-emerald-400 print-text-dark">${dayObj.focus}</span></h4>
+                            <p class="text-xs text-slate-400 print-text-muted">Volumen sugerido: ${dayObj.volume} · Intensidad: ${dayObj.rpe}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${dayObj.exerciseKeys.map(key => {
+                            const ex = EXERCISES_CATALOG[key];
+                            return `
+                                <article class="bg-slate-800/75 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-cyan-500/50 transition-all print-bg-clean print-break-inside">
+                                    <div>
+                                        <!-- Figura SVG Vectorial -->
+                                        <div class="mb-4 overflow-hidden rounded-2xl">
+                                            ${getExerciseSVG(ex.svg, false)}
+                                        </div>
+                                        <!-- Título y Músculos -->
+                                        <h5 class="text-base font-bold text-white mb-1 print-text-dark">${ex.name}</h5>
+                                        <p class="text-xs text-cyan-300 font-medium mb-3 print-text-muted">Músculos: ${ex.muscles}</p>
+
+                                        <!-- Métricas -->
+                                        <div class="grid grid-cols-2 gap-2 mb-3">
+                                            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-700/60 print-bg-clean">
+                                                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Series / Tiempo</span>
+                                                <span class="text-xs font-semibold text-white print-text-dark">${dayObj.volume}</span>
+                                            </div>
+                                            <div class="p-2 rounded-xl bg-slate-900/70 border border-slate-700/60 print-bg-clean">
+                                                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Descanso</span>
+                                                <span class="text-xs font-semibold text-emerald-300 print-text-dark">${ex.rest}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Consejos de ejecución segura -->
+                                    <div class="pt-3 border-t border-slate-700/70">
+                                        <p class="text-xs text-slate-300 leading-relaxed print-text-muted">
+                                            <strong class="text-emerald-400 print-text-dark">Ejecución segura:</strong> ${ex.tips}
+                                        </p>
+                                    </div>
+                                </article>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // Eventos para cambiar de día en la sección visual
+            const visualTabs = tabsContainer.querySelectorAll('.visual-day-tab');
+            const visualPanels = panelsContainer.querySelectorAll('.visual-day-panel');
+
+            visualTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const selectedDay = tab.dataset.visualDay;
+                    appState.activeVisualDay = selectedDay;
+
+                    visualTabs.forEach(t => {
+                        if (t.dataset.visualDay === selectedDay) {
+                            t.className = 'visual-day-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-md shadow-cyan-500/10';
+                        } else {
+                            t.className = 'visual-day-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white hover:border-slate-500';
+                        }
+                    });
+
+                    visualPanels.forEach(p => {
+                        if (p.dataset.visualPanel === selectedDay) {
+                            p.classList.remove('hidden');
+                            p.classList.add('step-transition');
+                        } else {
+                            p.classList.add('hidden');
+                            p.classList.remove('step-transition');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Utilidad para sanitizar texto introducido por el usuario
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, match => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[match]);
+        }
+    </script>
+</body>
+</html>
