@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Test de anticipación-coincidencia con oclusión visual: registro de intentos, cálculo de EC, EA, EV y E, e informe exportable.">
+<title>Punto Ciego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
+<style>
+/* Layout: herramienta de evaluación. Barra de aplicación, ficha técnica del protocolo, banco de pruebas (escena + configuración), resultados e informe, fundamento. */
+:root{
+  --bg:#F5F3F8; --surface:#FFFFFF; --surface-2:#F8F7FB; --ink:#16142A; --muted:#625F75; --line:#E3E0EC; --line-2:#EFEDF4;
+  --primary:#4B3FA8; --on-primary:#FFFFFF;
+  --accent:#F2B134; --accent-ink:#8A5D00; --on-accent:#1A1404;
+  --early:#3B6FE0; --late:#D9533B; --ok:#2E8A57; --neutral:#9893A8;
+  --shadow:0 1px 2px rgba(22,20,42,.04), 0 10px 28px -18px rgba(40,30,90,.28);
+  --f-display:"Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C0B16; --surface:#151425; --surface-2:#1B1A2E; --ink:#ECEAF5; --muted:#A09CB5; --line:#2A2840; --line-2:#211F35;
+  --primary:#B5ABFF; --on-primary:#12101F;
+  --accent:#F5B53A; --accent-ink:#F5C566; --on-accent:#1A1404;
+  --early:#7EA6F7; --late:#F2846C; --ok:#62CB92; --neutral:#6F6A85;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 30px -20px rgba(0,0,0,.8); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C0B16; --surface:#151425; --surface-2:#1B1A2E; --ink:#ECEAF5; --muted:#A09CB5; --line:#2A2840; --line-2:#211F35;
+  --primary:#B5ABFF; --on-primary:#12101F;
+  --accent:#F5B53A; --accent-ink:#F5C566; --on-accent:#1A1404;
+  --early:#7EA6F7; --late:#F2846C; --ok:#62CB92; --neutral:#6F6A85;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 30px -20px rgba(0,0,0,.8); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:16px 48px}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(24px,3.4vw,32px);line-height:1.15;letter-spacing:-.015em}
+h2{font-family:var(--f-display);font-size:clamp(20px,2.6vw,26px);font-weight:700;letter-spacing:-.02em}
+h3{font-size:14px;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.lead{max-width:68ch;color:var(--muted)}
+kbd{font-family:var(--f-mono);font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface);color:var(--ink)}
+
+/* Portada: cielo de atardecer, título que «entra» en el túnel */
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:26px;color:#F1EEF8;
+  background:
+    radial-gradient(70% 60% at 14% 100%, rgba(255,186,120,.75), transparent 60%),
+    radial-gradient(80% 70% at 80% 115%, rgba(199,107,160,.55), transparent 60%),
+    linear-gradient(180deg,#0B0F2A 0%,#1A1C4A 38%,#352F6E 70%,#6B4A84 100%);
+  box-shadow:0 40px 80px -50px rgba(53,47,110,.9)}
+.hero-stars{position:absolute;inset:0;z-index:-1;opacity:.85;pointer-events:none;
+  background-image:
+    radial-gradient(1.3px 1.3px at 22px 34px,#fff 60%,transparent 62%),
+    radial-gradient(1px 1px at 140px 90px,rgba(255,255,255,.8) 60%,transparent 62%),
+    radial-gradient(1.6px 1.6px at 230px 20px,#fff 60%,transparent 62%),
+    radial-gradient(1px 1px at 300px 140px,rgba(255,255,255,.7) 60%,transparent 62%),
+    radial-gradient(1.2px 1.2px at 70px 170px,rgba(255,255,255,.6) 60%,transparent 62%),
+    radial-gradient(1px 1px at 190px 200px,rgba(255,255,255,.5) 60%,transparent 62%);
+  background-size:340px 240px;-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 75%);mask-image:linear-gradient(180deg,#000 30%,transparent 75%)}
+.hero-sun{position:absolute;z-index:-1;left:18%;bottom:-70px;width:260px;height:260px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFE2A8 0 22%,rgba(255,200,130,.55) 34%,rgba(255,170,110,.18) 52%,transparent 70%)}
+.hero-inner{position:relative;padding:20px clamp(18px,4.5vw,52px) 0}
+.hero-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:36px;height:36px;flex:none;filter:drop-shadow(0 6px 14px rgba(242,177,52,.35))}
+.brand-name{font-family:var(--f-display);font-weight:700;font-size:14px;letter-spacing:.02em;line-height:1.2}
+.brand-sub{font-size:12px;color:rgba(241,238,248,.62)}
+.appbar-meta{display:flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:12px;color:rgba(241,238,248,.6)}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);backdrop-filter:blur(8px);border-radius:999px;padding:5px 12px;color:#F1EEF8}
+.status i{width:8px;height:8px;border-radius:50%;background:rgba(241,238,248,.5)}
+.status[data-state="run"] i{background:#F2B134;box-shadow:0 0 0 4px rgba(242,177,52,.25);animation:pulse 1.4s ease-in-out infinite}
+.status[data-state="done"] i{background:#62CB92}
+.status[data-state="stop"] i{background:#F2846C}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(242,177,52,0)}}
+
+.hero-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:end;padding-block:clamp(36px,6vw,72px) 26px}
+@media (max-width:900px){.hero-body{grid-template-columns:minmax(0,1fr);align-items:start}}
+.hero-text{display:flex;flex-direction:column;gap:18px;min-width:0}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#F5C566}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.title{font-family:var(--f-display);font-weight:800;font-size:clamp(56px,11vw,138px);line-height:.86;letter-spacing:-.045em;text-transform:uppercase;margin:0;display:flex;flex-direction:column}
+.title .w1{color:#FFFFFF;text-shadow:0 10px 40px rgba(20,16,60,.45)}
+.title .w2{background:linear-gradient(92deg,#FFE2A8 0%,#F2B134 28%,#F07A62 58%,#C76BA0 82%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-mask-image:linear-gradient(90deg,#000 48%,rgba(0,0,0,.12) 92%);mask-image:linear-gradient(90deg,#000 48%,rgba(0,0,0,.12) 92%);padding-right:.1em}
+.hero-lead{max-width:54ch;color:rgba(241,238,248,.8);font-size:16px}
+.hero-lead b{color:#F5C566;font-weight:600}
+.steps{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;counter-reset:s}
+@media (max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{counter-increment:s;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px);border-radius:14px;padding:11px 14px 11px 48px;position:relative;font-size:13.5px;color:rgba(241,238,248,.72)}
+.steps li b{color:#FFFFFF;font-weight:600}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:14px;top:11px;font-family:var(--f-display);font-size:12px;font-weight:700;color:#F5C566}
+.hero kbd{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.specs{margin:0;background:rgba(10,8,30,.38);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);border-radius:18px;overflow:hidden}
+.specs .sh{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center}
+.specs .sh .eyebrow{color:rgba(241,238,248,.6)}
+.specs div.r{display:flex;justify-content:space-between;gap:12px;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}
+.specs div.r:last-child{border-bottom:0}
+.specs dt{color:rgba(241,238,248,.66)}
+.specs dd{margin:0;font-family:var(--f-mono);font-size:12.5px;font-weight:500;text-align:right;color:#fff}
+.hero-ridge{display:block;width:100%;height:110px}
+
+/* Banco de pruebas */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media (max-width:960px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0}
+.screen{position:relative;border-radius:12px;overflow:hidden;background:#141A2E;border:1px solid var(--line);touch-action:manipulation;cursor:pointer}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1000/420;max-width:100%}
+.progress{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.progress-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-family:var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.segs{display:flex;gap:3px;min-height:10px}
+.segs i{flex:1;height:10px;border-radius:2px;background:var(--line-2);border:1px solid var(--line)}
+.segs i.p{opacity:.55;border-style:dashed}
+.segs i.gap{flex:0 0 8px;background:none;border:0}
+.segs i.hit{background:var(--ok);border-color:var(--ok)}
+.segs i.late{background:var(--late);border-color:var(--late)}
+.segs i.early{background:var(--early);border-color:var(--early)}
+.segs i.omit{background:var(--neutral);border-color:var(--neutral)}
+.segs i.cur{border:2px solid var(--accent);background:transparent}
+.segs .empty{font-size:13px;color:var(--muted)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.press{flex:1 1 260px;font-family:var(--f-body);font-weight:700;font-size:19px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:15px 20px;cursor:pointer;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .06s}
+.press:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.18)}
+.press:disabled{opacity:.4;cursor:default}
+.hint{flex:1 1 220px;color:var(--muted);font-size:14px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column}
+.panel-sec{padding:14px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
+.panel-sec:last-child{border-bottom:0}
+.panel-sec > .eyebrow{color:var(--ink);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.field .lbl{font-size:12px;font-weight:500;color:var(--muted)}
+.field .sub{font-size:12px;color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-width:0}
+input:disabled,select:disabled{opacity:.6}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{font-size:13.5px;font-weight:500;color:var(--ink);text-align:center;padding:7px 4px;cursor:pointer;background:var(--surface-2)}
+.seg input+label~label{border-left:1px solid var(--line)}
+.seg input:checked+label{background:var(--primary);color:var(--on-primary);font-weight:600}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:-2px}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.primary:hover:not(:disabled){background:var(--primary);filter:brightness(1.08)}
+.btn:focus-visible,.press:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.fill .btn{flex:1}
+.shortcuts{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+
+/* Secciones */
+section.block{display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-head > div{display:flex;flex-direction:column;gap:4px}
+.badge{display:inline-block;font-family:var(--f-mono);font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);vertical-align:middle;margin-left:10px}
+.meta{color:var(--muted);font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.tile .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;letter-spacing:-.01em}
+.tile .v small{font-size:14px;font-weight:500;color:var(--muted);margin-left:3px}
+.tile .d{font-size:12.5px;color:var(--muted)}
+.v.late{color:var(--late)} .v.early{color:var(--early)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media (max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg .axis{stroke:var(--line)} svg .zero{stroke:var(--muted)} svg .tick{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+svg .b-late{fill:var(--late)} svg .b-early{fill:var(--early)} svg .omit{stroke:var(--muted);stroke-width:2}
+svg .ecline{stroke:var(--accent-ink);stroke-dasharray:5 4;stroke-width:1.5} svg .eclbl{fill:var(--accent-ink);font-family:var(--f-mono);font-size:11px}
+svg .band{fill:var(--ok);opacity:.12}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--f-mono);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom-color:var(--line)}
+tbody tr:hover td{background:var(--surface-2)}
+td.late{color:var(--late)} td.early{color:var(--early)} td.hit{color:var(--ok);font-weight:600} td.na{color:var(--muted)}
+.interp{font-size:14px;max-width:70ch;padding:10px 12px;background:var(--surface-2);border-left:3px solid var(--primary);border-radius:0 6px 6px 0}
+.copyfb{font-size:13px;color:var(--ok)}
+textarea#fallback{width:100%;min-height:120px;font-family:var(--f-mono);font-size:12px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+
+.theory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.theory{grid-template-columns:minmax(0,1fr)}}
+.theory .card p{color:var(--muted);font-size:14px}
+.formula{font-family:var(--f-mono);font-size:13px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:6px;padding:6px 9px;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.notes{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes ul{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+.refs{margin:0;padding-left:18px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.refs i{color:var(--ink)}
+footer.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono);border-top:1px solid var(--line);padding-top:14px}
+
+/* Acabado visual */
+.screen{border-radius:20px;border:0;box-shadow:0 0 0 1px var(--line),0 34px 70px -36px rgba(53,47,110,.8)}
+.panel,.card,.tile,.progress{box-shadow:var(--shadow)}
+.panel{border-radius:18px}
+.progress{border-radius:14px}
+.press{font-family:var(--f-display);font-size:16px;font-weight:700;letter-spacing:.16em;border-radius:14px;padding:18px 22px;
+  background:linear-gradient(135deg,#FFD07A 0%,#F2B134 45%,#EE8A5E 100%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 16px 32px -16px rgba(238,138,94,.85)}
+.press:not(:disabled):hover{filter:brightness(1.05)}
+.btn{border-radius:10px}
+.btn.primary,.btn.primary:hover:not(:disabled){background:linear-gradient(135deg,#5B4CCB,#8A5CD0);color:#fff;border-color:transparent;box-shadow:0 10px 22px -12px rgba(91,76,203,.8)}
+.seg input:checked+label{background:linear-gradient(135deg,#5B4CCB,#8A5CD0);color:#fff}
+.panel-sec > .eyebrow{font-family:var(--f-display);text-transform:none;letter-spacing:0;font-size:13px;font-weight:700}
+.sec-head{border-bottom:0;padding-bottom:0}
+.sec-head .eyebrow{color:var(--accent-ink);display:inline-flex;align-items:center;gap:8px}
+.sec-head .eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,#F2B134,#EE8A5E)}
+.tile{border-radius:16px;position:relative;overflow:hidden;padding:15px 16px 14px}
+.tile::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,#F2B134,#EE8A5E,#C76BA0)}
+.tile .v{font-family:var(--f-display);font-size:24px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.tile .v small{font-family:var(--f-body)}
+.card{border-radius:16px;padding:18px}
+.theory .card h3,.notes .card h3{font-family:var(--f-display);font-size:13.5px;font-weight:700}
+.interp{border-left-color:#8A5CD0}
+footer.foot span:first-child{font-family:var(--f-display);font-weight:700;letter-spacing:.02em}
+
+.print-only{display:none}
+@media (prefers-reduced-motion: reduce){.press{transition:none}}
+
+/* Informe impreso: solo cabecera de sesión, resultados y fundamento, siempre en claro */
+@media print{
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"]{
+    --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F6F8; --ink:#111827; --muted:#4B5563; --line:#CBD1D8; --line-2:#E3E6EA;
+    --primary:#1E3A5F; --on-primary:#FFFFFF; --accent-ink:#8A5D00; --early:#2563C9; --late:#C8412B; --ok:#2E8A57; color-scheme:light;
+  }
+  @page{size:A4;margin:14mm}
+  body{background:#fff;padding:0;font-size:11.5px}
+  .wrap{gap:16px;max-width:none}
+  .no-print{display:none!important}
+  .print-only{display:block}
+  .card,.tile,.theory,.notes,table{break-inside:avoid}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .theory{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .notes{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .tile .v{font-size:20px}
+  tbody tr:hover td{background:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.print-head{border-bottom:2px solid var(--ink);padding-bottom:8px}
+.print-head .pt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.print-head h1{font-size:20px}
+.print-head table{margin-top:8px;font-size:11.5px}
+.print-head td{text-align:left;border:0;padding:2px 12px 2px 0}
+.print-head td.k{color:var(--muted);font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.sign{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:40px;font-size:11px;color:var(--muted)}
+.sign div{border-top:1px solid var(--line);padding-top:6px}
+</style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+
+<div class="wrap">
+  <header class="hero no-print">
+    <div class="hero-stars" aria-hidden="true"></div>
+    <div class="hero-sun" aria-hidden="true"></div>
+    <div class="hero-inner">
+    <nav class="hero-nav">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD07A"/><stop offset=".55" stop-color="#F2B134"/><stop offset="1" stop-color="#EE8A5E"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7.5 24v-8.5a8.5 8.5 0 0 1 17 0V24" fill="none" stroke="#1A1404" stroke-width="2.6"/><path d="M4.5 24.5h23" stroke="#1A1404" stroke-width="2.6" stroke-linecap="round"/><path d="M19 11v13" stroke="#1A1404" stroke-width="1.6" stroke-dasharray="2 2"/></svg>
+        <div><div class="brand-name">Punto Ciego</div><div class="brand-sub">Laboratorio de control motor</div></div>
+      </div>
+      <div class="appbar-meta">
+        <span class="status" id="status" data-state="idle" role="status"><i></i><span id="statusTxt">En espera</span></span>
+        <span>v2.1</span>
+      </div>
+    </nav>
+
+    <div class="hero-body">
+    <div class="hero-text">
+      <span class="kicker">Test de anticipación-coincidencia</span>
+      <h1 class="title"><span class="w1">Punto</span><span class="w2">Ciego</span></h1>
+      <p class="hero-lead">Un coche entra en un túnel y desaparece. Lo que queda es tu reloj interno: estimar su velocidad mientras se ve, seguirlo a ciegas y responder justo cuando el morro cruza la <b>META</b>.</p>
+      <ol class="steps">
+        <li><b>Registrar la sesión.</b> Código del participante, evaluador, edad y mano utilizada.</li>
+        <li><b>Elegir el protocolo.</b> Intentos de práctica, intentos registrados y velocidad.</li>
+        <li><b>Observar.</b> Estimar la velocidad del vehículo mientras es visible.</li>
+        <li><b>Responder.</b> Pulsar <kbd>Espacio</kbd>, el botón o la escena cuando el vehículo esté en la META.</li>
+      </ol>
+    </div>
+    <dl class="specs">
+      <div class="sh"><span class="eyebrow">Ficha técnica</span><span class="eyebrow">Protocolo</span></div>
+      <div class="r"><dt>Paradigma</dt><dd>Oclusión · BAT</dd></div>
+      <div class="r"><dt>Tramo visible</dt><dd>≈ 24 m</dd></div>
+      <div class="r"><dt>Tramo ocluido hasta la meta</dt><dd>≈ 26 m</dd></div>
+      <div class="r"><dt>Velocidades</dt><dd>30 · 40 · 50 · 60 · 70 km/h</dd></div>
+      <div class="r"><dt>Criterio de acierto</dt><dd>± 0,5 m</dd></div>
+      <div class="r"><dt>Variables</dt><dd>EC · EA · EV · E</dd></div>
+      <div class="r"><dt>Exportación</dt><dd>Excel · CSV · PDF</dd></div>
+    </dl>
+    </div>
+    </div>
+    <svg class="hero-ridge" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 96 Q120 68 240 82 T480 76 T720 66 T960 74 T1200 62 V96Z" fill="#2C2D55" opacity=".9"/>
+      <path d="M540 96 V64 Q580 40 640 44 L700 26 L770 36 L850 14 L930 30 L1010 8 L1090 26 L1200 14 V96Z" fill="#1C1A33"/>
+      <path d="M548 96 V78 A18 18 0 0 1 584 78 V96Z" fill="#05060A"/>
+      <path d="M900 36 V96" stroke="rgba(242,177,52,.55)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <rect x="0" y="96" width="1200" height="14" fill="#11131C"/>
+      <path d="M0 103 H1200" stroke="#E8D7A0" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="18 20"/>
+      <g transform="translate(330 96)">
+        <path d="M39 -9 L120 -18 L120 0 L39 -7Z" fill="rgba(255,236,170,.22)"/>
+        <path d="M0 -4 L0 -10 Q2 -12 8 -12 L13 -18 L27 -18 L32 -12 Q38 -11 39 -8 L39 -4Z" fill="#F2B134"/>
+        <circle cx="9" cy="-4" r="3.6" fill="#121418"/><circle cx="31" cy="-4" r="3.6" fill="#121418"/>
+      </g>
+    </svg>
+  </header>
+
+  <div class="print-only print-head" id="printHead"></div>
+
+  <div class="bench no-print">
+    <div class="stage">
+      <div class="screen" id="screen"><canvas id="cv" width="1000" height="420" aria-label="Escena del test: carretera, túnel y meta dentro del túnel"></canvas></div>
+      <div class="progress" aria-label="Progreso de la sesión">
+        <div class="progress-head"><span id="progLbl">Progreso</span><span id="progCnt">—</span></div>
+        <div class="segs" id="segs"><span class="empty">Sin sesión activa.</span></div>
+      </div>
+      <div class="controls">
+        <button class="press" id="pressBtn" type="button" disabled>Responder</button>
+        <p class="hint" id="hint">Complete los datos de la sesión y pulse «Iniciar sesión».</p>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Configuración">
+      <div class="panel-sec">
+        <span class="eyebrow">Datos de la sesión</span>
+        <div class="field"><label for="pName">Participante</label><input type="text" id="pName" placeholder="Código, p. ej. P01" autocomplete="off"></div>
+        <div class="grid2">
+          <div class="field"><label for="pEval">Evaluador</label><input type="text" id="pEval" placeholder="Iniciales" autocomplete="off"></div>
+          <div class="field"><label for="pAge">Edad</label><input type="number" id="pAge" min="3" max="110" placeholder="años"></div>
+        </div>
+        <div class="field"><span class="lbl">Mano</span>
+          <div class="seg"><input type="radio" name="hand" id="hD" value="Dominante" checked><label for="hD">Dominante</label><input type="radio" name="hand" id="hN" value="No dominante"><label for="hN">No dominante</label></div>
+        </div>
+      </div>
+      <div class="panel-sec">
+        <span class="eyebrow">Protocolo</span>
+        <div class="grid2">
+          <div class="field"><label for="nPractice">Práctica</label>
+            <select id="nPractice"><option value="0">Sin práctica</option><option value="2">2 intentos</option><option value="3" selected>3 intentos</option><option value="5">5 intentos</option></select>
+          </div>
+          <div class="field"><label for="nTrials">Registrados</label>
+            <select id="nTrials"><option value="5">5 intentos</option><option value="10" selected>10 intentos</option><option value="15">15 intentos</option><option value="20">20 intentos</option></select>
+          </div>
+        </div>
+        <div class="field"><label for="speedSel">Velocidad del vehículo</label>
+          <select id="speedSel"><option value="variable" selected>Variable · 30 a 70 km/h</option><option value="30">Fija · 30 km/h</option><option value="50">Fija · 50 km/h</option><option value="70">Fija · 70 km/h</option></select>
+          <span class="sub">Variable: aleatoria y equilibrada, sin repetirse en intentos consecutivos. Constante dentro de cada intento. La práctica no cuenta en los resultados.</span>
+        </div>
+      </div>
+      <div class="panel-sec">
+        <div class="row fill">
+          <button class="btn primary" id="startBtn" type="button">Iniciar sesión</button>
+          <button class="btn" id="stopBtn" type="button" disabled>Detener</button>
+        </div>
+        <div class="shortcuts"><span><kbd>Espacio</kbd> responder</span><span><kbd>Esc</kbd> detener la sesión</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="block" id="results" aria-live="polite">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Resultados</span>
+        <h2 id="resTitle">Sesión</h2>
+        <p class="meta" id="resMeta"></p>
+      </div>
+      <div class="row no-print">
+        <button class="btn" id="copyBtn" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5H5"/></svg>Copiar para Excel</button>
+        <button class="btn" id="csvBtn" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>Descargar CSV</button>
+        <button class="btn" id="printBtn" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6V2h8v4M4 11.5H2.5v-5h11v5H12M4.5 9.5h7V14h-7z"/></svg>Informe PDF</button>
+      </div>
+    </div>
+    <p class="copyfb no-print" id="copyFb" hidden></p>
+    <textarea id="fallback" class="no-print" hidden aria-label="Datos para copiar"></textarea>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><h3>Error por intento</h3><span class="eyebrow">metros · signo = dirección</span></div>
+        <div class="chart-legend"><span><i class="dot" style="background:var(--late)"></i>Respuesta tardía (+)</span><span><i class="dot" style="background:var(--early)"></i>Respuesta anticipada (−)</span><span><i class="dot" style="background:var(--ok);opacity:.4"></i>Zona de acierto ±0,5 m</span><span>× Omisión</span></div>
+        <div id="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Análisis por velocidad</h3></div>
+        <div class="tbl-wrap"><table id="bySpeed"></table></div>
+        <p class="interp" id="interp"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Registro de intentos</h3><span class="eyebrow" id="trialNote"></span></div>
+      <div class="tbl-wrap"><table id="trialTbl"></table></div>
+    </div>
+    <div class="sign print-only" id="sign"><div>Firma del evaluador</div><div>Observaciones</div></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><div><span class="eyebrow">Fundamento</span><h2>Qué mide este test</h2></div></div>
+    <p class="lead">Tarea de anticipación-coincidencia con oclusión del estímulo. Durante el tramo visible el participante percibe la velocidad del vehículo; dentro del túnel debe mantenerla en una representación interna y sincronizar su respuesta motora con la posición estimada, sin información visual. La velocidad varía entre intentos para impedir el aprendizaje de un ritmo fijo. El diseño se basa en el paradigma de oclusión del Bassin Anticipation Timer, con un tramo ocluido largo para que el peso recaiga en el seguimiento interno del movimiento.</p>
+    <div class="theory">
+      <div class="card"><h3>Error constante (EC)</h3><div class="formula">EC = Σ(eᵢ) / n</div><p>Media de los errores con signo. Indica el sesgo: positivo si el participante tiende a responder tarde (el vehículo ha rebasado la meta) y negativo si tiende a anticiparse.</p></div>
+      <div class="card"><h3>Error absoluto (EA)</h3><div class="formula">EA = Σ|eᵢ| / n</div><p>Media de los errores sin signo. Medida global de precisión: magnitud media de la desviación respecto a la meta, con independencia de su dirección.</p></div>
+      <div class="card"><h3>Error variable (EV) y total (E)</h3><div class="formula">EV = √( Σ(eᵢ − EC)² / n ) · E = √(EC² + EV²)</div><p>EV es la desviación típica de los errores y mide la consistencia entre intentos. E integra sesgo y variabilidad en un único índice de rendimiento.</p></div>
+    </div>
+    <div class="notes">
+      <div class="card">
+        <h3>Notas metodológicas</h3>
+        <ul>
+          <li>Error de cada intento (eᵢ) = posición del morro al responder − posición de la meta, en metros. Al ser la velocidad constante, se expresa también en milisegundos (eᵢ ÷ velocidad).</li>
+          <li>Las velocidades se reparten por igual y en orden aleatorio. El instante de aparición del vehículo varía al azar (1,0–2,5 s).</li>
+          <li>Una respuesta antes de que aparezca el vehículo se registra como anticipación prematura y el intento se repite.</li>
+          <li>Si el vehículo sale del túnel sin respuesta, el intento se registra como omisión y se excluye del cálculo de errores.</li>
+          <li>La resolución temporal depende de la pantalla (≈17 ms por fotograma a 60 Hz). Para comparar sesiones conviene usar siempre el mismo dispositivo y método de respuesta.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Referencias</h3>
+        <ol class="refs">
+          <li>Schmidt, R. A., Lee, T. D., Winstein, C. J., Wulf, G. y Zelaznik, H. N. (2019). <i>Motor control and learning: A behavioral emphasis</i> (6.ª ed.). Human Kinetics.</li>
+          <li>Magill, R. A. y Anderson, D. I. (2017). <i>Motor learning and control: Concepts and applications</i> (11.ª ed.). McGraw-Hill.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot"><span>Punto Ciego · v2.1</span><span>Los datos solo se guardan en este navegador mientras la página está abierta.</span></footer>
+</div>
+
+<script>
+(() => {
+  // ---------- Geometría (vista alejada) ----------
+  const W = 1000, H = 420;
+  const ROAD_TOP = 338, ROAD_BOT = 386, BASE = 378;
+  const CS = 0.65;                 // escala del coche (zoom out)
+  const PX_M = 16;                 // 16 unidades = 1 metro (coche de 4,8 m ≈ 78 unidades)
+  const CAR_LEN = 120 * CS;
+  const START_X = -10;
+  const ENTRY = 380;               // boca del túnel  → ≈24 m visibles
+  const META = 800;                // meta dentro del túnel → ≈26 m tras la entrada
+  const END = 990;
+  const POOL = [30, 40, 50, 60, 70];
+  const vOf = kmh => kmh / 3.6 * PX_M;   // unidades por segundo
+  const HIT_M = 0.5;
+  const F_SANS = '"IBM Plex Sans", system-ui, sans-serif', F_MONO = '"IBM Plex Mono", ui-monospace, monospace', F_DISP = '"Unbounded", "Arial Black", sans-serif';
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const stars = Array.from({ length: 70 }, () => ({ x: rnd() * W, y: rnd() * 170, r: rnd() * 1.2 + .3, a: rnd() * .6 + .3 }));
+  const ridge = [[ENTRY,276],[410,250],[450,226],[490,212],[530,190],[575,200],[615,176],[660,190],[705,166],[750,180],[795,160],[840,174],[885,158],[930,176],[970,166],[1000,172]];
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function hills(col, base, xs, hs) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, ROAD_TOP); ctx.lineTo(0, base - hs[0]);
+    for (let i = 1; i < xs.length; i++) { const xm = (xs[i - 1] + xs[i]) / 2; ctx.quadraticCurveTo(xs[i - 1], base - hs[i - 1], xm, base - (hs[i - 1] + hs[i]) / 2); }
+    ctx.lineTo(W, base - hs[hs.length - 1]); ctx.lineTo(W, ROAD_TOP); ctx.closePath(); ctx.fill();
+  }
+  function sky() {
+    const g = ctx.createLinearGradient(0, 0, 0, ROAD_TOP);
+    g.addColorStop(0, '#141B36'); g.addColorStop(.5, '#33366A'); g.addColorStop(.83, '#B2647A'); g.addColorStop(1, '#F0A066');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, ROAD_TOP);
+    for (const s of stars) { ctx.globalAlpha = s.a; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const sg = ctx.createRadialGradient(150, 318, 6, 150, 318, 90);
+    sg.addColorStop(0, 'rgba(255,214,140,.9)'); sg.addColorStop(.3, 'rgba(255,190,120,.3)'); sg.addColorStop(1, 'rgba(255,170,110,0)');
+    ctx.fillStyle = sg; ctx.fillRect(40, 220, 230, 118);
+    ctx.fillStyle = '#FFD596'; ctx.beginPath(); ctx.arc(150, 322, 20, 0, 7); ctx.fill();
+    hills('#463E72', 300, [0,70,150,230,300,400,500,640,760,880,1000], [22,8,26,8,20,10,22,5,18,9,15]);
+    hills('#2C2D55', 316, [0,90,180,260,340,460,600,720,850,1000], [10,22,8,20,7,16,22,8,18,12]);
+  }
+  function road() {
+    ctx.fillStyle = '#1C2622'; ctx.fillRect(0, ROAD_BOT, W, H - ROAD_BOT);
+    ctx.fillStyle = '#2A2E36'; ctx.fillRect(0, ROAD_TOP, W, ROAD_BOT - ROAD_TOP);
+    ctx.fillStyle = '#8C909A'; ctx.fillRect(0, ROAD_TOP, W, 2);
+    ctx.fillStyle = '#B9BDC4'; ctx.fillRect(0, ROAD_BOT - 2, W, 2);
+    ctx.fillStyle = '#E8D7A0'; for (let x = 6; x < W; x += 38) ctx.fillRect(x, 360, 20, 2);
+    // postes cada 5 m: ayudan a percibir la velocidad
+    for (let m = 0; m * PX_M < ENTRY - 10; m += 5) {
+      const x = m * PX_M + 8;
+      ctx.fillStyle = '#D9DCE2'; ctx.fillRect(x, ROAD_TOP - 14, 2, 14);
+      ctx.fillStyle = '#E2503C'; ctx.fillRect(x, ROAD_TOP - 14, 2, 3);
+    }
+    ctx.fillStyle = '#26342D'; for (let x = 0; x < W; x += 7) ctx.fillRect(x, ROAD_BOT, 2, 2 + ((x * 7) % 4));
+  }
+  function mountain() {
+    const g = ctx.createLinearGradient(0, 150, 0, ROAD_BOT);
+    g.addColorStop(0, '#4A4060'); g.addColorStop(.55, '#3A3550'); g.addColorStop(1, '#2A2738');
+    ctx.save();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ENTRY, ROAD_BOT + 4);
+    ridge.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(W, ROAD_BOT + 4); ctx.closePath(); ctx.fill(); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1.5;
+    for (let y = 190; y < 400; y += 24) { ctx.beginPath(); ctx.moveTo(ENTRY, y + 8); ctx.bezierCurveTo(560, y - 12, 800, y + 16, W, y - 3); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ENTRY, ROAD_TOP, W - ENTRY, ROAD_BOT - ROAD_TOP);
+    ctx.restore();
+    ctx.fillStyle = '#1D2B2A';
+    [[420,246],[462,222],[505,206],[548,194],[600,184],[640,182],[690,172],[735,172],[780,166],[825,168],[870,162],[915,168],[955,168]].forEach(([x, y], i) => {
+      const h = 11 + (i % 3) * 4; ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + 5, y + 2); ctx.lineTo(x - 5, y + 2); ctx.closePath(); ctx.fill();
+    });
+    const top = 282, w = 18, px = ENTRY - 4;
+    ctx.fillStyle = '#6E6A78'; ctx.fillRect(px, top, w, ROAD_BOT - top + 4);
+    ctx.fillStyle = '#827E8C'; ctx.fillRect(px - 2, top - 6, w + 4, 7);
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1;
+    for (let y = top + 10; y < ROAD_BOT; y += 10) { ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + w, y); ctx.stroke(); }
+    const mouth = ctx.createLinearGradient(ENTRY, 0, ENTRY + 40, 0);
+    mouth.addColorStop(0, '#05060A'); mouth.addColorStop(1, 'rgba(5,6,10,0)');
+    ctx.fillStyle = mouth; ctx.beginPath(); ctx.ellipse(ENTRY + 14, ROAD_BOT, 20, 56, 0, Math.PI, 2 * Math.PI); ctx.fill();
+  }
+  function metaMarker() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(242,177,52,.55)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(META, 200); ctx.lineTo(META, ROAD_BOT); ctx.stroke(); ctx.setLineDash([]);
+    const sq = 5;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { ctx.fillStyle = (r + c) % 2 ? '#111' : '#F4F4F4'; ctx.fillRect(META - sq + c * sq, ROAD_BOT + 2 + r * sq, sq, sq); }
+    ctx.fillStyle = '#C9CED6'; ctx.fillRect(META - 1.5, 120, 3, 82);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { ctx.fillStyle = (r + c) % 2 ? '#111' : '#F4F4F4'; ctx.fillRect(META + 1.5 + c * 6, 120 + r * 6 + Math.sin(c * .9) * 2, 6, 6); }
+    ctx.font = `600 13px ${F_MONO}`; ctx.fillStyle = '#F2B134'; ctx.textAlign = 'left';
+    ctx.fillText('META', META + 5, 164);
+    ctx.restore();
+  }
+  function car(X) {
+    ctx.save();
+    ctx.translate(X, BASE); ctx.scale(CS, CS);
+    const xf = 0, yb = 0;
+    const bg = ctx.createLinearGradient(0, 0, 170, 0);
+    bg.addColorStop(0, 'rgba(255,236,170,.55)'); bg.addColorStop(1, 'rgba(255,236,170,0)');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(-2, -30); ctx.lineTo(170, -44); ctx.lineTo(170, 4); ctx.lineTo(-2, -24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(-60, 1, 64, 5, 0, 0, 7); ctx.fill();
+    const body = ctx.createLinearGradient(0, -56, 0, -10);
+    body.addColorStop(0, '#FFCB5C'); body.addColorStop(.6, '#F2B134'); body.addColorStop(1, '#B9800F');
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.moveTo(xf - 118, yb - 14); ctx.lineTo(xf - 120, yb - 32); ctx.quadraticCurveTo(xf - 112, yb - 37, xf - 95, yb - 37);
+    ctx.lineTo(xf - 80, yb - 56); ctx.lineTo(xf - 38, yb - 56); ctx.lineTo(xf - 20, yb - 37);
+    ctx.quadraticCurveTo(xf - 3, yb - 35, xf, yb - 24); ctx.lineTo(xf, yb - 14); ctx.closePath(); ctx.fill();
+    const wg = ctx.createLinearGradient(0, -54, 0, -37);
+    wg.addColorStop(0, '#CFE3F0'); wg.addColorStop(1, '#5F7F99'); ctx.fillStyle = wg;
+    ctx.beginPath(); ctx.moveTo(-90, -38); ctx.lineTo(-77, -53); ctx.lineTo(-61, -53); ctx.lineTo(-61, -38); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-56, -38); ctx.lineTo(-56, -53); ctx.lineTo(-40, -53); ctx.lineTo(-27, -38); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1A1404'; ctx.fillRect(-116, -26, 114, 3);
+    ctx.fillStyle = '#FFF4C8'; roundRect(-7, -32, 6, 6, 2); ctx.fill();
+    ctx.fillStyle = '#FF3B3B'; ctx.fillRect(-120, -32, 4, 6);
+    const ang = (X - START_X) / (12 * CS);
+    [-95, -28].forEach(wx => {
+      ctx.fillStyle = '#121418'; ctx.beginPath(); ctx.arc(wx, -13, 13, 0, 7); ctx.fill();
+      ctx.fillStyle = '#C9CED6'; ctx.beginPath(); ctx.arc(wx, -13, 7, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#6B717C'; ctx.lineWidth = 1.6;
+      for (let k = 0; k < 5; k++) { const a = ang + k * 1.2566; ctx.beginPath(); ctx.moveTo(wx, -13); ctx.lineTo(wx + Math.cos(a) * 7, -13 + Math.sin(a) * 7); ctx.stroke(); }
+    });
+    ctx.restore();
+  }
+  function reveal(xf) {
+    const x0 = Math.max(ENTRY + 6, Math.min(xf - CAR_LEN, META) - 50), x1 = Math.min(W - 4, Math.max(xf, META) + 40);
+    const top = 300;
+    ctx.save();
+    const g = ctx.createLinearGradient(0, top, 0, ROAD_BOT);
+    g.addColorStop(0, '#0B0D14'); g.addColorStop(1, '#1A1D26');
+    ctx.fillStyle = g; roundRect(x0, top, x1 - x0, ROAD_BOT - top, 6); ctx.fill();
+    ctx.save(); roundRect(x0, top, x1 - x0, ROAD_BOT - top, 6); ctx.clip();
+    for (let x = Math.ceil(x0 / 50) * 50; x < x1; x += 50) {
+      const lg = ctx.createRadialGradient(x, top + 3, 1, x, top + 3, 28);
+      lg.addColorStop(0, 'rgba(255,214,150,.6)'); lg.addColorStop(1, 'rgba(255,214,150,0)');
+      ctx.fillStyle = lg; ctx.fillRect(x - 28, top, 56, 32);
+    }
+    ctx.fillStyle = '#E8D7A0'; for (let x = 6; x < W; x += 38) ctx.fillRect(x, 360, 20, 2);
+    for (let r = 0; r < 10; r++) for (let c = 0; c < 2; c++) { ctx.fillStyle = (r + c) % 2 ? '#111' : '#F4F4F4'; ctx.fillRect(META - 5 + c * 5, ROAD_TOP + r * 5, 5, 5); }
+    car(xf);
+    ctx.restore();
+    ctx.strokeStyle = '#7C778A'; ctx.lineWidth = 2.5; roundRect(x0, top, x1 - x0, ROAD_BOT - top, 6); ctx.stroke();
+    const m = (xf - META) / PX_M, hit = Math.abs(m) <= HIT_M;
+    const col = hit ? '#7CE3A6' : m > 0 ? '#FF8F7A' : '#8DB8FF';
+    const y = top - 16;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(META, y - 7); ctx.lineTo(META, y + 7); ctx.moveTo(xf, y - 7); ctx.lineTo(xf, y + 7);
+    ctx.moveTo(META, y); ctx.lineTo(xf, y); ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xf, y + 7); ctx.lineTo(xf, BASE - 18); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = `600 15px ${F_MONO}`; ctx.textAlign = 'center';
+    const lx = Math.max(60, Math.min(W - 60, (META + xf) / 2));
+    ctx.fillStyle = 'rgba(10,12,24,.85)'; roundRect(lx - 56, y - 31, 112, 23, 5); ctx.fill();
+    ctx.fillStyle = col; ctx.fillText(fmtM(m) + ' m', lx, y - 14);
+    ctx.restore();
+  }
+  function hud() {
+    if (!run) return;
+    const pr = isPractice();
+    const k = pr ? run.idx + 1 : run.idx - run.np + 1, tot = pr ? run.np : run.n;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10,12,24,.55)'; roundRect(14, 14, 250, cur ? 50 : 30, 6); ctx.fill();
+    ctx.textAlign = 'left'; ctx.font = `600 12.5px ${F_MONO}`;
+    ctx.fillStyle = pr ? '#F5C566' : 'rgba(255,255,255,.92)';
+    ctx.fillText(`${pr ? 'PRÁCTICA' : 'INTENTO'} ${Math.min(k, tot)} / ${tot}`, 24, 34);
+    if (cur) {
+      const prev = run.lastKmh;
+      const tag = prev == null ? '' : cur.kmh > prev ? '  ▲ más rápido' : cur.kmh < prev ? '  ▼ más lento' : '';
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `500 12.5px ${F_MONO}`; ctx.fillText(`${cur.kmh} km/h${tag}`, 24, 54);
+    }
+    ctx.restore();
+  }
+  function banner(big, small, color) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(10,12,24,.68)'; roundRect(W / 2 - 220, 60, 440, small ? 84 : 58, 10); ctx.fill();
+    ctx.fillStyle = color || '#FFFFFF'; ctx.font = `700 26px ${F_DISP}`; ctx.fillText(big, W / 2, 99);
+    if (small) { ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = `400 15px ${F_SANS}`; ctx.fillText(small, W / 2, 126); }
+    ctx.restore();
+  }
+
+  function carX(now) { return (!cur || cur.t0 == null) ? null : START_X + (now - cur.t0) / 1000 * cur.v; }
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    sky(); road();
+    let xf = carX(now);
+    if (cur && cur.pressX != null) xf = null;
+    if (xf != null && now >= cur.t0 && xf - CAR_LEN < ENTRY) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ENTRY, H); ctx.clip(); car(xf); ctx.restore();
+    }
+    mountain();
+    metaMarker();
+    if (cur && cur.pressX != null) reveal(cur.pressX);
+    hud();
+    if (flash && now < flash.until) banner(flash.big, flash.small, flash.color);
+    else if (!run) banner('Listo para empezar', 'Complete los datos y pulse «Iniciar sesión»');
+  }
+
+  // ---------- Lógica ----------
+  let run = null, cur = null, flash = null, raf = null, timer = null;
+  const $ = id => document.getElementById(id);
+  const fmtM = m => (m > 0 ? '+' : m < 0 ? '−' : '±') + Math.abs(m).toFixed(2).replace('.', ',');
+  const fmtMs = v => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v));
+  const isPractice = () => run && run.idx < run.np;
+  const classOf = x => x.m == null ? 'omit' : Math.abs(x.m) <= HIT_M ? 'hit' : x.m > 0 ? 'late' : 'early';
+
+  function setStatus(text, state) { $('statusTxt').textContent = text; $('status').dataset.state = state; }
+
+  function buildSeq(n, sel) {
+    if (sel !== 'variable') return Array(n).fill(+sel);
+    const a = []; for (let i = 0; i < n; i++) a.push(POOL[i % POOL.length]);
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    for (let i = 1; i < a.length; i++) if (a[i] === a[i - 1]) {
+      const j = a.findIndex((v, k) => k > i && v !== a[i] && a[k - 1] !== a[i - 1] && (k + 1 >= a.length || a[k + 1] !== a[i]) );
+      if (j > 0) [a[i], a[j]] = [a[j], a[i]];
+      else { const k = a.findIndex((v, k2) => k2 < i - 1 && v !== a[i] && (k2 === 0 || a[k2 - 1] !== a[i]) && a[k2 + 1] !== a[i]); if (k >= 0) [a[i], a[k]] = [a[k], a[i]]; }
+    }
+    return a;
+  }
+  function practiceSeq(n, sel) {
+    if (sel !== 'variable') return Array(n).fill(+sel);
+    const a = [];
+    while (a.length < n) { const v = POOL[Math.floor(Math.random() * POOL.length)]; if (v !== a[a.length - 1]) a.push(v); }
+    return a;
+  }
+  function start() {
+    const cfg = {
+      name: $('pName').value.trim() || 'Sin código',
+      evaluator: $('pEval').value.trim(),
+      age: $('pAge').value.trim(),
+      hand: document.querySelector('input[name=hand]:checked').value,
+      n: +$('nTrials').value, practice: +$('nPractice').value, speed: $('speedSel').value, date: new Date()
+    };
+    run = { cfg, n: cfg.n, np: cfg.practice, idx: 0, seq: [...practiceSeq(cfg.practice, cfg.speed), ...buildSeq(cfg.n, cfg.speed)], trials: [], ptrials: [], early: 0, lastKmh: null };
+    setUI(true);
+    newTrial();
+    renderProgress();
+    loop();
+  }
+  function newTrial() {
+    const now = performance.now();
+    const kmh = run.seq[run.idx];
+    const pr = isPractice();
+    cur = { kmh, v: vOf(kmh), t0: now + 1000 + Math.random() * 1500, pressX: null, resolved: false };
+    if (run.np && run.idx === run.np) flash = { big: 'Comienza el registro', small: 'A partir de ahora los intentos cuentan', color: '#7CE3A6', until: cur.t0 - 150 };
+    else flash = { big: pr ? 'Práctica · Atento…' : 'Atento…', small: 'Observe la velocidad antes del túnel', until: cur.t0 - 150 };
+    $('hint').textContent = pr ? 'Intento de práctica: no se incluye en los resultados.' : 'Observe la velocidad antes del túnel y responda cuando el vehículo esté en la META.';
+    setStatus(pr ? `Práctica ${run.idx + 1}/${run.np}` : `Intento ${run.idx - run.np + 1}/${run.n}`, 'run');
+    renderProgress();
+  }
+  function loop() {
+    cancelAnimationFrame(raf);
+    const step = () => {
+      const now = performance.now();
+      if (cur) tick(now);
+      draw(now);
+      if (run || (flash && now < flash.until + 100)) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function record(m, ms) {
+    const list = isPractice() ? run.ptrials : run.trials;
+    list.push({ n: list.length + 1, kmh: cur.kmh, m, ms });
+    run.lastKmh = cur.kmh;
+    renderProgress();
+  }
+  function tick(now) {
+    if (cur.resolved) return;
+    const x = carX(now);
+    if (x != null && now >= cur.t0 && x >= END) {
+      cur.resolved = true;
+      record(null, null);
+      flash = { big: 'Sin respuesta', small: 'El vehículo ha salido del túnel', color: '#FFD08A', until: now + 1800 };
+      next(1900);
+    }
+  }
+  function press(e) {
+    if (!run || !cur || cur.resolved) return;
+    const now = performance.now();
+    let t = e && e.timeStamp; if (!(t > 0) || Math.abs(t - now) > 1000) t = now;
+    if (t < cur.t0) {
+      if (!isPractice()) run.early++;
+      flash = { big: 'Demasiado pronto', small: 'Espere a ver el vehículo. Se repite el intento.', color: '#FF8F7A', until: now + 1500 };
+      cur.resolved = true; next(1500, true); return;
+    }
+    const x = START_X + (t - cur.t0) / 1000 * cur.v;
+    cur.pressX = x; cur.resolved = true;
+    const m = (x - META) / PX_M;
+    record(m, (x - META) / cur.v * 1000);
+    const d = Math.abs(m).toFixed(2).replace('.', ',');
+    flash = Math.abs(m) <= HIT_M ? { big: 'En la meta', small: `Error de ${d} m`, color: '#7CE3A6', until: now + 2300 }
+      : m > 0 ? { big: 'Respuesta tardía', small: `El vehículo había rebasado la meta en ${d} m`, color: '#FF8F7A', until: now + 2300 }
+      : { big: 'Respuesta anticipada', small: `Al vehículo le faltaban ${d} m para la meta`, color: '#8DB8FF', until: now + 2300 };
+    next(2500);
+  }
+  function next(delay, repeat) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!run) return;
+      if (!repeat) run.idx++;
+      if (run.idx >= run.np + run.n) finish(); else newTrial();
+    }, delay);
+  }
+  function finish() {
+    const done = run; run = null; cur = null;
+    flash = { big: 'Sesión completada', small: 'Los resultados se muestran a continuación', color: '#7CE3A6', until: performance.now() + 2500 };
+    setUI(false); loop();
+    setStatus('Completado', 'done');
+    renderProgress(done);
+    renderResults(done, false);
+    $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  function stop() {
+    const was = run;
+    clearTimeout(timer); run = null; cur = null; flash = null; setUI(false); loop();
+    setStatus('Detenido', 'stop');
+    if (was) renderProgress(was);
+  }
+  function setUI(active) {
+    $('startBtn').disabled = active; $('stopBtn').disabled = !active; $('pressBtn').disabled = !active;
+    ['pName', 'pEval', 'pAge', 'nTrials', 'nPractice', 'speedSel', 'hD', 'hN'].forEach(id => $(id).disabled = active);
+    $('startBtn').textContent = 'Iniciar sesión';
+    if (!active) $('hint').textContent = 'Complete los datos de la sesión y pulse «Iniciar sesión».';
+    if (active) $('pressBtn').focus();
+  }
+  function renderProgress(r) {
+    r = r || run;
+    if (!r) return;
+    const live = r === run;
+    let h = '';
+    for (let i = 0; i < r.np + r.n; i++) {
+      const pr = i < r.np, x = pr ? r.ptrials[i] : r.trials[i - r.np];
+      if (i === r.np && r.np) h += '<i class="gap"></i>';
+      const cls = [pr ? 'p' : '', x ? classOf(x) : live && i === r.idx ? 'cur' : ''].join(' ').trim();
+      h += `<i class="${cls}" title="${pr ? 'Práctica ' + (i + 1) : 'Intento ' + (i - r.np + 1)}${x ? ' · ' + (x.m == null ? 'omisión' : fmtM(x.m) + ' m') : ''}"></i>`;
+    }
+    $('segs').innerHTML = h;
+    $('progLbl').textContent = r.np ? `Progreso · ${r.np} de práctica + ${r.n} registrados` : `Progreso · ${r.n} registrados`;
+    $('progCnt').textContent = `${r.trials.length} / ${r.n}`;
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('stopBtn').addEventListener('click', stop);
+  $('pressBtn').addEventListener('pointerdown', e => { e.preventDefault(); press(e); });
+  $('pressBtn').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+  $('screen').addEventListener('pointerdown', e => { if (run) { e.preventDefault(); press(e); } });
+  window.addEventListener('keydown', e => {
+    if (!run) return;
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); if (!e.repeat) press(e); }
+    else if (e.key === 'Escape') stop();
+  });
+
+  // ---------- Resultados ----------
+  function stats(arr, key) {
+    const v = arr.filter(t => t[key] != null).map(t => t[key]);
+    if (!v.length) return { n: 0 };
+    const ec = v.reduce((a, b) => a + b, 0) / v.length;
+    const ea = v.reduce((a, b) => a + Math.abs(b), 0) / v.length;
+    const ev = Math.sqrt(v.reduce((a, b) => a + (b - ec) ** 2, 0) / v.length);
+    return { n: v.length, ec, ea, ev, e: Math.sqrt(ec * ec + ev * ev) };
+  }
+  const m2 = v => v.toFixed(2).replace('.', ',');
+  const fmtDate = d => `${d.toLocaleDateString('es-ES')} ${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`;
+  const spText = c => c.speed === 'variable' ? 'Velocidad variable (30–70 km/h)' : `Velocidad fija ${c.speed} km/h`;
+  let lastShown = null, lastExample = true;
+  function renderResults(r, example) {
+    const s = stats(r.trials, 'm'), t = stats(r.trials, 'ms');
+    const c = r.cfg;
+    const omis = r.trials.filter(x => x.m == null).length;
+    const hits = r.trials.filter(x => x.m != null && Math.abs(x.m) <= HIT_M).length;
+    $('resTitle').innerHTML = example ? 'Sesión de ejemplo<span class="badge">Datos ficticios</span>' : 'Participante ' + esc(c.name);
+    const parts = [
+      example ? 'Realice el test para ver datos reales' : null,
+      c.evaluator ? 'Evaluador: ' + c.evaluator : null,
+      c.age ? c.age + ' años' : null,
+      'Mano ' + c.hand.toLowerCase(),
+      `${r.trials.length} intentos registrados` + (c.practice ? ` (+${c.practice} de práctica)` : ''),
+      spText(c).toLowerCase(),
+      fmtDate(c.date)
+    ].filter(Boolean);
+    $('resMeta').textContent = parts.join(' · ');
+    const cls = !s.n ? '' : s.ec > 0 ? 'late' : s.ec < 0 ? 'early' : '';
+    $('tiles').innerHTML = s.n ? `
+      <div class="tile"><span class="k">Error absoluto · EA</span><span class="v">${m2(s.ea)}<small>m</small></span><span class="d">${Math.round(t.ea)} ms · precisión global</span></div>
+      <div class="tile"><span class="k">Error constante · EC</span><span class="v ${cls}">${fmtM(s.ec)}<small>m</small></span><span class="d">${fmtMs(t.ec)} ms · ${s.ec > 0 ? 'sesgo tardío' : s.ec < 0 ? 'sesgo anticipado' : 'sin sesgo'}</span></div>
+      <div class="tile"><span class="k">Error variable · EV</span><span class="v">${m2(s.ev)}<small>m</small></span><span class="d">${Math.round(t.ev)} ms · consistencia</span></div>
+      <div class="tile"><span class="k">Error total · E</span><span class="v">${m2(s.e)}<small>m</small></span><span class="d">${Math.round(t.e)} ms · sesgo + variabilidad</span></div>
+      <div class="tile"><span class="k">Aciertos ±0,5 m</span><span class="v">${hits}<small>/ ${r.trials.length}</small></span><span class="d">${omis} omisiones · ${r.early} prematuras</span></div>`
+      : `<div class="tile"><span class="k">Sin datos</span><span class="d">No se registró ninguna respuesta válida.</span></div>`;
+    $('chart').innerHTML = chartSVG(r.trials, s);
+    let rows = '<thead><tr><th>Velocidad</th><th>n</th><th>EC (m)</th><th>EA (m)</th><th>EV (m)</th><th>EC (ms)</th></tr></thead><tbody>';
+    POOL.forEach(k => {
+      const sub = r.trials.filter(x => x.kmh === k); if (!sub.length) return;
+      const ss = stats(sub, 'm'), st = stats(sub, 'ms');
+      rows += `<tr><td>${k} km/h</td><td>${ss.n}</td><td class="${!ss.n ? 'na' : ss.ec > 0 ? 'late' : 'early'}">${ss.n ? fmtM(ss.ec) : '—'}</td><td>${ss.n ? m2(ss.ea) : '—'}</td><td>${ss.n ? m2(ss.ev) : '—'}</td><td>${st.n ? fmtMs(st.ec) : '—'}</td></tr>`;
+    });
+    $('bySpeed').innerHTML = rows + '</tbody>';
+    $('interp').textContent = interpret(s, r);
+    $('interp').hidden = !s.n;
+    let tr = '<thead><tr><th>Intento</th><th>Velocidad</th><th>Error (m)</th><th>Error (ms)</th><th>Clasificación</th></tr></thead><tbody>';
+    r.trials.forEach(x => {
+      const k = classOf(x);
+      const res = { omit: 'Omisión', hit: 'Acierto', late: 'Tardía', early: 'Anticipada' }[k];
+      tr += `<tr><td>${x.n}</td><td>${x.kmh} km/h</td><td class="${k === 'omit' ? 'na' : k}">${x.m == null ? '—' : fmtM(x.m)}</td><td>${fmtMs(x.ms)}</td><td class="${k === 'omit' ? 'na' : k}">${res}</td></tr>`;
+    });
+    $('trialTbl').innerHTML = tr + '</tbody>';
+    $('trialNote').textContent = c.practice ? `${c.practice} intentos de práctica excluidos` : '';
+    // Cabecera del informe impreso
+    const cell = (k, v) => `<td class="k">${k}</td><td>${esc(String(v || '—'))}</td>`;
+    $('printHead').innerHTML = `<div class="pt"><h1>Informe · Punto Ciego</h1><span class="eyebrow">Anticipación-coincidencia con oclusión · v2.1</span></div>
+      <table><tr>${cell('Participante', example ? 'Ejemplo (datos ficticios)' : c.name)}${cell('Evaluador', c.evaluator)}${cell('Fecha', fmtDate(c.date))}</tr>
+      <tr>${cell('Edad', c.age ? c.age + ' años' : '')}${cell('Mano', c.hand)}${cell('Protocolo', `${c.practice} práctica + ${r.trials.length} registrados · ${spText(c)}`)}</tr></table>`;
+    lastShown = r; lastExample = example;
+  }
+  function interpret(s, r) {
+    if (!s.n) return '';
+    const bias = s.ec > 0.5 ? `Sesgo tardío (EC = ${fmtM(s.ec)} m): durante la oclusión el participante representa el vehículo más lento de lo que circula, o existe una demora en la ejecución de la respuesta.`
+      : s.ec < -0.5 ? `Sesgo anticipado (EC = ${fmtM(s.ec)} m): durante la oclusión el participante representa el vehículo más rápido de lo que circula.`
+      : `Sin sesgo direccional relevante (EC = ${fmtM(s.ec)} m): las respuestas tardías y anticipadas se compensan.`;
+    const cons = s.ev < 0.75 ? 'Alta consistencia entre intentos.' : s.ev < 1.5 ? 'Consistencia moderada entre intentos.' : 'Elevada variabilidad entre intentos.';
+    const slow = stats(r.trials.filter(x => x.kmh <= 40), 'm'), fast = stats(r.trials.filter(x => x.kmh >= 60), 'm');
+    let sp = '';
+    if (slow.n && fast.n) {
+      const d = fast.ec - slow.ec;
+      if (d > 0.5) sp = ` A velocidades altas el retraso es mayor (EC ${fmtM(fast.ec)} m) que a velocidades bajas (EC ${fmtM(slow.ec)} m), patrón habitual: una misma demora temporal equivale a más metros cuanto mayor es la velocidad.`;
+      else if (d < -0.5) sp = ` A velocidades altas las respuestas son más anticipadas (EC ${fmtM(fast.ec)} m) que a velocidades bajas (EC ${fmtM(slow.ec)} m), lo que sugiere una sobrestimación de las velocidades altas.`;
+      else sp = ' El sesgo es similar a velocidades bajas y altas: buena adaptación a cada velocidad.';
+    }
+    return `${bias} ${cons}${sp}`;
+  }
+  function chartSVG(trials, s) {
+    const n = trials.length || 1, vw = 640, vh = 262, L = 52, R = 626, T = 16, B = 214;
+    const maxAbs = Math.max(0, ...trials.filter(t => t.m != null).map(t => Math.abs(t.m)));
+    const rng = Math.max(2, Math.ceil(maxAbs));
+    const zy = (T + B) / 2, sy = (B - T) / 2 / rng, bw = (R - L) / n;
+    let g = `<rect x="${L}" y="${zy - HIT_M * sy}" width="${R - L}" height="${2 * HIT_M * sy}" class="band"/>`;
+    [rng, rng / 2, 0, -rng / 2, -rng].forEach(v => {
+      const y = zy - v * sy;
+      g += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" class="${v === 0 ? 'zero' : 'axis'}" stroke-width="1"/>`;
+      g += `<text x="${L - 8}" y="${y + 4}" text-anchor="end" class="tick">${v > 0 ? '+' : v < 0 ? '−' : ''}${String(Math.abs(v)).replace('.', ',')}</text>`;
+    });
+    trials.forEach((t, i) => {
+      const cx = L + bw * (i + .5), w = Math.min(28, bw * .6);
+      if (t.m == null) g += `<path d="M${cx - 5} ${zy - 5}L${cx + 5} ${zy + 5}M${cx + 5} ${zy - 5}L${cx - 5} ${zy + 5}" class="omit"/>`;
+      else {
+        const h = Math.max(1.5, Math.abs(t.m) * sy), y = t.m >= 0 ? zy - h : zy;
+        g += `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${h}" rx="2" class="${t.m >= 0 ? 'b-late' : 'b-early'}"><title>Intento ${t.n} · ${t.kmh} km/h: ${fmtM(t.m)} m</title></rect>`;
+      }
+      if (n <= 15 || i % 2 === 0) {
+        g += `<text x="${cx}" y="${B + 18}" text-anchor="middle" class="tick">${t.n}</text>`;
+        g += `<text x="${cx}" y="${B + 32}" text-anchor="middle" class="tick" style="font-size:9px">${t.kmh}</text>`;
+      }
+    });
+    if (s.n) { const y = zy - s.ec * sy; g += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" class="ecline"/><text x="${R}" y="${y - 6}" text-anchor="end" class="eclbl">EC ${fmtM(s.ec)} m</text>`; }
+    g += `<text x="${L - 8}" y="${B + 18}" text-anchor="end" class="tick">nº</text><text x="${L - 8}" y="${B + 32}" text-anchor="end" class="tick" style="font-size:9px">km/h</text>`;
+    g += `<text x="14" y="${zy}" class="tick" text-anchor="middle" transform="rotate(-90 14 ${zy})">metros</text>`;
+    return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" role="img" aria-label="Error respecto a la meta en cada intento">${g}</svg>`;
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  // ---------- Exportar ----------
+  function exportRows() {
+    const r = lastShown, s = stats(r.trials, 'm'), t = stats(r.trials, 'ms'), c = r.cfg;
+    const num = (v, d = 2) => v == null ? '' : v.toFixed(d).replace('.', ',');
+    return [
+      ['Punto Ciego · Test de anticipación-coincidencia con oclusión (v2.1)'],
+      ['Participante', lastExample ? 'Ejemplo (datos ficticios)' : c.name], ['Evaluador', c.evaluator || ''], ['Edad', c.age || ''], ['Mano', c.hand],
+      ['Velocidad', c.speed === 'variable' ? 'Variable 30-70 km/h' : c.speed + ' km/h'], ['Intentos de práctica (excluidos)', c.practice || 0],
+      ['Fecha', c.date.toLocaleString('es-ES')], [],
+      ['Intento', 'Velocidad (km/h)', 'Error (m)', 'Error (ms)', '|Error| (m)', 'Clasificación'],
+      ...r.trials.map(x => [x.n, x.kmh, x.m == null ? '' : num(x.m), x.ms == null ? '' : Math.round(x.ms), x.m == null ? '' : num(Math.abs(x.m)),
+        { omit: 'Omisión', hit: 'Acierto', late: 'Tardía', early: 'Anticipada' }[classOf(x)]]),
+      [], ['Variable', 'm', 'ms'],
+      ['EA', num(s.ea), num(t.ea, 0)], ['EC', num(s.ec), num(t.ec, 0)], ['EV', num(s.ev), num(t.ev, 0)], ['E', num(s.e), num(t.e, 0)],
+      ['Aciertos (±0,5 m)', r.trials.filter(x => x.m != null && Math.abs(x.m) <= HIT_M).length],
+      ['Omisiones', r.trials.filter(x => x.m == null).length], ['Respuestas prematuras', r.early]
+    ];
+  }
+  $('copyBtn').addEventListener('click', () => {
+    const text = exportRows().map(l => l.join('\t')).join('\n');
+    const fb = $('copyFb'), ta = $('fallback');
+    const ok = () => { fb.hidden = false; fb.textContent = 'Copiado. Péguelo en Excel o en Hojas de cálculo.'; ta.hidden = true; };
+    const fail = () => { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); fb.hidden = false; fb.textContent = 'Seleccione el texto y cópielo con Ctrl+C (Cmd+C en Mac).'; };
+    try { navigator.clipboard.writeText(text).then(ok, fail); } catch (e) { fail(); }
+  });
+  $('csvBtn').addEventListener('click', () => {
+    const q = v => { v = String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const csv = '﻿' + exportRows().map(l => l.map(q).join(';')).join('\r\n');
+    const c = lastShown.cfg, d = c.date;
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const id = (lastExample ? 'ejemplo' : c.name).replace(/[^\w-]+/g, '_');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `test-tunel_${id}_${stamp}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('printBtn').addEventListener('click', () => window.print());
+
+  // ---------- Estado inicial: ejemplo ----------
+  const ex = [[50, 0.62], [30, -0.88], [70, 1.94], [40, -0.31], [60, 1.12], [30, -0.46], [70, null], [50, 0.28], [40, -0.14], [60, 0.81]];
+  renderResults({ cfg: { name: 'Ejemplo', evaluator: '', age: '', hand: 'Dominante', n: 10, practice: 3, speed: 'variable', date: new Date() },
+    trials: ex.map(([k, m], i) => ({ n: i + 1, kmh: k, m, ms: m == null ? null : m * PX_M / vOf(k) * 1000 })), early: 1 }, true);
+
+  draw(performance.now());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!run) draw(performance.now()); });
+})();
+</script>
+</body>
+</html>

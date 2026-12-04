@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GYMTRACK PRO | Gestión deportiva</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#26344e;--text:#eef3ff;--muted:#91a0bb;--lime:#b7f34a;--cyan:#54d6d0;--red:#ff6b78;--orange:#ffbd59;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#172747 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{padding:26px 18px;background:#0a0f1d;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.brand-mark{width:39px;height:39px;border-radius:12px;background:var(--lime);color:#101827;display:grid;place-items:center;font-weight:1000;font-size:21px}.brand strong{font-size:18px;letter-spacing:.6px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:var(--muted);padding:12px 13px;border-radius:12px;text-align:left;display:flex;gap:12px;align-items:center;font-weight:650}.nav button.active,.nav button:hover{background:#1a2942;color:var(--lime)}.nav .ico{width:20px;text-align:center;font-size:17px}.side-note{margin-top:auto;padding:15px;background:linear-gradient(145deg,#1b2a40,#111a2b);border:1px solid var(--line);border-radius:15px;color:var(--muted);font-size:12px}.side-note b{color:var(--lime);display:block;font-size:13px;margin-bottom:5px}
+main{padding:30px clamp(18px,3vw,44px);max-width:1600px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}.eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.topbar h1{font-size:clamp(25px,3vw,34px);margin:5px 0 0;letter-spacing:-1px}.top-actions{display:flex;gap:10px;align-items:center}.date-pill,.user-pill{padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#121b2c;color:var(--muted);font-size:12px}
+.btn{padding:10px 15px;border-radius:11px;font-weight:750;background:var(--lime);color:#101827;transition:.2s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.secondary{background:#23324b;color:var(--text);border:1px solid #33445f}.btn.danger{background:#512733;color:#ffdce0}.btn.small{padding:7px 10px;font-size:12px}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.view{display:none}.view.active{display:block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:linear-gradient(145deg,#151f34,#111a2b);border:1px solid var(--line);border-radius:var(--radius)}.stat{padding:18px 19px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:#b7f34a0b;right:-25px;top:-25px}.stat .label{color:var(--muted);font-size:12px}.stat .value{font-size:30px;font-weight:850;margin:7px 0 1px;letter-spacing:-1px}.stat .hint{font-size:11px;color:var(--lime)}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.panel{padding:20px;margin-bottom:16px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}.chart-wrap{height:235px;position:relative}.chart-wrap canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:16px;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:530px}th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:10px;border-bottom:1px solid var(--line)}td{padding:12px 10px;border-bottom:1px solid #26344e88;font-size:13px}tr:last-child td{border-bottom:0}.person{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:11px;background:#283b54;color:var(--lime);display:grid;place-items:center;font-weight:800}.muted{color:var(--muted)}.tag{display:inline-block;padding:4px 8px;border-radius:99px;background:#25364d;color:#b8c7df;font-size:10px}.positive{color:var(--lime);font-weight:750}.negative{color:var(--red);font-weight:750}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.field{background:#0e1728;border:1px solid #2a3a55;color:var(--text);border-radius:10px;padding:10px 12px;min-width:0;outline:none;width:100%}.field:focus{border-color:var(--lime);box-shadow:0 0 0 3px #b7f34a17}.toolbar .field{width:auto;min-width:190px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.machine-card,.user-card{background:#131e32;border:1px solid var(--line);border-radius:15px;padding:16px}.machine-card h3,.user-card h3{margin:8px 0 3px;font-size:15px}.machine-card p,.user-card p{color:var(--muted);font-size:12px;margin:0}.machine-icon{width:38px;height:38px;border-radius:12px;background:#26394e;display:grid;place-items:center;font-size:19px}.machine-card .actions,.user-card .actions{display:flex;gap:7px;margin-top:14px}.user-card{display:flex;gap:12px;align-items:flex-start}.user-card .avatar{width:43px;height:43px;flex-shrink:0}.user-card .content{flex:1;min-width:0}.user-card .actions{flex-wrap:wrap}.profile-head{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:18px;background:#17243a;border:1px solid var(--line);border-radius:16px;margin-bottom:16px}.profile-id{display:flex;align-items:center;gap:13px}.profile-id .avatar{width:55px;height:55px;font-size:20px}.profile-id h2{margin:0;font-size:20px}.profile-id p{margin:3px 0 0;color:var(--muted);font-size:12px}.empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed #33445f;border-radius:13px}.empty b{display:block;color:var(--text);margin-bottom:5px}.modal-backdrop{position:fixed;inset:0;background:#050914c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.open{display:flex}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#141f33;border:1px solid #34445e;border-radius:20px;padding:22px;box-shadow:0 24px 80px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:19px}.close{background:transparent;color:var(--muted);font-size:23px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-group{display:grid;gap:6px}.form-group.full{grid-column:1/-1}.form-group label{font-size:11px;color:var(--muted);font-weight:700}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.toast{position:fixed;bottom:22px;right:22px;background:#d8ff9c;color:#13200d;padding:12px 17px;border-radius:12px;font-weight:750;box-shadow:0 8px 30px #0006;opacity:0;transform:translateY(10px);transition:.25s;z-index:40;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tabs button{background:#1b2940;color:var(--muted);padding:8px 12px;border-radius:9px;font-size:12px}.tabs button.active{background:var(--lime);color:#101827;font-weight:800}.progress-line{height:6px;background:#26364d;border-radius:9px;overflow:hidden;margin-top:9px}.progress-line span{height:100%;display:block;background:var(--lime);border-radius:9px}.machine-detail{display:grid;grid-template-columns:1fr 1fr;gap:15px}.select-wide{width:100%}.footer-note{color:#71819d;font-size:10px;margin-top:20px;text-align:center}
+@media(max-width:1050px){.app{grid-template-columns:210px 1fr}.cards{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{display:block}.sidebar{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0 4px}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.nav .ico{display:none}.side-note{display:none}main{padding:20px 14px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}.grid2,.machine-detail{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.profile-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.cards,.stats{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat .value{font-size:25px}.panel{padding:15px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.date-pill{display:none}.toolbar .field{width:100%}.user-card{padding:12px}}
+</style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">G</div><div><strong>GYMTRACK PRO</strong><small>TRAINING MANAGEMENT</small></div></div>
+  <nav class="nav">
+    <button class="active" data-view="registration"><span class="ico">＋</span> Registro de usuarios</button>
+    <button data-view="dashboard"><span class="ico">▦</span> Panel principal</button>
+    <button data-view="users"><span class="ico">♙</span> Usuarios</button>
+    <button data-view="machines"><span class="ico">▤</span> Biblioteca</button>
+    <button data-view="workouts"><span class="ico">⌁</span> Entrenamientos</button>
+    <button data-view="progress"><span class="ico">↗</span> Progreso y estadísticas</button>
+  </nav>
+  <div class="side-note"><b>ENTRENA. REGISTRA. MEJORA.</b>Controla la actividad del gimnasio y consulta la evolución de cada deportista desde un único lugar.</div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><div class="eyebrow">CENTRO DE CONTROL</div><h1 id="pageTitle">Panel principal</h1></div>
+    <div class="top-actions"><div class="date-pill" id="todayLabel"></div><button class="btn" onclick="openWorkoutModal()">＋ Registrar entrenamiento</button></div>
+  </header>
+
+  <section class="view active" id="registration">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Alta de nuevo socio</h2><div class="sub">Completa los datos para crear su ficha individual</div></div><span class="tag">NUEVA INSCRIPCIÓN</span></div>
+        <form id="registrationForm">
+          <div class="form-grid">
+            <div class="form-group full"><label>Nombre y apellidos</label><input class="field" name="name" required maxlength="90" placeholder="Ej. Ana García López"></div>
+            <div class="form-group"><label>Edad (años)</label><input class="field" name="age" type="number" min="14" max="100" required placeholder="Ej. 25"></div>
+            <div class="form-group"><label>Sexo (opcional)</label><select class="field" name="sex"><option value="">Prefiero no indicarlo</option><option value="Mujer">Mujer</option><option value="Hombre">Hombre</option><option value="Otro">Otro</option></select></div>
+            <div class="form-group"><label>Altura (cm)</label><input class="field" name="height" type="number" min="80" max="250" required step="0.1" placeholder="Ej. 170"></div>
+            <div class="form-group"><label>Peso corporal (kg)</label><input class="field" name="weight" type="number" min="1" max="400" step="0.1" required placeholder="Ej. 68.5"></div>
+            <div class="form-group full"><label>Correo electrónico</label><input class="field" name="email" type="email" maxlength="120" required placeholder="nombre@correo.com"></div>
+            <div class="form-group full"><label>Fecha de inscripción</label><input class="field" name="joined" type="date" required></div>
+          </div>
+          <div class="form-actions"><button type="reset" class="btn secondary">Limpiar</button><button type="submit" class="btn">Registrarse</button></div>
+        </form>
+        <div class="sub" style="margin-top:12px">Al registrarse se crea un identificador único y la ficha queda disponible en todas las secciones de GYMTRACK PRO.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Socios del gimnasio</h2><div class="sub">Busca, consulta y administra las fichas registradas</div></div><span class="tag" id="registrationCount">0 socios</span></div>
+        <input class="field" id="registrationSearch" placeholder="Buscar por nombre, correo o ID..." oninput="renderRegistrationMembers()" style="margin-bottom:14px">
+        <div id="registrationMembers"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="dashboard">
+    <div class="stats">
+      <div class="stat"><div class="label">USUARIOS REGISTRADOS</div><div class="value" id="statUsers">0</div><div class="hint">Perfiles activos</div></div>
+      <div class="stat"><div class="label">MÁQUINAS DISPONIBLES</div><div class="value" id="statMachines">0</div><div class="hint">En el catálogo</div></div>
+      <div class="stat"><div class="label">ENTRENAMIENTOS</div><div class="value" id="statWorkouts">0</div><div class="hint">Ejercicios registrados</div></div>
+      <div class="stat"><div class="label">PROGRESOS POSITIVOS</div><div class="value" id="statProgress">0</div><div class="hint">Mejoras registradas</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><div><h2>Actividad de entrenamiento</h2><div class="sub">Registros de los últimos 7 días</div></div><span class="tag">ÚLTIMA SEMANA</span></div><div class="chart-wrap"><canvas id="activityChart"></canvas></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Progresos destacados</h2><div class="sub">Comparación con el registro anterior</div></div></div><div id="highlights"></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h2>Últimos entrenamientos</h2><div class="sub">Actividad reciente de los usuarios</div></div><button class="btn secondary small" onclick="navigate('workouts')">Ver todos</button></div><div id="recentTable"></div></div>
+  </section>
+
+  <section class="view" id="users">
+    <div class="toolbar"><input class="field" id="userSearch" placeholder="Buscar usuario..." oninput="renderUsers()"><span class="muted" id="userCount"></span><div style="margin-left:auto"><button class="btn" onclick="openUserModal()">＋ Añadir usuario</button></div></div>
+    <div class="cards" id="userCards"></div>
+  </section>
+
+  <section class="view" id="machines">
+    <div class="toolbar"><input class="field" id="machineSearch" placeholder="Buscar ejercicio por nombre..." oninput="renderMachines()"><select class="field" id="muscleFilter" onchange="renderMachines()"><option value="">Todos los grupos musculares</option></select><select class="field" id="equipmentFilter" onchange="renderMachines()"><option value="">Todo el equipamiento</option><option>Máquina</option><option>Polea</option><option>Barra</option><option>Mancuerna</option><option>Peso corporal</option></select><span class="muted" id="machineCount"></span><button class="btn" onclick="openCustomExerciseModal()">＋ Ejercicio personalizado</button></div>
+    <div class="cards" id="machineCards"></div>
+  </section>
+
+  <section class="view" id="workouts">
+    <div class="toolbar"><input class="field" id="workoutSearch" placeholder="Buscar usuario o ejercicio..." oninput="renderWorkouts()"><select class="field" id="workoutUserFilter" onchange="renderWorkouts()"><option value="">Todos los usuarios</option></select><button class="btn" style="margin-left:auto" onclick="openWorkoutModal()">＋ Nuevo registro</button></div>
+    <div class="panel"><div class="panel-head"><div><h2>Historial de entrenamientos</h2><div class="sub">Edita o elimina cualquier registro</div></div><span class="tag" id="workoutCount"></span></div><div id="workoutTable"></div></div>
+  </section>
+
+  <section class="view" id="progress">
+    <div class="toolbar"><select class="field" id="progressUser" onchange="renderProgress()"></select><select class="field" id="progressMachine" onchange="renderProgress()"></select></div>
+    <div id="progressProfile"></div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><div><h2>Evolución de la carga</h2><div class="sub">Peso utilizado en cada sesión (kg)</div></div></div><div class="chart-wrap"><canvas id="loadChart"></canvas></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Evolución corporal</h2><div class="sub">Peso corporal registrado (kg)</div></div></div><div class="chart-wrap"><canvas id="bodyChart"></canvas></div></div><div class="panel"><div class="panel-head"><div><h2>Volumen por grupo muscular</h2><div class="sub">Carga × series × repeticiones en los entrenamientos registrados</div></div></div><div class="chart-wrap"><canvas id="groupChart"></canvas><div class="legend" id="groupLegend"></div></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h2>Detalle de evolución</h2><div class="sub">Historial de cargas para la selección actual</div></div></div><div id="progressTable"></div></div>
+  </section>
+  <div class="footer-note">GYMTRACK PRO · Los datos se guardan localmente en este dispositivo mediante localStorage.</div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="backdropClose(event)"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nuevo registro</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='gymtrack_pro_v1';
+const machines=[
+{id:'leg-press',name:'Prensa de piernas',group:'Piernas',icon:'🦵',desc:'Trabajo global de cuádriceps y glúteos'},
+{id:'extension',name:'Extensión de cuádriceps',group:'Piernas',icon:'🦿',desc:'Extensión de rodilla y cuádriceps'},
+{id:'curl-femoral',name:'Curl femoral sentado',group:'Piernas',icon:'🦵',desc:'Flexión de rodilla e isquiotibiales'},
+{id:'abductor',name:'Abductores',group:'Piernas',icon:'↗️',desc:'Abducción de cadera'},
+{id:'adductor',name:'Aductores',group:'Piernas',icon:'↙️',desc:'Aducción de cadera'},
+{id:'calf',name:'Elevación de gemelos',group:'Piernas',icon:'🦶',desc:'Flexión plantar de tobillo'},
+{id:'chest-press',name:'Press de pecho',group:'Pecho',icon:'🏋️',desc:'Empuje horizontal de tren superior'},
+{id:'pec-deck',name:'Aperturas en máquina',group:'Pecho',icon:'🪽',desc:'Aducción horizontal de hombro'},
+{id:'lat-pulldown',name:'Jalón al pecho',group:'Espalda',icon:'⬇️',desc:'Tracción vertical para dorsales'},
+{id:'seated-row',name:'Remo sentado',group:'Espalda',icon:'🚣',desc:'Tracción horizontal de espalda'},
+{id:'low-row',name:'Remo bajo',group:'Espalda',icon:'↔️',desc:'Trabajo de espalda media'},
+{id:'shoulder-press',name:'Press de hombros',group:'Hombros',icon:'💪',desc:'Empuje vertical de hombros'},
+{id:'lateral-raise',name:'Elevación lateral',group:'Hombros',icon:'↗️',desc:'Abducción de hombro'},
+{id:'biceps-curl',name:'Curl de bíceps',group:'Brazos',icon:'💪',desc:'Flexión de codo'},
+{id:'triceps-push',name:'Extensión de tríceps',group:'Brazos',icon:'🔱',desc:'Extensión de codo en polea'},
+{id:'cable',name:'Poleas ajustables',group:'Multifunción',icon:'〰️',desc:'Ejercicios multiarticulares y aislados'},
+{id:'ab-crunch',name:'Abdominales en máquina',group:'Core',icon:'🎯',desc:'Flexión controlada del tronco'},
+{id:'back-extension',name:'Extensión lumbar',group:'Core',icon:'🧍',desc:'Extensores de columna'}
+,
+{id:'incline-press',name:'Press inclinado en máquina',group:'Pecho',icon:'🏋️',desc:'Empuje inclinado para pectoral superior'},
+{id:'cable-fly',name:'Aperturas en poleas',group:'Pecho',icon:'🪽',desc:'Aducción horizontal con tensión continua'},
+{id:'overhead-triceps',name:'Extensión de tríceps por encima de la cabeza',group:'Brazos',icon:'🔱',desc:'Trabajo de la cabeza larga del tríceps'},
+{id:'pullover-cable',name:'Pullover en polea',group:'Espalda',icon:'〰️',desc:'Extensión de hombro para dorsales'},
+{id:'biceps-cable',name:'Curl de bíceps en polea',group:'Brazos',icon:'💪',desc:'Flexión de codo con tensión constante'},
+{id:'assisted-dips',name:'Fondos asistidos',group:'Brazos',icon:'↘️',desc:'Empuje para tríceps y pectoral'},
+{id:'plank',name:'Plancha abdominal',group:'Core',icon:'🧘',desc:'Estabilidad anti-extensión del tronco'},
+{id:'side-plank',name:'Plancha lateral',group:'Core',icon:'🧘',desc:'Estabilidad lateral del tronco'},
+{id:'leg-raise',name:'Elevaciones de piernas',group:'Core',icon:'⬆️',desc:'Flexión de cadera y control abdominal'},
+{id:'crunch',name:'Crunch abdominal',group:'Core',icon:'🎯',desc:'Flexión controlada del tronco'},
+{id:'crunch-machine',name:'Crunch en máquina',group:'Core',icon:'🎯',desc:'Flexión de tronco con resistencia'}
+];
+const exerciseLibrary=[
+{"id": "lib-001-press-banca-con-barra", "name": "Press banca con barra", "group": "Pecho", "icon": "🏋️", "desc": "Press horizontal multiarticular para pectoral.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-002-press-banca-con-mancuernas", "name": "Press banca con mancuernas", "group": "Pecho", "icon": "🏋️", "desc": "Press horizontal con recorrido independiente.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-003-press-inclinado-con-barra", "name": "Press inclinado con barra", "group": "Pecho", "icon": "🏋️", "desc": "Énfasis en la porción clavicular del pectoral.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-004-press-inclinado-con-mancuernas", "name": "Press inclinado con mancuernas", "group": "Pecho", "icon": "🏋️", "desc": "Empuje inclinado con mancuernas.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-005-press-declinado", "name": "Press declinado", "group": "Pecho", "icon": "🏋️", "desc": "Empuje declinado para pectoral.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-006-aperturas-con-mancuernas", "name": "Aperturas con mancuernas", "group": "Pecho", "icon": "🏋️", "desc": "Aducción horizontal de hombro.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-007-cruces-en-polea-alta", "name": "Cruces en polea alta", "group": "Pecho", "icon": "🏋️", "desc": "Aducción del hombro desde poleas altas.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-008-cruces-en-polea-baja", "name": "Cruces en polea baja", "group": "Pecho", "icon": "🏋️", "desc": "Aducción ascendente desde poleas bajas.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-009-fondos-en-paralelas", "name": "Fondos en paralelas", "group": "Pecho", "icon": "🏋️", "desc": "Empuje con peso corporal, énfasis en pectoral y tríceps.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-010-flexiones", "name": "Flexiones", "group": "Pecho", "icon": "🏋️", "desc": "Empuje horizontal con autocarga.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-011-press-convergente", "name": "Press convergente", "group": "Pecho", "icon": "🏋️", "desc": "Press de pecho en máquina convergente.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-012-dominadas-pronas", "name": "Dominadas pronas", "group": "Espalda", "icon": "🏋️", "desc": "Tracción vertical con agarre prono.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-013-dominadas-supinas", "name": "Dominadas supinas", "group": "Espalda", "icon": "🏋️", "desc": "Tracción vertical con agarre supino.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-014-jal-n-al-pecho-agarre-estrecho", "name": "Jalón al pecho agarre estrecho", "group": "Espalda", "icon": "🏋️", "desc": "Tracción vertical con agarre cerrado.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-015-jal-n-tras-nuca", "name": "Jalón tras nuca", "group": "Espalda", "icon": "🏋️", "desc": "Variante de jalón; usar solo con movilidad y tolerancia adecuadas.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-016-remo-con-barra", "name": "Remo con barra", "group": "Espalda", "icon": "🏋️", "desc": "Tracción horizontal inclinada.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-017-remo-pendlay", "name": "Remo Pendlay", "group": "Espalda", "icon": "🏋️", "desc": "Remo explosivo desde el suelo.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-018-remo-con-mancuerna-a-una-mano", "name": "Remo con mancuerna a una mano", "group": "Espalda", "icon": "🏋️", "desc": "Tracción unilateral.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-019-remo-con-pecho-apoyado", "name": "Remo con pecho apoyado", "group": "Espalda", "icon": "🏋️", "desc": "Tracción horizontal con soporte torácico.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-020-remo-en-m-quina-convergente", "name": "Remo en máquina convergente", "group": "Espalda", "icon": "🏋️", "desc": "Tracción horizontal guiada.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-021-remo-en-polea-baja", "name": "Remo en polea baja", "group": "Espalda", "icon": "🏋️", "desc": "Tracción horizontal en polea.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-022-pullover-con-mancuerna", "name": "Pullover con mancuerna", "group": "Espalda", "icon": "🏋️", "desc": "Extensión de hombro con mancuerna.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-023-peso-muerto-convencional", "name": "Peso muerto convencional", "group": "Espalda", "icon": "🏋️", "desc": "Levantamiento global con énfasis en cadena posterior.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-024-buenos-d-as", "name": "Buenos días", "group": "Espalda", "icon": "🏋️", "desc": "Bisagra de cadera con barra.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-025-press-militar-con-barra", "name": "Press militar con barra", "group": "Hombros", "icon": "🏋️", "desc": "Empuje vertical de hombros.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-026-press-militar-con-mancuernas", "name": "Press militar con mancuernas", "group": "Hombros", "icon": "🏋️", "desc": "Empuje vertical independiente.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-027-arnold-press", "name": "Arnold press", "group": "Hombros", "icon": "🏋️", "desc": "Press con rotación del antebrazo.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-028-elevaciones-laterales-con-mancuernas", "name": "Elevaciones laterales con mancuernas", "group": "Hombros", "icon": "🏋️", "desc": "Abducción de hombro.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-029-elevaciones-laterales-en-polea", "name": "Elevaciones laterales en polea", "group": "Hombros", "icon": "🏋️", "desc": "Abducción con tensión continua.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-030-elevaciones-frontales", "name": "Elevaciones frontales", "group": "Hombros", "icon": "🏋️", "desc": "Flexión anterior del hombro.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-031-p-jaros-con-mancuernas", "name": "Pájaros con mancuernas", "group": "Hombros", "icon": "🏋️", "desc": "Trabajo de deltoides posterior.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-032-face-pull", "name": "Face pull", "group": "Hombros", "icon": "🏋️", "desc": "Tracción hacia la cara para deltoides posterior y rotadores externos.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-033-p-jaros-en-peck-deck", "name": "Pájaros en peck deck", "group": "Hombros", "icon": "🏋️", "desc": "Apertura inversa en máquina.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-034-curl-con-barra-recta", "name": "Curl con barra recta", "group": "Bíceps", "icon": "🏋️", "desc": "Flexión de codo bilateral.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-035-curl-con-barra-z", "name": "Curl con barra Z", "group": "Bíceps", "icon": "🏋️", "desc": "Flexión de codo con agarre semi-prono.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-036-curl-con-mancuernas-alterno", "name": "Curl con mancuernas alterno", "group": "Bíceps", "icon": "🏋️", "desc": "Flexión alterna de codo.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-037-curl-martillo", "name": "Curl martillo", "group": "Bíceps", "icon": "🏋️", "desc": "Flexión neutra de codo.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-038-curl-inclinado-con-mancuernas", "name": "Curl inclinado con mancuernas", "group": "Bíceps", "icon": "🏋️", "desc": "Curl con hombro en extensión.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-039-curl-predicador", "name": "Curl predicador", "group": "Bíceps", "icon": "🏋️", "desc": "Flexión de codo con brazo apoyado.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-040-curl-bayesiano", "name": "Curl bayesiano", "group": "Bíceps", "icon": "🏋️", "desc": "Curl unilateral desde polea baja.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-041-curl-concentrado", "name": "Curl concentrado", "group": "Bíceps", "icon": "🏋️", "desc": "Curl unilateral con apoyo.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-042-extensi-n-de-tr-ceps-con-cuerda", "name": "Extensión de tríceps con cuerda", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo en polea.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-043-extensi-n-de-tr-ceps-con-barra", "name": "Extensión de tríceps con barra", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo con barra recta.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-044-press-franc-s-con-barra-z", "name": "Press francés con barra Z", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo tumbado.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-045-press-franc-s-con-mancuernas", "name": "Press francés con mancuernas", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo tumbado con mancuernas.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-046-extensi-n-unilateral-en-polea", "name": "Extensión unilateral en polea", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo a una mano.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-047-extensi-n-por-encima-de-la-cabeza-con-mancuerna", "name": "Extensión por encima de la cabeza con mancuerna", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo con brazos elevados.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-048-patada-de-tr-ceps", "name": "Patada de tríceps", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo con brazo junto al tronco.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-049-press-cerrado", "name": "Press cerrado", "group": "Tríceps", "icon": "🏋️", "desc": "Press horizontal con agarre estrecho.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-050-fondos-en-banco", "name": "Fondos en banco", "group": "Tríceps", "icon": "🏋️", "desc": "Extensión de codo con apoyo en banco.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-051-sentadilla-trasera", "name": "Sentadilla trasera", "group": "Cuádriceps", "icon": "🏋️", "desc": "Sentadilla con barra alta o baja.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-052-sentadilla-frontal", "name": "Sentadilla frontal", "group": "Cuádriceps", "icon": "🏋️", "desc": "Sentadilla con barra anterior.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-053-sentadilla-goblet", "name": "Sentadilla goblet", "group": "Cuádriceps", "icon": "🏋️", "desc": "Sentadilla sujetando una mancuerna.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-054-prensa-inclinada", "name": "Prensa inclinada", "group": "Cuádriceps", "icon": "🏋️", "desc": "Empuje de piernas en prensa.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-055-sentadilla-b-lgara", "name": "Sentadilla búlgara", "group": "Cuádriceps", "icon": "🏋️", "desc": "Sentadilla unilateral con pie trasero elevado.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-056-zancadas-caminando", "name": "Zancadas caminando", "group": "Cuádriceps", "icon": "🏋️", "desc": "Desplazamientos en zancada.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-057-zancada-hacia-atr-s", "name": "Zancada hacia atrás", "group": "Cuádriceps", "icon": "🏋️", "desc": "Zancada posterior controlada.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-058-step-up-al-caj-n", "name": "Step-up al cajón", "group": "Cuádriceps", "icon": "🏋️", "desc": "Subida unilateral a plataforma.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-059-extensi-n-de-piernas-unilateral", "name": "Extensión de piernas unilateral", "group": "Cuádriceps", "icon": "🏋️", "desc": "Extensión de rodilla unilateral.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-060-sentadilla-en-multipower", "name": "Sentadilla en multipower", "group": "Cuádriceps", "icon": "🏋️", "desc": "Sentadilla guiada.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-061-peso-muerto-rumano-con-barra", "name": "Peso muerto rumano con barra", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Bisagra de cadera con énfasis isquiotibial.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-062-peso-muerto-rumano-con-mancuernas", "name": "Peso muerto rumano con mancuernas", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Bisagra de cadera con mancuernas.", "equipment": "Mancuerna", "isLibrary": true},
+{"id": "lib-063-curl-femoral-tumbado", "name": "Curl femoral tumbado", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Flexión de rodilla tumbado.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-064-curl-femoral-sentado", "name": "Curl femoral sentado", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Flexión de rodilla sentado.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-065-hip-thrust-con-barra", "name": "Hip thrust con barra", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Extensión de cadera con apoyo dorsal.", "equipment": "Barra", "isLibrary": true},
+{"id": "lib-066-hip-thrust-en-m-quina", "name": "Hip thrust en máquina", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Extensión de cadera guiada.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-067-puente-de-gl-teos", "name": "Puente de glúteos", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Extensión de cadera en el suelo.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-068-patada-de-gl-teo-en-polea", "name": "Patada de glúteo en polea", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Extensión de cadera unilateral.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-069-pull-through", "name": "Pull-through", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Bisagra de cadera con polea baja.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-070-abducci-n-de-cadera-en-m-quina", "name": "Abducción de cadera en máquina", "group": "Isquiotibiales y glúteos", "icon": "🏋️", "desc": "Abducción de cadera.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-071-elevaci-n-de-talones-de-pie", "name": "Elevación de talones de pie", "group": "Gemelos", "icon": "🏋️", "desc": "Flexión plantar de pie.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-072-elevaci-n-de-talones-sentado", "name": "Elevación de talones sentado", "group": "Gemelos", "icon": "🏋️", "desc": "Flexión plantar con rodilla flexionada.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-073-elevaci-n-de-talones-en-prensa", "name": "Elevación de talones en prensa", "group": "Gemelos", "icon": "🏋️", "desc": "Flexión plantar en prensa.", "equipment": "Máquina", "isLibrary": true},
+{"id": "lib-074-plancha-frontal", "name": "Plancha frontal", "group": "Core y abdominales", "icon": "🏋️", "desc": "Estabilidad anti-extensión.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-075-plancha-lateral", "name": "Plancha lateral", "group": "Core y abdominales", "icon": "🏋️", "desc": "Estabilidad lateral del tronco.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-076-crunch-en-suelo", "name": "Crunch en suelo", "group": "Core y abdominales", "icon": "🏋️", "desc": "Flexión de tronco.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-077-crunch-en-polea", "name": "Crunch en polea", "group": "Core y abdominales", "icon": "🏋️", "desc": "Flexión de tronco con resistencia.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-078-elevaci-n-de-piernas-colgado", "name": "Elevación de piernas colgado", "group": "Core y abdominales", "icon": "🏋️", "desc": "Flexión de cadera y control abdominal.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-079-elevaci-n-de-rodillas-en-paralelas", "name": "Elevación de rodillas en paralelas", "group": "Core y abdominales", "icon": "🏋️", "desc": "Flexión de cadera con rodillas flexionadas.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-080-rueda-abdominal", "name": "Rueda abdominal", "group": "Core y abdominales", "icon": "🏋️", "desc": "Trabajo anti-extensión dinámico.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-081-pallof-press", "name": "Pallof press", "group": "Core y abdominales", "icon": "🏋️", "desc": "Resistencia a la rotación.", "equipment": "Polea", "isLibrary": true},
+{"id": "lib-082-dead-bug", "name": "Dead bug", "group": "Core y abdominales", "icon": "🏋️", "desc": "Control lumbopélvico contralateral.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-083-bird-dog", "name": "Bird dog", "group": "Core y abdominales", "icon": "🏋️", "desc": "Estabilidad lumbopélvica en cuadrupedia.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-084-russian-twist", "name": "Russian twist", "group": "Core y abdominales", "icon": "🏋️", "desc": "Rotación controlada del tronco.", "equipment": "Peso corporal", "isLibrary": true},
+{"id": "lib-085-crunch-inverso", "name": "Crunch inverso", "group": "Core y abdominales", "icon": "🏋️", "desc": "Retroversión pélvica y flexión de cadera.", "equipment": "Peso corporal", "isLibrary": true}
+];
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const daysAgo=n=>{let d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const seed={
+users:[
+{id:'u1',name:'Laura Martín',age:24,weight:62.5,height:168,joined:daysAgo(75),weights:[{date:daysAgo(70),weight:63.4},{date:daysAgo(35),weight:62.9},{date:daysAgo(3),weight:62.5}]},
+{id:'u2',name:'Carlos Ruiz',age:29,weight:81,height:180,joined:daysAgo(120),weights:[{date:daysAgo(110),weight:82.4},{date:daysAgo(50),weight:81.8},{date:daysAgo(2),weight:81}]},
+{id:'u3',name:'Marta Sánchez',age:21,weight:57.8,height:164,joined:daysAgo(42),weights:[{date:daysAgo(40),weight:58.5},{date:daysAgo(15),weight:58.1},{date:daysAgo(1),weight:57.8}]}
+],
+workouts:[
+{ id:'w1',userId:'u1',machineId:'leg-press',date:daysAgo(12),load:80,sets:3,reps:12},
+{ id:'w2',userId:'u1',machineId:'leg-press',date:daysAgo(5),load:90,sets:3,reps:12},
+{ id:'w3',userId:'u1',machineId:'chest-press',date:daysAgo(4),load:25,sets:3,reps:10},
+{ id:'w4',userId:'u2',machineId:'lat-pulldown',date:daysAgo(9),load:45,sets:4,reps:10},
+{ id:'w5',userId:'u2',machineId:'lat-pulldown',date:daysAgo(2),load:50,sets:4,reps:10},
+{ id:'w6',userId:'u2',machineId:'leg-press',date:daysAgo(1),load:140,sets:4,reps:8},
+{ id:'w7',userId:'u3',machineId:'seated-row',date:daysAgo(7),load:30,sets:3,reps:12},
+{ id:'w8',userId:'u3',machineId:'seated-row',date:daysAgo(1),load:35,sets:3,reps:12}
+]};
+;
+const FIVE_DAY_PLAN=[
+{day:1,label:'Lunes',title:'Pecho y tríceps + core',type:'train',exercises:[
+['chest-press','Press de pecho en máquina',3,8,12,90,30,2.5],['incline-press','Press inclinado',3,8,12,90,20,2.5],['cable-fly','Aperturas en máquina o poleas',3,12,15,60,10,1],['triceps-push','Extensión de tríceps en polea',3,10,12,60,12.5,1],['overhead-triceps','Extensión de tríceps por encima de la cabeza',3,10,12,60,7.5,1],['plank','Plancha abdominal',3,30,45,60,0,0],['crunch','Crunch abdominal',3,15,20,60,0,0]]},
+{day:2,label:'Martes',title:'Espalda y bíceps',type:'train',exercises:[
+['lat-pulldown','Jalón al pecho',3,8,12,90,30,2.5],['seated-row','Remo sentado',3,8,12,90,30,2.5],['low-row','Remo en máquina',3,10,12,90,25,2.5],['pullover-cable','Pullover en polea',3,12,15,60,10,1],['biceps-curl','Curl de bíceps en máquina',3,10,12,60,12.5,1],['biceps-cable','Curl de bíceps en polea',3,12,15,60,7.5,1]]},
+{day:3,label:'Miércoles',title:'Piernas y hombros + core',type:'train',exercises:[
+['leg-press','Prensa de piernas',4,8,12,120,80,5],['extension','Extensión de cuádriceps',3,10,12,75,25,2.5],['curl-femoral','Curl femoral',3,10,12,75,25,2.5],['calf','Elevación de gemelos',3,12,15,60,35,2.5],['shoulder-press','Press de hombros en máquina',3,8,12,90,15,2.5],['lateral-raise','Elevaciones laterales',3,12,15,60,5,1],['side-plank','Plancha lateral',3,20,30,60,0,0],['leg-raise','Elevaciones de piernas',3,10,15,60,0,0]]},
+{day:4,label:'Jueves',title:'Descanso',type:'rest',exercises:[]},
+{day:5,label:'Viernes',title:'Pecho y tríceps + core',type:'train',exercises:[
+['chest-press','Press de pecho en máquina',3,8,12,90,32.5,2.5],['incline-press','Press inclinado',3,8,12,90,20,2.5],['cable-fly','Aperturas en polea',3,12,15,60,10,1],['assisted-dips','Fondos asistidos',3,8,12,90,35,2.5],['triceps-push','Extensión de tríceps en polea',3,10,12,60,12.5,1],['crunch-machine','Crunch en máquina',3,12,15,60,15,2.5],['plank','Plancha abdominal',3,30,45,60,0,0]]},
+{day:6,label:'Sábado',title:'Espalda, bíceps y complementarios de piernas/hombros + core',type:'train',exercises:[
+['lat-pulldown','Jalón al pecho',3,10,12,90,30,2.5],['seated-row','Remo sentado',3,10,12,90,30,2.5],['biceps-curl','Curl de bíceps',3,10,12,60,12.5,1],['curl-femoral','Curl femoral',3,10,12,75,22.5,2.5],['extension','Extensión de cuádriceps',3,12,15,75,22.5,2.5],['lateral-raise','Elevaciones laterales',3,12,15,60,5,1],['ab-crunch','Trabajo de core: abdominales en máquina',3,12,15,60,12.5,2.5]]},
+{day:0,label:'Domingo',title:'Descanso',type:'rest',exercises:[]}
+].map(d=>({...d,exercises:d.exercises.map((e,i)=>({id:`${d.day}-${e[0]}-${i}`,machineId:e[0],name:e[1],sets:e[2],minReps:e[3],maxReps:e[4],rest:e[5],plannedLoad:e[6],increment:e[7]}))}));
+function ensureFiveDayPlanProfile(){
+ const id='u4-plan5';
+ const existing=state.users.find(u=>u.id===id);
+ if(existing){
+  if(existing.name!=='Carlos Martínez'){
+   existing.name='Carlos Martínez';
+   save();
+  }
+  return;
+ }
+ state.users.push({id,name:'Carlos Martínez',age:28,weight:75,height:175,sex:'',email:'plan5dias@gymtrack.local',joined:todayISO(),weights:[{date:todayISO(),weight:75}],trainingPlan:{id:'five-day-split-v1',name:'Rutina 5 días · Pecho/tríceps, espalda/bíceps y piernas/hombros',createdAt:todayISO()}});
+ save();
+}
+
+let state=loadState(),editingUser=null,editingWorkout=null;
+function ensureDemoHistory(){
+  /*
+   * Migración de los datos de ejemplo a sesiones completas.
+   * Solo sustituye los registros de demostración antiguos (w1-w8 y
+   * demo-extra-*). Los entrenamientos que el usuario haya añadido
+   * manualmente se conservan. Los IDs estables evitan duplicados.
+   */
+  const demoUsers=['u1','u2','u3'];
+  const legacyIds=new Set(['w1','w2','w3','w4','w5','w6','w7','w8']);
+  state.workouts=state.workouts.filter(w=>
+    !(demoUsers.includes(w.userId) && (legacyIds.has(w.id)||String(w.id||'').startsWith('demo-extra-')))
+  );
+
+  const sessions={
+    u1:{
+      offsets:[66,63,59,56,52,49,45,42,38,35,31,28],
+      splits:['lower','upper','full','lower','upper','full','lower','upper','full','lower','upper','full'],
+      level:'inicial-intermedio',
+      templates:{
+        lower:[['leg-press',65,2.5,3,12],['extension',20,2.5,3,12],['curl-femoral',22.5,2.5,3,12],['abductor',25,2.5,3,15],['calf',30,2.5,3,15]],
+        upper:[['chest-press',17.5,2.5,3,10],['lat-pulldown',22.5,2.5,3,12],['seated-row',22.5,2.5,3,12],['lateral-raise',5,1,3,12],['triceps-push',10,1,2,12]],
+        full:[['leg-press',62.5,2.5,3,12],['chest-press',15,2.5,3,10],['lat-pulldown',20,2.5,3,12],['back-extension',15,2.5,2,15],['ab-crunch',15,2.5,3,15]]
+      }
+    },
+    u2:{
+      offsets:[111,108,104,101,97,94,90,87,83,80,76,73,69,66,62,59,55,52],
+      splits:['upper','lower','full','upper','lower','full','upper','lower','full','upper','lower','full','upper','lower','full','upper','lower','full'],
+      level:'intermedio-avanzado',
+      templates:{
+        lower:[['leg-press',120,5,4,10],['extension',45,2.5,3,10],['curl-femoral',42.5,2.5,4,10],['adductor',40,2.5,3,12],['calf',65,2.5,4,12],['ab-crunch',35,2.5,3,15]],
+        upper:[['chest-press',42.5,2.5,4,8],['lat-pulldown',40,2.5,4,10],['seated-row',45,2.5,4,10],['shoulder-press',25,2.5,3,10],['biceps-curl',17.5,1,3,12],['triceps-push',20,1,3,12]],
+        full:[['leg-press',115,5,4,10],['chest-press',40,2.5,3,10],['lat-pulldown',37.5,2.5,3,10],['low-row',40,2.5,3,10],['back-extension',30,2.5,3,12]]
+      }
+    },
+    u3:{
+      offsets:[38,35,31,28,24,21,17,14,10,7,3],
+      splits:['full','upper','lower','full','upper','lower','full','upper','lower','full','upper'],
+      level:'principiante',
+      templates:{
+        lower:[['leg-press',50,2.5,3,12],['extension',12.5,2.5,2,12],['curl-femoral',15,2.5,3,12],['abductor',20,2.5,2,15]],
+        upper:[['chest-press',12.5,2.5,3,10],['seated-row',17.5,2.5,3,12],['lat-pulldown',17.5,2.5,3,12],['lateral-raise',3,1,2,12]],
+        full:[['leg-press',47.5,2.5,3,12],['chest-press',10,2.5,3,10],['seated-row',15,2.5,3,12],['ab-crunch',10,2.5,2,15],['back-extension',10,2.5,2,12]]
+      }
+    }
+  };
+
+  let added=0;
+  Object.entries(sessions).forEach(([userId,plan])=>{
+    if(!state.users.some(u=>u.id===userId))return;
+    plan.offsets.forEach((offset,sessionIndex)=>{
+      const split=plan.splits[sessionIndex];
+      plan.templates[split].forEach(([machineId,base,step,sets,reps],exerciseIndex)=>{
+        const id=`demo-v2-${userId}-${offset}-${machineId}`;
+        if(state.workouts.some(w=>w.id===id))return;
+        const progression=Math.floor(sessionIndex/3);
+        const load=Math.round((base+step*progression)*10)/10;
+        state.workouts.push({
+          id,userId,machineId,load,sets,reps,
+          date:daysAgo(offset),
+          sessionType:split
+        });
+        added++;
+      });
+    });
+  });
+  if(added || demoUsers.some(id=>state.workouts.some(w=>w.userId===id&&String(w.id||'').startsWith('demo-v2-'))))save();
+}
+function loadState(){try{let x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.users)&&Array.isArray(x.workouts)){if(!Array.isArray(x.customExercises))x.customExercises=[];return x}}catch(e){}let fresh=JSON.parse(JSON.stringify(seed));fresh.customExercises=[];return fresh}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+function user(id){return state.users.find(x=>x.id===id)}
+function allExercises(){return [...machines,...exerciseLibrary,...(state.customExercises||[])];}
+function machine(id){return allExercises().find(x=>x.id===id)||{name:'Ejercicio no disponible',group:'—',icon:'🏋️',equipment:'—'}}
+function fmtDate(s){if(!s)return '—';return new Date(s+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
+function initials(n){return (n||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}
+function navigate(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view));let titles={registration:'Registro de usuarios',dashboard:'Panel principal',users:'Gestión de usuarios',machines:'Biblioteca de ejercicios',workouts:'Entrenamientos',progress:'Progreso y estadísticas'};document.getElementById('pageTitle').textContent=titles[view];if(view==='registration')renderRegistrationMembers();if(view==='progress')renderProgress();if(view==='dashboard')renderDashboard()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
+document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function renderRegistrationMembers(){
+  let q=(document.getElementById('registrationSearch')?.value||'').toLowerCase().trim();
+  let list=state.users.filter(u=>(`${u.name} ${u.email||''} ${u.id}`).toLowerCase().includes(q));
+  let count=document.getElementById('registrationCount');if(count)count.textContent=`${state.users.length} socios`;
+  let box=document.getElementById('registrationMembers');if(!box)return;
+  box.innerHTML=list.length?list.map(u=>`<div class="user-card" style="margin-bottom:10px"><div class="avatar">${initials(u.name)}</div><div class="content"><h3>${esc(u.name)}</h3><p>${esc(u.email||'Sin correo registrado')}</p><p>ID: <b>${esc(u.id)}</b> · Alta: ${fmtDate(u.joined)}</p><p>${u.age} años · ${u.height} cm · ${u.weight} kg${u.sex?' · '+esc(u.sex):''}</p><div class="actions"><button class="btn small" onclick="openProfile('${u.id}')">Abrir ficha</button><button class="btn secondary small" onclick="openUserModal('${u.id}')">Editar</button><button class="btn danger small" onclick="deleteUser('${u.id}')">Eliminar</button></div></div></div>`).join(''):'<div class="empty"><b>No se encontraron socios</b>Prueba con otro nombre, correo o identificador.</div>';
+}
+function registerNewMember(event){
+  event.preventDefault();
+  const form=event.currentTarget, d=Object.fromEntries(new FormData(form));
+  d.name=d.name.trim();d.email=d.email.trim().toLowerCase();
+  if(state.users.some(u=>(u.email||'').toLowerCase()===d.email)){
+    toast('Ya existe un socio con ese correo electrónico');return;
+  }
+  d.age=Number(d.age);d.height=Number(d.height);d.weight=Number(d.weight);
+  const newUser={id:'GT-'+uid().toUpperCase(),...d,weights:[{date:d.joined,weight:d.weight}]};
+  state.users.push(newUser);
+  try{save()}catch(err){state.users=state.users.filter(u=>u.id!==newUser.id);toast('No se pudieron guardar los datos en este navegador');return}
+  form.reset();form.elements.joined.value=todayISO();
+  renderAll();renderRegistrationMembers();
+  toast(`¡Registro completado! ID: ${newUser.id}`);
+}
+
+function renderAll(){renderDashboard();renderUsers();renderMachines();renderWorkouts();populateFilters();renderProgress();renderRegistrationMembers()}
+function renderDashboard(){
+document.getElementById('statUsers').textContent=state.users.length;document.getElementById('statMachines').textContent=allExercises().length;document.getElementById('statWorkouts').textContent=state.workouts.length;
+let improvements=0;state.users.forEach(u=>{let by={};state.workouts.filter(w=>w.userId===u.id).forEach(w=>(by[w.machineId]??=[]).push(w));Object.values(by).forEach(a=>{a.sort((x,y)=>x.date.localeCompare(y.date));if(a.length>1&&a[a.length-1].load>a[0].load)improvements++})});
+document.getElementById('statProgress').textContent=improvements;drawActivity();
+let changes=[];state.workouts.forEach(w=>{let arr=state.workouts.filter(x=>x.userId===w.userId&&x.machineId===w.machineId).sort((a,b)=>a.date.localeCompare(b.date));let i=arr.findIndex(x=>x.id===w.id);if(i>0&&w.load>arr[i-1].load)changes.push({w,delta:w.load-arr[i-1].load})});
+changes.sort((a,b)=>b.w.date.localeCompare(a.w.date));document.getElementById('highlights').innerHTML=changes.length?changes.slice(0,4).map(({w,delta})=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #26344e88"><div><b style="font-size:13px">${esc(user(w.userId)?.name||'Usuario')}</b><div class="sub">${esc(machine(w.machineId).name)}</div></div><div class="positive">+${delta} kg</div></div>`).join(''):'<div class="empty"><b>Aún no hay progresos</b>Registra varias sesiones en una máquina para comparar cargas.</div>';
+let recent=[...state.workouts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);document.getElementById('recentTable').innerHTML=workoutTable(recent,false);
+}
+function drawChart(id,labels,series,unit=''){let c=document.getElementById(id);if(!c)return;let rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(300,rect.width),h=Math.max(160,rect.height);c.width=w*dpr;c.height=h*dpr;let ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);let pad={l:38,r:12,t:14,b:30},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;let vals=series.flatMap(s=>s.values).filter(v=>Number.isFinite(v));if(!vals.length){ctx.fillStyle='#91a0bb';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('Sin datos suficientes',w/2,h/2);return}let min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=5;max+=5}let range=max-min;min-=range*.12;max+=range*.12;ctx.font='10px system-ui';ctx.textAlign='right';for(let i=0;i<5;i++){let y=pad.t+ph*i/4;let v=max-(max-min)*i/4;ctx.strokeStyle='#293852';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillStyle='#91a0bb';ctx.fillText(v.toFixed(0)+unit,pad.l-7,y+3)}labels.forEach((l,i)=>{let x=pad.l+(labels.length<2?pw/2:pw*i/(labels.length-1));ctx.fillStyle='#91a0bb';ctx.textAlign='center';ctx.fillText(l,x,h-9)});let colors=['#b7f34a','#54d6d0'];series.forEach((s,si)=>{let pts=s.values.map((v,i)=>({x:pad.l+(labels.length<2?pw/2:pw*i/(labels.length-1)),y:pad.t+ph-(v-min)/(max-min)*ph})).filter((p,i)=>Number.isFinite(s.values[i]));if(!pts.length)return;ctx.strokeStyle=colors[si%2];ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();pts.forEach(p=>{ctx.fillStyle=colors[si%2];ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill()})})}
+function drawActivity(){let labels=[],values=[];for(let i=6;i>=0;i--){let d=daysAgo(i);labels.push(new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short'}));values.push(state.workouts.filter(w=>w.date===d).length)}drawChart('activityChart',labels,[{values}], '')}
+function renderUsers(){let q=(document.getElementById('userSearch')?.value||'').toLowerCase();let list=state.users.filter(u=>u.name.toLowerCase().includes(q));document.getElementById('userCount').textContent=`${list.length} usuarios`;document.getElementById('userCards').innerHTML=list.length?list.map(u=>`<div class="user-card"><div class="avatar">${initials(u.name)}</div><div class="content"><h3>${esc(u.name)}</h3><p>${u.age} años · ${u.weight} kg · ${u.height} cm${u.sex?' · '+esc(u.sex):''}</p><p>${esc(u.email||'Sin correo registrado')}</p><p>Alta: ${fmtDate(u.joined)} · ${state.workouts.filter(w=>w.userId===u.id).length} sesiones</p><div class="actions"><button class="btn small" onclick="openProfile('${u.id}')">Ver perfil</button><button class="btn secondary small" onclick="openUserModal('${u.id}')">Editar</button><button class="btn danger small" onclick="deleteUser('${u.id}')">Eliminar</button></div></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1"><b>No hay usuarios</b>Añade un usuario para empezar a registrar entrenamientos.</div>'}
+function renderMachines(){
+ let q=(document.getElementById('machineSearch')?.value||'').toLowerCase().trim();
+ let g=document.getElementById('muscleFilter')?.value||'';
+ let eq=document.getElementById('equipmentFilter')?.value||'';
+ let list=allExercises().filter(m=>(m.name+' '+m.group+' '+m.desc).toLowerCase().includes(q)&&(!g||m.group===g)&&(!eq||(m.equipment||'Máquina')===eq));
+ let groups=[...new Set(allExercises().map(m=>m.group))].sort((a,b)=>a.localeCompare(b,'es'));
+ let sel=document.getElementById('muscleFilter'),old=sel.value;
+ sel.innerHTML='<option value="">Todos los grupos musculares</option>'+groups.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+ if(groups.includes(old))sel.value=old;
+ document.getElementById('machineCount').textContent=`${list.length} ejercicios disponibles`;
+ document.getElementById('machineCards').innerHTML=list.map(m=>`<div class="machine-card"><div class="machine-icon">${m.icon||'🏋️'}</div><span class="tag">${esc(m.group)}</span> <span class="tag">${esc(m.equipment||'Máquina')}</span>${m.custom?'<span class="tag">Personalizado</span>':''}<h3>${esc(m.name)}</h3><p>${esc(m.desc||'Ejercicio personalizado')}</p><div class="actions"><button class="btn secondary small" onclick="quickMachine('${m.id}')">Registrar ejercicio</button><button class="btn ghost small" onclick="showMachineHistory('${m.id}')">Ver historial</button></div></div>`).join('')||'<div class="empty" style="grid-column:1/-1"><b>No hay ejercicios con esos filtros</b>Prueba otro nombre, grupo muscular o equipamiento.</div>';
+}
+function populateFilters(){let opts=state.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');let f=document.getElementById('workoutUserFilter');let old=f.value;f.innerHTML='<option value="">Todos los usuarios</option>'+opts;if(state.users.some(u=>u.id===old))f.value=old;let p=document.getElementById('progressUser'),oldp=p.value;p.innerHTML=opts||'<option value="">Sin usuarios</option>';if(state.users.some(u=>u.id===oldp))p.value=oldp;let pm=document.getElementById('progressMachine'),oldm=pm.value;pm.innerHTML=allExercises().map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');if(allExercises().some(m=>m.id===oldm))pm.value=oldm}
+function workoutTable(list,actions=true){if(!list.length)return '<div class="empty"><b>Sin entrenamientos registrados</b>Cuando guardes una sesión aparecerá aquí.</div>';return `<div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Ejercicio</th><th>Fecha</th><th>Carga</th><th>Series × reps</th>${actions?'<th>Acciones</th>':''}</tr></thead><tbody>${list.map(w=>`<tr><td>${esc(user(w.userId)?.name||'Usuario')}</td><td>${esc(machine(w.machineId).name)}</td><td>${fmtDate(w.date)}</td><td><b>${w.load} kg</b>${w.plannedLoad!==undefined?`<div class="sub">Previsto: ${w.plannedLoad} kg</div>`:''}</td><td>${w.sets} × ${w.reps}</td>${actions?`<td><button class="btn secondary small" onclick="openWorkoutModal('${w.id}')">Editar</button> <button class="btn danger small" onclick="deleteWorkout('${w.id}')">×</button></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function groupSessions(list){
+  const groups=new Map();
+  list.forEach(w=>{
+    const key=`${w.userId}__${w.date}`;
+    if(!groups.has(key))groups.set(key,{userId:w.userId,date:w.date,items:[]});
+    groups.get(key).items.push(w);
+  });
+  return [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date)||String(user(a.userId)?.name||'').localeCompare(String(user(b.userId)?.name||'')));
+}
+function sessionHistoryHTML(list,showUser=true){
+  const sessions=groupSessions(list);
+  if(!sessions.length)return '<div class="empty"><b>Sin entrenamientos registrados</b>Cuando guardes una sesión aparecerá aquí.</div>';
+  return sessions.map(session=>{
+    const person=user(session.userId);
+    const splitNames={lower:'Tren inferior',upper:'Tren superior',full:'Cuerpo completo'};
+    const split=session.items[0]?.sessionType;
+    return `<div class="panel" style="margin-bottom:13px;padding:16px">
+      <div class="panel-head" style="margin-bottom:10px">
+        <div><h2>${fmtDate(session.date)} · ${session.items.length} ejercicios</h2>
+        <div class="sub">${showUser?`${esc(person?.name||'Usuario')} · `:''}${splitNames[split]||'Sesión de gimnasio'}</div></div>
+        <span class="tag">SESIÓN COMPLETA</span>
+      </div>
+      <div class="table-wrap"><table style="min-width:480px"><thead><tr><th>Ejercicio</th><th>Carga</th><th>Series × reps</th><th>Grupo muscular</th><th>Acciones</th></tr></thead><tbody>
+      ${session.items.sort((a,b)=>machines.findIndex(m=>m.id===a.machineId)-machines.findIndex(m=>m.id===b.machineId)).map(w=>`<tr><td><b>${esc(machine(w.machineId).name)}</b></td><td>${w.load} kg</td><td>${w.sets} × ${w.reps}</td><td>${esc(machine(w.machineId).group)}</td><td><button class="btn secondary small" onclick="openWorkoutModal('${w.id}')">Editar</button> <button class="btn danger small" onclick="deleteWorkout('${w.id}')">×</button></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+  }).join('');
+}
+function renderWorkouts(){
+  let q=(document.getElementById('workoutSearch')?.value||'').toLowerCase().trim();
+  let uidf=document.getElementById('workoutUserFilter')?.value||'';
+  let list=state.workouts.filter(w=>{
+    const haystack=`${user(w.userId)?.name||''} ${machine(w.machineId).name} ${machine(w.machineId).group}`.toLowerCase();
+    return (!uidf||w.userId===uidf)&&(!q||haystack.includes(q));
+  });
+  const sessions=groupSessions(list);
+  document.getElementById('workoutCount').textContent=`${sessions.length} sesiones · ${list.length} ejercicios`;
+  document.getElementById('workoutTable').innerHTML=sessionHistoryHTML(list,true);
+}
+function plannedExerciseProgress(uid,exercise,dayNo){
+ const records=state.workouts.filter(w=>w.userId===uid&&w.planExerciseId===exercise.id).sort((a,b)=>b.date.localeCompare(a.date));
+ const last=records[0];
+ if(!last)return {last:null,next:exercise.plannedLoad,done:false};
+ const completed=Number(last.sets)>=exercise.sets&&Number(last.reps)>=exercise.minReps;
+ const next=completed&&exercise.increment>0?Math.round((Number(last.load)+exercise.increment)*10)/10:Number(last.load);
+ return {last,next,done:completed};
+}
+function renderWeeklyPlan(u){
+ if(!u.trainingPlan)return '';
+ const weekdayOrder=[1,2,3,4,5,6,0];
+ return `<div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Planificación semanal · 5 días</h2><div class="sub">Cargas previstas orientativas; los resultados reales se registran por separado.</div></div><span class="tag">PLAN INDIVIDUAL</span></div><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+ ${weekdayOrder.map(dayNo=>{const day=FIVE_DAY_PLAN.find(d=>d.day===dayNo);return `<div class="machine-card" style="border-color:${day.type==='rest'?'#54d6d055':'#b7f34a55'}"><div class="panel-head" style="margin-bottom:8px"><span class="tag">${day.label.toUpperCase()}</span><span class="tag">${day.type==='rest'?'DESCANSO':day.exercises.length+' ejercicios'}</span></div><h3>${day.title}</h3>
+ ${day.type==='rest'?'<p>Recuperación. No hay ejercicios programados.</p>':`<div style="display:grid;gap:8px;margin-top:12px">${day.exercises.map(ex=>{const pr=plannedExerciseProgress(u.id,ex,day.day);const range=ex.minReps===ex.maxReps?`${ex.minReps}`:`${ex.minReps}-${ex.maxReps}`;const loadText=ex.plannedLoad===0?'Peso corporal':`${pr.next} kg`;return `<div style="padding:9px;background:#0e1728;border:1px solid #26344e;border-radius:10px"><b style="font-size:12px">${esc(ex.name)}</b><div class="sub">${ex.sets} series · ${range} reps${['plank','side-plank'].includes(ex.machineId)?' / segundos':''} · ${ex.rest}s descanso</div><div class="sub">Carga orientativa: <b>${loadText}</b>${pr.last?` · Último real: ${pr.last.load} kg`:' · Sin registros'}</div>${pr.done&&ex.increment>0?'<div class="positive" style="font-size:10px">Objetivo completado · incremento sugerido</div>':''}<button class="btn small" style="margin-top:7px" onclick="openPlannedWorkout('${u.id}',${day.day},'${ex.id}')">Registrar realizado</button></div>`}).join('')}</div>`}</div>`}).join('')}
+ </div><div class="sub" style="margin-top:12px">Progresión: al completar el mínimo de repeticiones en todas las series con buena técnica, se propone el incremento indicado. Si no se alcanza el objetivo, se mantiene la última carga. La planificación nunca se contabiliza como entrenamiento realizado.</div></div>`;
+}
+function openPlannedWorkout(uid,dayNo,exerciseId){
+ const day=FIVE_DAY_PLAN.find(d=>d.day===dayNo),ex=day?.exercises.find(e=>e.id===exerciseId);if(!ex)return;
+ const pr=plannedExerciseProgress(uid,ex,dayNo),suggested=pr.next;
+ openWorkoutModal(null,uid,ex.machineId,{planExerciseId:ex.id,planDay:dayNo,plannedLoad:suggested,sets:ex.sets,reps:ex.minReps,actualDefault:ex.plannedLoad===0?'0':'',target:`${day.label} · Objetivo: ${ex.sets} × ${ex.minReps}-${ex.maxReps} · descanso ${ex.rest}s · carga prevista ${suggested===0?'peso corporal':suggested+' kg'}`});
+}
+function renderProgress(){
+  populateFilters();
+  let uidp=document.getElementById('progressUser').value,mid=document.getElementById('progressMachine').value,u=user(uidp);
+  if(!u){
+    document.getElementById('progressProfile').innerHTML='<div class="empty"><b>Selecciona o añade un usuario</b>El seguimiento individual aparecerá aquí.</div>';
+    drawChart('loadChart',[],[]);drawChart('bodyChart',[],[]);drawChart('groupChart',[],[]);
+    document.getElementById('progressTable').innerHTML='';
+    return;
+  }
+  let w=state.workouts.filter(x=>x.userId===uidp&&x.machineId===mid).sort((a,b)=>a.date.localeCompare(b.date));
+  let first=w[0],last=w[w.length-1],delta=first&&last?last.load-first.load:0;
+  const allUserWorkouts=state.workouts.filter(x=>x.userId===uidp);
+  const sessionCount=groupSessions(allUserWorkouts).length;
+  document.getElementById('progressProfile').innerHTML=`<div class="profile-head"><div class="profile-id"><div class="avatar">${initials(u.name)}</div><div><h2>${esc(u.name)}</h2><p>ID: ${esc(u.id)} · ${u.age} años · ${u.height} cm · ${u.weight} kg · Inscrito/a el ${fmtDate(u.joined)}</p><p>${sessionCount} sesiones · ${allUserWorkouts.length} ejercicios registrados</p></div></div><div><button class="btn secondary small" onclick="openUserModal('${u.id}')">Editar perfil</button> <button class="btn small" onclick="openWorkoutModal(null,'${u.id}','${mid}')">＋ Añadir ejercicio</button></div></div>${renderWeeklyPlan(u)}`;
+  let labels=w.map(x=>new Date(x.date+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short'}));
+  drawChart('loadChart',labels,[{values:w.map(x=>x.load)}],' kg');
+  let body=[...(u.weights||[])].sort((a,b)=>a.date.localeCompare(b.date));
+  drawChart('bodyChart',body.map(x=>new Date(x.date+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short'})),[{values:body.map(x=>x.weight)}],' kg');
+  const userDates=[...new Set(allUserWorkouts.map(x=>x.date))].sort().slice(-8);
+  const groupNames=[...new Set(allUserWorkouts.map(x=>machine(x.machineId).group))].filter(Boolean);
+  const groupSeries=groupNames.map(group=>({label:group,values:userDates.map(date=>allUserWorkouts.filter(x=>x.date===date&&machine(x.machineId).group===group).reduce((sum,x)=>sum+Number(x.load)*Number(x.sets)*Number(x.reps),0))}));
+  drawChart('groupChart',userDates.map(d=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short'})),groupSeries,'');
+  const legend=document.getElementById('groupLegend');if(legend)legend.innerHTML=groupSeries.map((g,i)=>`<span><i class="dot" style="background:${['#b7f34a','#54d6d0'][i%2]}"></i>${esc(g.label)}</span>`).join('');
+  document.getElementById('progressTable').innerHTML=`<div class="toolbar"><span class="tag">${w.length} registros de ${esc(machine(mid).name)}</span><span class="${delta>=0?'positive':'negative'}">${delta>0?'+':''}${delta} kg de evolución en este ejercicio</span><span class="muted">${sessionCount} sesiones completas en el historial</span></div>${sessionHistoryHTML(allUserWorkouts,false)}`;
+}
+function openProfile(id){populateFilters();document.getElementById('progressUser').value=id;navigate('progress')}
+function openUserModal(id){editingUser=id||null;let u=id?user(id):{name:'',age:'',weight:'',height:'',joined:todayISO()};document.getElementById('modalTitle').textContent=id?'Editar usuario':'Añadir usuario';document.getElementById('modalBody').innerHTML=`<form id="userForm"><div class="form-grid"><div class="form-group full"><label>Nombre completo</label><input class="field" name="name" required value="${esc(u.name)}" placeholder="Ej. Ana García"></div><div class="form-group"><label>Edad (años)</label><input class="field" name="age" type="number" min="14" max="100" required value="${u.age}"></div><div class="form-group"><label>Sexo (opcional)</label><select class="field" name="sex"><option value="">Prefiero no indicarlo</option><option value="Mujer" ${u.sex==='Mujer'?'selected':''}>Mujer</option><option value="Hombre" ${u.sex==='Hombre'?'selected':''}>Hombre</option><option value="Otro" ${u.sex==='Otro'?'selected':''}>Otro</option></select></div><div class="form-group"><label>Peso corporal (kg)</label><input class="field" name="weight" type="number" min="1" max="400" step=".1" required value="${u.weight}"></div><div class="form-group"><label>Altura (cm)</label><input class="field" name="height" type="number" min="80" max="250" required value="${u.height}"></div><div class="form-group full"><label>Correo electrónico</label><input class="field" name="email" type="email" maxlength="120" value="${esc(u.email||'')}" placeholder="nombre@correo.com"></div><div class="form-group"><label>Fecha de inscripción</label><input class="field" name="joined" type="date" required value="${u.joined}"></div></div><div class="form-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancelar</button><button class="btn">Guardar usuario</button></div></form>`;document.getElementById('userForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.age=+d.age;d.weight=+d.weight;d.height=+d.height;if(id){let old=user(id);old.weights=old.weights||[];if(old.weight!==d.weight)old.weights.push({date:todayISO(),weight:d.weight});Object.assign(old,d)}else state.users.push({id:uid(),...d,weights:[{date:d.joined,weight:d.weight}]});save();closeModal();renderAll();toast(id?'Usuario actualizado':'Usuario añadido')};showModal()}
+function deleteUser(id){let u=user(id);if(!u||!confirm(`¿Eliminar a ${u.name} y todos sus entrenamientos? Esta acción no se puede deshacer.`))return;state.users=state.users.filter(x=>x.id!==id);state.workouts=state.workouts.filter(x=>x.userId!==id);save();renderAll();toast('Usuario eliminado')}
+function openWorkoutModal(id=null,preUser='',preMachine='',planData=null){editingWorkout=id;let w=id?state.workouts.find(x=>x.id===id):{userId:preUser||state.users[0]?.id,machineId:preMachine||machines[0].id,date:todayISO(),load:planData?.actualDefault??'',sets:planData?.sets||3,reps:planData?.reps||10};if(!state.users.length){toast('Primero debes añadir un usuario');navigate('users');return}document.getElementById('modalTitle').textContent=id?'Editar entrenamiento':'Registrar entrenamiento';document.getElementById('modalBody').innerHTML=`<form id="workoutForm">${planData?`<div class="tag" style="display:block;margin-bottom:14px;padding:10px">${esc(planData.target)}</div>`:''}<div class="form-grid"><div class="form-group full"><label>Usuario</label><select class="field" name="userId" required>${state.users.map(u=>`<option value="${u.id}" ${w.userId===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div><div class="form-group full"><label>Ejercicio</label><select class="field" name="machineId" required>${allExercises().map(m=>`<option value="${m.id}" ${w.machineId===m.id?'selected':''}>${m.group} · ${esc(m.name)} (${m.equipment||'Máquina'})</option>`).join('')}</select></div><div class="form-group"><label>Peso REAL utilizado (kg)</label><input class="field" name="load" type="number" min="0" max="2000" step=".5" required value="${w.load}"></div><div class="form-group"><label>Fecha</label><input class="field" name="date" type="date" required value="${w.date}"></div><div class="form-group"><label>Número de series</label><input class="field" name="sets" type="number" min="1" max="30" required value="${w.sets}"></div><div class="form-group"><label>Repeticiones por serie</label><input class="field" name="reps" type="number" min="1" max="200" required value="${w.reps}"></div></div><div class="form-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancelar</button><button class="btn">Guardar entrenamiento</button></div></form>`;document.getElementById('workoutForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.load=+d.load;d.sets=+d.sets;d.reps=+d.reps;if(id)Object.assign(state.workouts.find(x=>x.id===id),d);else state.workouts.push({id:uid(),...d,...(planData?{planExerciseId:planData.planExerciseId,planDay:planData.planDay,plannedLoad:planData.plannedLoad}: {})});save();closeModal();renderAll();toast(id?'Entrenamiento actualizado':'Entrenamiento guardado')};showModal()}
+function openCustomExerciseModal(){
+ document.getElementById('modalTitle').textContent='Añadir ejercicio personalizado';
+ document.getElementById('modalBody').innerHTML=`<form id="customExerciseForm"><div class="form-grid">
+ <div class="form-group full"><label>Nombre del ejercicio</label><input class="field" name="name" required maxlength="80" placeholder="Ej. Press unilateral en polea"></div>
+ <div class="form-group"><label>Grupo muscular</label><select class="field" name="group" required>${['Pecho','Espalda','Hombros','Bíceps','Tríceps','Cuádriceps','Isquiotibiales y glúteos','Gemelos','Core y abdominales','Cuerpo completo','Otros'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div class="form-group"><label>Equipamiento</label><select class="field" name="equipment" required>${['Máquina','Polea','Barra','Mancuerna','Peso corporal'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+ <div class="form-group full"><label>Descripción (opcional)</label><input class="field" name="desc" maxlength="160" placeholder="Descripción breve"></div>
+ </div><div class="form-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancelar</button><button class="btn">Guardar en biblioteca</button></div></form>`;
+ document.getElementById('customExerciseForm').onsubmit=e=>{
+  e.preventDefault();let d=Object.fromEntries(new FormData(e.target));
+  const id='custom-'+uid();
+  state.customExercises=state.customExercises||[];
+  state.customExercises.push({id,name:d.name.trim(),group:d.group,equipment:d.equipment,desc:d.desc.trim()||'Ejercicio añadido por un usuario',icon:'✚',custom:true});
+  save();closeModal();renderAll();toast('Ejercicio añadido a la biblioteca compartida');
+ };
+ showModal();
+}
+function deleteWorkout(id){if(!confirm('¿Eliminar este registro de entrenamiento?'))return;state.workouts=state.workouts.filter(w=>w.id!==id);save();renderAll();toast('Registro eliminado')}
+function quickMachine(mid){openWorkoutModal(null,'',mid)}
+function showMachineHistory(mid){navigate('workouts');document.getElementById('workoutSearch').value=machine(mid).name;renderWorkouts()}
+
+function showModal(){document.getElementById('modalBackdrop').classList.add('open')}
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('open')}
+function backdropClose(e){if(e.target.id==='modalBackdrop')closeModal()}
+window.addEventListener('resize',()=>{if(document.getElementById('dashboard').classList.contains('active'))drawActivity();if(document.getElementById('progress').classList.contains('active'))renderProgress()});
+document.getElementById('registrationForm').addEventListener('submit',registerNewMember);
+document.getElementById('registrationForm').elements.joined.value=todayISO();
+document.getElementById('pageTitle').textContent='Registro de usuarios';
+ensureDemoHistory();
+ensureFiveDayPlanProfile();
+renderAll();
+document.getElementById('progressUser').value='u4-plan5';
+renderProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muévete con diabetes tipo 2 · Programa de ejercicio 50–70 años</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF7F2; --surface:#FFFFFF; --ink:#1E2A3A; --muted:#55606E; --line:#E6E0D6;
+  --teal:#1F6F6B; --teal-dark:#164F4C; --teal-soft:#E3F0EE;
+  --coral:#E07A5F; --coral-dark:#C4603F; --coral-soft:#FBEAE4;
+  --green:#2E8B57; --amber:#E0A100; --red:#C0392B;
+  --radius:18px; --shadow:0 1px 2px rgba(30,42,58,.06),0 8px 24px rgba(30,42,58,.06);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:var(--teal)}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0 0 .5em;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,5vw,3.4rem)}
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem)}
+h3{font-size:1.3rem}
+p{margin:0 0 1em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.cite{font-size:.82em;color:var(--teal);text-decoration:underline;text-decoration-color:rgba(31,111,107,.35);text-underline-offset:3px;white-space:nowrap}
+.cite:hover{text-decoration-color:var(--teal)}
+.eyebrow{display:inline-block;font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.8rem}
+.lead{font-size:1.15rem;color:var(--muted);max-width:62ch}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:10px 14px;z-index:100}
+.skip:focus{left:10px;top:10px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
+
+/* NAV */
+header.nav{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand svg{flex:none}
+.nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px;align-items:center}
+.nav ul a{display:block;padding:8px 11px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:.92rem}
+.nav ul a:hover,.nav ul a.active{background:var(--teal-soft);color:var(--teal-dark)}
+.nav .cta-mini{background:var(--coral);color:#fff!important;font-weight:700}
+.nav .cta-mini:hover{background:var(--coral-dark)!important}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:.95rem;color:var(--ink);cursor:pointer}
+@media (max-width:1020px){
+  .menu-btn{display:inline-flex;align-items:center;gap:8px}
+  .nav ul{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 16px;gap:2px}
+  .nav ul.open{display:flex}
+  .nav ul a{padding:12px 14px;font-size:1rem}
+}
+
+/* HERO */
+.hero{padding:72px 0 56px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 22px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:999px;font-weight:700;text-decoration:none;font-size:1.02rem;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-secondary{background:var(--surface);color:var(--ink);border:2px solid var(--ink)}
+.notice{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted);max-width:58ch}
+.notice svg{flex:none;margin-top:3px}
+.hero-art{position:relative}
+.stats{display:grid;gap:14px;margin-top:0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}
+.stat .num{font-family:var(--serif);font-size:2.3rem;font-weight:700;color:var(--teal);grid-row:span 2;line-height:1}
+.stat .lbl{font-weight:700}
+.stat .src{font-size:.9rem;color:var(--muted)}
+.stat:nth-child(2) .num{color:var(--coral-dark)}
+.stat:nth-child(3) .num{color:var(--ink)}
+.stats-cap{font-size:.85rem;color:var(--muted);margin-top:4px}
+@media (max-width:880px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero{padding:44px 0 36px}}
+
+/* SECTIONS */
+section.block{padding:76px 0;border-top:1px solid var(--line)}
+section.block.alt{background:#F3EEE6}
+.sec-head{max-width:760px;margin-bottom:36px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:880px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.card h3{margin-bottom:.35em}
+.card p:last-child{margin-bottom:0}
+.icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);margin-bottom:14px}
+.icon.coral{background:var(--coral-soft);color:var(--coral-dark)}
+.big-fact{font-family:var(--serif);font-size:1.9rem;color:var(--teal);font-weight:700;line-height:1.1;margin-bottom:6px}
+
+/* KEY IDEA */
+.key{background:var(--teal);color:#fff;border-radius:var(--radius);padding:26px 28px;display:flex;gap:18px;align-items:center;margin-top:26px}
+.key p{margin:0;font-size:1.12rem}
+.key strong{font-family:var(--serif);font-size:1.25rem}
+.key .cite{color:#CFE7E3;text-decoration-color:rgba(255,255,255,.4)}
+.key svg{flex:none}
+
+/* TIMELINE */
+.timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
+.timeline::before{content:"";position:absolute;left:4%;right:4%;top:27px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--coral),var(--teal) 45%,var(--teal-soft))}
+.tl-step{position:relative;text-align:left}
+.tl-dot{width:58px;height:58px;border-radius:50%;background:var(--surface);border:4px solid var(--teal);display:grid;place-items:center;font-weight:700;color:var(--teal);position:relative;z-index:1;font-size:.85rem}
+.tl-step:first-child .tl-dot{border-color:var(--coral);color:var(--coral-dark)}
+.tl-when{font-weight:700;margin:14px 0 4px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tl-step h3{font-size:1.12rem}
+.tl-step p{font-size:.98rem}
+@media (max-width:880px){
+  .timeline{grid-template-columns:1fr;gap:6px}
+  .timeline::before{left:27px;right:auto;top:10px;bottom:10px;width:4px;height:auto;background:linear-gradient(180deg,var(--coral),var(--teal) 45%,var(--teal-soft))}
+  .tl-step{display:grid;grid-template-columns:58px 1fr;gap:0 18px;padding-bottom:14px}
+  .tl-step .tl-dot{grid-row:span 3}
+  .tl-when{margin-top:4px}
+}
+
+/* PRO PANEL */
+details.pro{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow)}
+details.pro summary{cursor:pointer;list-style:none;padding:20px 24px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.05rem}
+details.pro summary::-webkit-details-marker{display:none}
+details.pro summary .tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:#fff;padding:4px 9px;border-radius:999px}
+details.pro summary .chev{margin-left:auto;transition:transform .2s}
+details.pro[open] summary .chev{transform:rotate(180deg)}
+.pro-body{padding:0 24px 24px;font-size:.96rem}
+.pro-body h4{font-family:var(--serif);font-size:1.1rem;margin:22px 0 10px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F3EEE6;font-weight:700}
+tr:last-child td{border-bottom:none}
+td.n{font-weight:700;white-space:nowrap;color:var(--teal-dark)}
+.caveat{background:#FFF7E0;border:1px solid #F0DCA0;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:.92rem}
+
+/* FITT TABS */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab:hover:not([aria-selected="true"]){border-color:var(--teal)}
+.panel[hidden]{display:none}
+.panel-intro{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.panel-intro p{max-width:66ch;margin:0}
+.pill{display:inline-block;background:var(--teal-soft);color:var(--teal-dark);font-weight:700;padding:6px 12px;border-radius:999px;font-size:.88rem}
+.fitt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:880px){.fitt{grid-template-columns:1fr}}
+.f-item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.f-letter{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.f-letter b{width:34px;height:34px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:1.1rem}
+.f-letter span{font-weight:700;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.f-plain{font-size:1.04rem;font-weight:700;margin-bottom:6px}
+.f-tech{font-size:.9rem;color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.older{margin-top:16px;background:var(--coral-soft);border:1px solid #F2CDBE;border-radius:16px;padding:18px 20px}
+.older h4{margin:0 0 6px;font-family:var(--serif);font-size:1.1rem;color:var(--coral-dark)}
+.older ul{margin:0;padding-left:20px}
+
+/* SESSION */
+.session{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.s-step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px;position:relative;box-shadow:var(--shadow)}
+.s-step::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:16px;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.s-step h4{margin:8px 0 4px;font-family:var(--serif);font-size:1.05rem}
+.s-step p{margin:0;font-size:.92rem;color:var(--muted)}
+@media (max-width:880px){.session{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.session{grid-template-columns:1fr}}
+
+/* RPE */
+.rpe{display:grid;grid-template-columns:repeat(15,1fr);border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:14px 0 10px}
+.rpe div{padding:12px 0;text-align:center;font-weight:700;font-size:.9rem;color:var(--ink)}
+.rpe-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:.92rem}
+.rpe-legend div{display:flex;gap:10px;align-items:flex-start}
+.sw{width:16px;height:16px;border-radius:5px;flex:none;margin-top:4px}
+@media (max-width:700px){.rpe div{font-size:.72rem;padding:10px 0}.rpe-legend{grid-template-columns:1fr}}
+
+/* PLACEHOLDER */
+.placeholder{border:2px dashed #CFC6B8;border-radius:var(--radius);padding:38px 26px;text-align:center;color:var(--muted);background:rgba(255,255,255,.5)}
+.placeholder b{display:block;color:var(--ink);font-family:var(--serif);font-size:1.15rem;margin-bottom:4px}
+
+/* GENERADOR */
+.gen-form{display:grid;gap:18px}
+.fs{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px 24px;margin:0;box-shadow:var(--shadow);min-width:0}
+.fs legend,.fs summary{font-family:var(--serif);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:10px;padding:0;float:left;width:100%;margin-bottom:16px}
+.fs legend small{font-family:var(--sans);font-weight:400;font-size:.85rem;color:var(--muted)}
+.fs > *:not(legend){clear:both}
+.step-n{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:var(--sans);font-size:.95rem;flex:none}
+.fs label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.95rem}
+.fs input[type=number],.fs input[type=time],.fs select{font:inherit;font-weight:400;font-size:1.05rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.fs input:focus,.fs select:focus{border-color:var(--teal);outline:none}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:780px){.row4{grid-template-columns:1fr 1fr}.row3{grid-template-columns:1fr}}
+.imc-live{margin:14px 0 0;color:var(--muted);font-size:.95rem}
+.imc-live b{color:var(--teal-dark);font-size:1.15rem}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:780px){.choices{grid-template-columns:1fr}}
+.choice{position:relative;cursor:pointer}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:flex;flex-direction:column;gap:3px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;height:100%;transition:border-color .15s,background .15s}
+.choice small{font-weight:400;color:var(--muted);font-size:.88rem}
+.choice input:checked + span{border-color:var(--teal);background:var(--teal-soft)}
+.choice input:focus-visible + span{outline:3px solid var(--coral);outline-offset:2px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+@media (max-width:780px){.checks{grid-template-columns:1fr}}
+.fs .chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:1rem;cursor:pointer;padding:6px 0}
+.chk input{width:22px;height:22px;accent-color:var(--teal);flex:none;margin-top:2px}
+.chk-extra{margin-top:12px;padding-top:14px!important;border-top:1px dashed var(--line)}
+.mini-label{font-weight:700;font-size:.95rem;margin:18px 0 8px}
+.opt summary{cursor:pointer;list-style:none;margin-bottom:0}
+.opt[open] summary{margin-bottom:12px}
+.opt summary::-webkit-details-marker{display:none}
+.hint{font-size:.92rem;color:var(--muted)}
+.form-err{background:#FDECEA;border:1px solid #F3B9B2;color:#8E2A20;border-radius:12px;padding:14px 16px;font-weight:700}
+.form-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-lg{font-size:1.1rem;padding:17px 28px;border:none;cursor:pointer;font-family:inherit}
+.btn-ghost{background:transparent;border:2px solid var(--line);color:var(--ink);cursor:pointer;font-family:inherit}
+
+.gen-out{margin-top:40px;outline:none}
+.out-head{background:var(--ink);color:#fff;border-radius:var(--radius);padding:26px 28px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.out-head h3{font-size:1.6rem;margin-bottom:6px}
+.out-head p{margin:0;color:#D6DCE4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:.88rem}
+.btn-copy{background:#fff;color:var(--ink);border:none;border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+@media (max-width:700px){.out-head{grid-template-columns:1fr}}
+.alert{border-radius:16px;padding:18px 20px;margin-top:16px;display:flex;gap:14px;align-items:flex-start}
+.alert svg{flex:none;margin-top:2px}
+.alert h4{margin:0 0 4px;font-family:var(--serif);font-size:1.08rem}
+.alert p,.alert ul{margin:0 0 6px}
+.alert ul{padding-left:20px}
+.alert.warn{background:#FFF4D6;border:1px solid #EBCB75}
+.alert.info{background:var(--teal-soft);border:1px solid #BFDCD7}
+.alert.danger{background:#FDECEA;border:1px solid #F3B9B2}
+.out-h{font-family:var(--serif);font-size:1.35rem;margin:40px 0 14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media (max-width:880px){.week{grid-template-columns:1fr}}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.day .dn{font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.day.on{border-color:var(--teal);box-shadow:var(--shadow)}
+.day.walk{border-color:#E9C46A;background:#FFFBEF}
+.tagx{display:inline-block;font-size:.8rem;font-weight:700;border-radius:8px;padding:3px 8px;width:fit-content}
+.tg-f{background:var(--coral-soft);color:var(--coral-dark)}
+.tg-a{background:var(--teal-soft);color:var(--teal-dark)}
+.tg-e{background:#EDE7F6;color:#5B3E96}
+.tg-w{background:#FFF0C2;color:#7A5B00}
+.tg-r{background:#EEF1EF;color:var(--muted)}
+.day small{color:var(--muted);font-size:.82rem;line-height:1.35}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:880px){.rec-grid{grid-template-columns:1fr}}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.rec-top{padding:16px 22px;display:flex;align-items:center;gap:12px;font-family:var(--serif);font-weight:700;font-size:1.2rem}
+.rec-top.a{background:var(--teal-soft);color:var(--teal-dark)}
+.rec-top.f{background:var(--coral-soft);color:var(--coral-dark)}
+.rec-top.e{background:#EDE7F6;color:#5B3E96}
+.rec-top.d{background:#FFF0C2;color:#7A5B00}
+.rec dl{margin:0;padding:8px 22px 18px}
+.rec dt{font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.rec dd{margin:3px 0 0}
+.rec ul.ex{margin:6px 0 0;padding-left:20px}
+.rec ul.ex li{margin-bottom:4px}
+.rec ul.ex li small{color:var(--muted)}
+details.why{margin-top:6px;font-size:.88rem}
+details.why summary{cursor:pointer;color:var(--teal);font-weight:700;list-style:none;display:inline-flex;align-items:center;gap:5px;padding:2px 0}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::before{content:"?";width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;display:inline-grid;place-items:center;font-size:.72rem}
+details.why[open] summary{margin-bottom:4px}
+details.why .wbody{background:#F6F3EE;border-left:3px solid var(--teal);padding:8px 12px;border-radius:0 8px 8px 0;color:var(--ink)}
+.phase-tbl td:first-child{font-weight:700;white-space:nowrap}
+.out-note{font-size:.9rem;color:var(--muted);margin-top:14px}
+.excluded{font-size:.88rem;color:var(--muted);margin-top:8px}
+
+
+.out-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn-copy.alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45)}
+.btn-copy:disabled{opacity:.6;cursor:wait}
+.out-msg{grid-column:1/-1;margin:0;font-size:.9rem;color:#CFE7E3;min-height:0}
+.out-msg:empty{display:none}
+.wk-tbl{min-width:760px}
+.wk-tbl small{color:var(--muted)}
+.wk-tbl .delta{color:var(--green);font-weight:700}
+.ph-row td{background:var(--teal-soft);color:var(--teal-dark);font-size:.92rem}
+@media print{
+  body.printing header.nav, body.printing .hero, body.printing section.block:not(#generador), body.printing footer,
+  body.printing #genForm, body.printing #generador .sec-head, body.printing .out-btns, body.printing .skip{display:none!important}
+  body.printing{background:#fff;font-size:11pt}
+  body.printing section.block{padding:0;border:none;background:#fff}
+  body.printing .out-head{background:#fff;color:#000;border:2px solid #1F6F6B}
+  body.printing .out-head p,body.printing .chip{color:#000}
+  body.printing details.why{display:none}
+  body.printing .rec,body.printing .day,body.printing .alert,body.printing tr{break-inside:avoid}
+  body.printing .week{grid-template-columns:repeat(7,1fr)}
+  body.printing .rec-grid{grid-template-columns:1fr 1fr}
+  body.printing .tbl-wrap{overflow:visible}
+}
+
+/* SEMÁFORO */
+.sem-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media (max-width:880px){.sem-grid{grid-template-columns:1fr}}
+.sem-form label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg label{position:relative;cursor:pointer;font-weight:700}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid var(--line);border-radius:12px;padding:12px 8px;min-height:52px}
+.seg span small{font-weight:400;font-size:.78rem;color:var(--muted)}
+.seg input:checked+span{border-color:var(--teal);background:var(--teal-soft)}
+.seg input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.sem-side{display:grid;grid-template-columns:86px 1fr;gap:18px;align-items:start}
+@media (max-width:520px){.sem-side{grid-template-columns:1fr}.lights{flex-direction:row!important;width:auto!important;justify-content:center}}
+.lights{background:var(--ink);border-radius:46px;padding:14px;display:flex;flex-direction:column;gap:12px;width:86px;box-shadow:var(--shadow)}
+.l{width:58px;height:58px;border-radius:50%;opacity:.18;transition:opacity .3s,box-shadow .3s}
+.l.r{background:var(--red)}.l.y{background:var(--amber)}.l.g{background:var(--green)}
+.l.on{opacity:1}
+.l.r.on{box-shadow:0 0 24px var(--red)}.l.y.on{box-shadow:0 0 24px var(--amber)}.l.g.on{box-shadow:0 0 24px var(--green)}
+.sem-out{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);min-height:180px}
+.sem-out.green{border:3px solid var(--green)}.sem-out.yellow{border:3px solid var(--amber)}.sem-out.red{border:3px solid var(--red)}
+.sem-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:8px}
+.green .sem-badge{background:#E3F3EA;color:#1E6B41}.yellow .sem-badge{background:#FFF3CF;color:#7A5B00}.red .sem-badge{background:#FBE3E0;color:#8E2A20}
+.sem-out h3{font-size:1.5rem;margin-bottom:8px}
+.sem-out ul{padding-left:20px;margin:8px 0 0}.sem-out li{margin-bottom:6px}
+.sem-wait{color:var(--muted)}
+.hypo-box{margin-top:44px;background:#FDF1EE;border:1px solid #F2CDBE;border-radius:var(--radius);padding:26px}
+.hypo-head{display:flex;gap:16px;align-items:flex-start;color:var(--coral-dark)}
+.hypo-head h3{color:var(--ink);margin-bottom:4px}.hypo-head p{color:var(--ink);margin:0}
+.rule{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:880px){.rule{grid-template-columns:1fr}}
+.rule li{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;border:1px solid #F2CDBE}
+@media (max-width:880px){.rule li{flex-direction:row;align-items:center}}
+.rn{min-width:46px;height:46px;border-radius:12px;background:var(--coral);color:#fff;font-weight:700;display:grid;place-items:center;font-size:1rem;flex:none}
+.src-note{font-size:.85rem;color:var(--muted);margin:14px 0 0}
+
+/* SEGURIDAD */
+.pg{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#ECE7DF;color:var(--muted);border-radius:6px;padding:2px 7px;vertical-align:middle;white-space:nowrap}
+.legend-note{font-size:.9rem;color:var(--muted)}
+.sg-h{display:flex;align-items:center;gap:12px;margin:50px 0 18px;font-size:1.4rem}
+.sg-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.sg-ic.teal{background:var(--teal-soft);color:var(--teal)}.sg-ic.red{background:#FBE3E0;color:var(--red)}.sg-ic.amber{background:#FFF3CF;color:#9A7300}
+.sg-card h4,.alarm h4,.foot h4{font-family:var(--serif);font-size:1.12rem;margin:0 0 6px}
+.sg-card p{font-size:.97rem}
+.sg-note{font-size:.88rem;color:var(--muted)}
+.warn-card{border-top:5px solid var(--coral)}
+.alarm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:1020px){.alarm-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.alarm-grid{grid-template-columns:1fr}}
+.alarm{background:var(--surface);border:1px solid #F3C9C3;border-top:5px solid var(--red);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.alarm p{font-size:.93rem;margin-bottom:.6em}
+.al-ic{width:50px;height:50px;border-radius:50%;background:#FBE3E0;color:var(--red);display:grid;place-items:center;margin-bottom:12px}
+.ci-tag{display:inline-block;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;margin-bottom:12px}
+.ci-tag.red{background:#FBE3E0;color:#8E2A20}.ci-tag.amber{background:#FFF3CF;color:#7A5B00}
+.ci-abs{border-top:6px solid var(--red)}.ci-rel{border-top:6px solid var(--amber)}
+ul.ci{list-style:none;padding:0;margin:0}
+ul.ci li{padding:10px 0 10px 30px;border-bottom:1px dashed var(--line);position:relative;font-size:.96rem}
+ul.ci li:last-child{border-bottom:none}
+.ci-abs ul.ci li::before{content:"✕";position:absolute;left:4px;top:10px;color:var(--red);font-weight:700}
+.ci-rel ul.ci li::before{content:"!";position:absolute;left:8px;top:10px;color:#B58500;font-weight:700}
+.sg-intro{max-width:70ch}
+.foot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:880px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.foot-grid{grid-template-columns:1fr}}
+.foot{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.foot p{font-size:.94rem;margin:0}
+.ft-ic{font-size:1.7rem;width:52px;height:52px;border-radius:14px;background:var(--teal-soft);display:grid;place-items:center;margin-bottom:10px}
+.bag{background:linear-gradient(180deg,#fff, #F3FAF8)}
+ul.bag-list{list-style:none;padding:0;margin:0}
+ul.bag-list li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:.94rem;border-bottom:1px dashed var(--line)}
+ul.bag-list li:last-child{border-bottom:none}
+ul.bag-list li span:first-child{font-size:1.25rem;line-height:1.2}
+.foot-disclaimer{grid-column:1/-1;margin-top:10px;padding:14px 18px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font-weight:700;display:flex;gap:10px;align-items:center}
+
+/* EVIDENCIA */
+.ev-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media (max-width:1100px){.ev-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.ev-grid{grid-template-columns:1fr}}
+.ev{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:16px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.ev h4{font-family:var(--serif);font-size:1.1rem;margin:8px 0 2px}
+.ev-type{display:inline-block;width:fit-content;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--teal-soft);color:var(--teal-dark);padding:3px 9px;border-radius:999px}
+.ev-j{font-size:.82rem;color:var(--muted);margin-bottom:8px;font-style:italic}
+.ev p:not(.ev-j){font-size:.9rem}
+.ev-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.ev-links a{font-size:.8rem;font-weight:700;text-decoration:none;border:1.5px solid var(--teal);color:var(--teal);border-radius:999px;padding:4px 10px}
+.ev-links a:hover{background:var(--teal);color:#fff}
+
+/* ===== PULIDO VISUAL ===== */
+.pic{display:inline-grid;place-items:center;color:var(--teal-dark)}
+.pic svg{width:100%;height:100%}
+.pic .fg{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.pic .eq{fill:none;stroke:var(--coral);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pic .hd{fill:currentColor}
+/* hero */
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);z-index:-1;opacity:.55}
+.hero::before{width:420px;height:420px;background:#CFE7E3;top:-120px;right:-80px}
+.hero::after{width:320px;height:320px;background:#F8D9CE;bottom:-140px;left:-100px}
+.hero{isolation:isolate}
+.hero-pics{display:flex;gap:14px;margin-bottom:16px}
+.hero-pics .pc{flex:1;aspect-ratio:1;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);display:grid;place-items:center;position:relative;overflow:hidden}
+.hero-pics .pc::before{content:"";position:absolute;inset:auto -20% -40% -20%;height:70%;background:var(--teal-soft);border-radius:50%}
+.hero-pics .pc:nth-child(2)::before{background:var(--coral-soft)}
+.hero-pics .pc:nth-child(3)::before{background:#EDE7F6}
+.hero-pics .pic{width:72%;height:72%;position:relative}
+.hero-pics small{position:absolute;bottom:10px;font-weight:700;font-size:.78rem;color:var(--ink)}
+.hero-pics .pc .pic{margin-bottom:14px}
+/* tabs con pictograma */
+.tab .pic{width:28px;height:28px}
+.tab[aria-selected="true"] .pic{color:#fff}
+.tab[aria-selected="true"] .pic .eq{stroke:#F6B9A6}
+.panel-intro{align-items:center}
+.panel-hero{display:flex;gap:18px;align-items:center}
+.panel-hero .pic{width:86px;height:86px;flex:none;background:var(--teal-soft);border-radius:22px;padding:8px}
+/* sesión */
+.s-step .pic{width:54px;height:54px;margin-top:6px}
+/* ejercicios del generador */
+.ex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.ex-card{display:flex;gap:10px;align-items:center;background:#FAF7F2;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ex-card .pic{width:46px;height:46px;flex:none;background:#fff;border-radius:10px;padding:3px;border:1px solid var(--line)}
+.ex-card b{display:block;font-size:.9rem;line-height:1.25}
+.ex-card small{color:var(--muted);font-size:.78rem}
+@media (max-width:520px){.ex-grid{grid-template-columns:1fr}}
+.rec-top .pic{width:38px;height:38px;background:#fff;border-radius:10px;padding:2px}
+.day .pic{width:34px;height:34px}
+.day-pics{display:flex;gap:4px}
+/* tarjetas: microinteracciones */
+.card,.f-item,.alarm,.foot,.ev,.rec,.s-step{transition:transform .2s ease, box-shadow .2s ease}
+.card:hover,.f-item:hover,.alarm:hover,.foot:hover,.ev:hover,.s-step:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(30,42,58,.06),0 16px 34px rgba(30,42,58,.10)}
+/* títulos de sección */
+.sec-head h2{position:relative;padding-bottom:14px}
+.sec-head h2::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--coral))}
+/* aparición al hacer scroll */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.card:hover,.f-item:hover{transform:none}}
+/* nav con sombra al hacer scroll */
+header.nav.scrolled{box-shadow:0 6px 20px rgba(30,42,58,.08)}
+/* barra de progreso */
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--coral));z-index:60;width:0}
+/* volver arriba */
+.to-top{position:fixed;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;border:none;display:grid;place-items:center;box-shadow:0 8px 22px rgba(30,42,58,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;transform:translateY(10px);z-index:40}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+/* separadores ondulados */
+.wave{display:block;width:100%;height:40px;margin-bottom:-1px}
+/* banda de cita en "qué es" */
+.quote-band{margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow)}
+.quote-band .pics{display:flex;gap:6px}
+.quote-band .pic{width:62px;height:62px;background:var(--teal-soft);border-radius:16px;padding:4px}
+.quote-band .pic:nth-child(2){background:var(--coral-soft)}
+.quote-band .pic:nth-child(3){background:#EDE7F6}
+.quote-band p{margin:0;font-family:var(--serif);font-size:1.25rem;line-height:1.35}
+@media (max-width:700px){.quote-band{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:#D6DCE4;padding:44px 0;font-size:.92rem}
+footer a{color:#fff}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr;gap:30px}
+@media (max-width:700px){footer .wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body><a href="../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#f4b860;color:#2a1d05;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.4)">&larr; Galería</a>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<button class="to-top" id="toTop" aria-label="Volver arriba"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Inicio">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1F6F6B"/><path d="M6 17h5l2.5-6 4 11 2.5-5H26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Muévete con DM2
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Menú
+    </button>
+    <ul id="menu">
+      <li><a href="#que-es">La DM2 y el ejercicio</a></li>
+      <li><a href="#fitt">Recomendaciones</a></li>
+      <li><a href="#generador">Tu programa</a></li>
+      <li><a href="#seguridad">Seguridad</a></li>
+      <li><a href="#evidencia">Evidencia</a></li>
+      <li><a class="cta-mini" href="#semaforo">¿Puedo entrenar hoy?</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="contenido">
+<!-- PORTADA -->
+<section class="hero" id="inicio">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Programa de ejercicio · 50 a 70 años</span>
+      <h1>Muévete para <em>controlar tu diabetes</em> tipo 2, con seguridad</h1>
+      <p class="lead">Un programa basado en la evidencia científica que combina ejercicio aeróbico, fuerza, equilibrio y flexibilidad, pensado para personas de 50 a 70 años con diabetes tipo 2.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="#generador">Crea tu programa
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-secondary" href="#semaforo">¿Puedo entrenar hoy?</a>
+      </div>
+      <p class="notice">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Esta web es informativa y no sustituye la valoración de tu médico o endocrino. Consulta con tu equipo sanitario antes de empezar, sobre todo si quieres hacer ejercicio intenso.
+      </p>
+    </div>
+    <div class="hero-art">
+      <div class="hero-pics" aria-hidden="true"><div class="pc"><span data-pic="walk"></span><small>Aeróbico</small></div><div class="pc"><span data-pic="press"></span><small>Fuerza</small></div><div class="pc"><span data-pic="balance"></span><small>Equilibrio</small></div></div>
+      <div class="stats" aria-label="Efecto del ejercicio sobre la HbA1c">
+        <div class="stat"><span class="num">−0,5 a −0,7&nbsp;%</span><span class="lbl">HbA1c con ejercicio aeróbico regular</span><span class="src"><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></span></div>
+        <div class="stat"><span class="num">−0,39&nbsp;%</span><span class="lbl">HbA1c con entrenamiento de fuerza</span><span class="src"><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35273011/" target="_blank" rel="noopener">(Jansson et al., 2022)</a></span></div>
+        <div class="stat"><span class="num">−0,53&nbsp;%</span><span class="lbl">HbA1c combinando aeróbico y fuerza</span><span class="src"><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a></span></div>
+      </div>
+      <p class="stats-cap">La HbA1c refleja tu glucosa media de los últimos meses. Cada décima que baja cuenta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ ES LA DM2 -->
+<section class="block alt" id="que-es">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Entender para actuar</span>
+      <h2>Qué es la diabetes tipo 2 y por qué el ejercicio ayuda</h2>
+      <p class="lead">La diabetes afecta a más de 463 millones de personas en el mundo, y la tipo 2 supone el 90–95&nbsp;% de los casos <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. En la diabetes tipo 2, la insulina funciona peor (lo que se llama <strong>resistencia a la insulina</strong>), así que la glucosa no entra bien en los músculos y se acumula en la sangre <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <h3>El problema: la glucosa no entra bien en el músculo</h3>
+        <p>Normalmente, la insulina actúa como una llave que abre las células para que entre la glucosa. Con resistencia a la insulina, esa llave funciona peor y la glucosa se queda en la sangre.</p>
+      </div>
+      <div class="card">
+        <div class="icon coral"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <h3>La solución: el músculo en movimiento tiene su propia puerta</h3>
+        <p>Cuando te mueves, tus músculos captan glucosa <strong>sin necesitar insulina</strong> <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Por eso el ejercicio baja la glucosa incluso cuando la insulina no funciona bien.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:48px 0 18px">Qué pasa en tu cuerpo cuando haces ejercicio</h3>
+    <div class="timeline" role="list">
+      <div class="tl-step" role="listitem">
+        <div class="tl-dot">×5</div>
+        <div class="tl-when">Durante el ejercicio</div>
+        <h3>Captación de glucosa hasta 5 veces mayor</h3>
+        <p>El músculo activo capta glucosa hasta 5 veces más, sin depender de la insulina <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="tl-step" role="listitem">
+        <div class="tl-dot">2 h</div>
+        <div class="tl-when">Justo después</div>
+        <h3>El efecto continúa</h3>
+        <p>Durante unas 2 horas, el músculo sigue captando glucosa sin necesitar insulina <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="tl-step" role="listitem">
+        <div class="tl-dot">48 h</div>
+        <div class="tl-when">Días siguientes</div>
+        <h3>Tu insulina funciona mejor</h3>
+        <p>Tras un ejercicio prolongado, la captación de glucosa ayudada por la insulina sigue aumentada hasta 48 horas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="tl-step" role="listitem">
+        <div class="tl-dot">72 h</div>
+        <div class="tl-when">Hasta 3 días</div>
+        <h3>El beneficio se apaga</h3>
+        <p>La mejora de la sensibilidad a la insulina dura entre 2 y 72 horas, según la duración y la intensidad del ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+      </div>
+    </div>
+
+    <div class="key">
+      <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <p><strong>La regla de oro:</strong> muévete a diario o, como mínimo, no dejes pasar más de 2 días seguidos sin hacer ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+    </div>
+
+    <h3 style="margin:52px 0 18px">Lo que el ejercicio hace por ti</h3>
+    <div class="grid-3">
+      <div class="card">
+        <div class="big-fact">−0,5 a −0,7&nbsp;%</div>
+        <h3>Mejor control de la glucosa</h3>
+        <p>El ejercicio aeróbico regular baja la HbA1c y reduce el tiempo que pasas con la glucosa alta cada día <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+      </div>
+      <div class="card">
+        <div class="big-fact">Corazón</div>
+        <h3>Menos riesgo cardiovascular</h3>
+        <p>Hacer bastante ejercicio aeróbico se asocia con un riesgo de mortalidad cardiovascular y total mucho menor en la diabetes tipo 2 <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>. El entrenamiento también mejora la presión arterial y el colesterol <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a>.</p>
+      </div>
+      <div class="card">
+        <div class="big-fact">~500 kcal</div>
+        <h3>Menos grasa abdominal</h3>
+        <p>Para reducir la grasa visceral hace falta un volumen moderadamente alto: unas 500 kcal por sesión, 4–5 días por semana <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+      </div>
+      <div class="card">
+        <div class="big-fact">+50&nbsp;%</div>
+        <h3>Más fuerza</h3>
+        <p>La diabetes acelera la pérdida de fuerza y de capacidad funcional. El entrenamiento de fuerza puede aumentar tu fuerza alrededor de un 50&nbsp;% <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="card">
+        <div class="big-fact">−28 a −29&nbsp;%</div>
+        <h3>Menos caídas</h3>
+        <p>El ejercicio en grupo que combina fuerza y equilibrio, o el taichí, puede reducir las caídas casi un 30&nbsp;% <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="card">
+        <div class="big-fact">−71&nbsp;%</div>
+        <h3>Prevención en tu familia</h3>
+        <p>En mayores de 60 años con riesgo de diabetes, la dieta y el ejercicio redujeron un 71&nbsp;% la aparición de diabetes tipo 2 <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</p>
+      </div>
+    </div>
+
+    <div class="quote-band reveal"><div class="pics"><span data-pic="walk"></span><span data-pic="press"></span><span data-pic="balance"></span></div><p>Lo que más baja la HbA1c es <b>combinar</b> aeróbico y fuerza, a ser posible con supervisión <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a>.</p></div>
+
+    <details class="pro">
+      <summary><span class="tag">Profesionales</span> Evidencia cuantitativa y comparación entre modalidades
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="pro-body">
+        <h4>Efecto sobre la HbA1c</h4>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Intervención</th><th>Efecto</th><th>Diseño / muestra</th><th>Fuente</th></tr></thead>
+          <tbody>
+            <tr><td>Aeróbico regular</td><td class="n">−0,5 a −0,7 %</td><td>Consenso ACSM</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></td></tr>
+            <tr><td>Fuerza frente a control</td><td class="n">−0,39 % (IC 95 %: −0,60 a −0,18)</td><td>MA, 20 ECA, n = 1.172; I² = 69 %</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35273011/" target="_blank" rel="noopener">(Jansson et al., 2022)</a></td></tr>
+            <tr><td>Fuerza en DM2</td><td class="n">−0,57 %</td><td>Posicionamiento ADA</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></td></tr>
+            <tr><td>Combinado frente a no ejercicio</td><td class="n">−0,53 %</td><td>Metaanálisis en red, 37 ECA, n = 2.208; edad media 55–72 años</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a></td></tr>
+            <tr><td>Aeróbico supervisado / fuerza supervisada</td><td class="n">−0,30 % cada una</td><td>Metaanálisis en red</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a></td></tr>
+            <tr><td>Aeróbico supervisado frente a no supervisado</td><td class="n">−0,60 % adicional</td><td>Metaanálisis en red</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a></td></tr>
+          </tbody>
+        </table></div>
+
+        <h4>¿Qué modalidad es mejor?</h4>
+        <ul>
+          <li><strong>Combinado.</strong> Es el primero de la clasificación para HbA1c (P-score 0,99), peso y triglicéridos <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a>. El ACSM avisa de que los grupos combinados solían hacer más volumen total <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. La ADA recomienda combinar aeróbico y fuerza (grado C) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><strong>Fuerza frente a aeróbico.</strong> Sin diferencias significativas en la HbA1c (13 ECA, n = 640; p = 0,42) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35273011/" target="_blank" rel="noopener">(Jansson et al., 2022)</a>. La ADA cita un metaanálisis en el que el aeróbico bajaba la HbA1c 0,18 % más <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><strong>Intensidad de la fuerza.</strong> La alta intensidad mejora más la glucemia y la insulinemia que la baja o moderada <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Cuanto más aumenta la fuerza, más baja la HbA1c (β = −0,99; p = 0,047) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35273011/" target="_blank" rel="noopener">(Jansson et al., 2022)</a>.</li>
+          <li><strong>Supervisión.</strong> El ejercicio supervisado es superior al no supervisado (grado B) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><strong>Dosis-respuesta.</strong> Con unas 400 kcal/semana ya mejora la acción de la insulina, y el beneficio sigue aumentando hasta unas 2.500 kcal/semana <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><strong>Variabilidad individual.</strong> En el estudio HERITAGE, alrededor del 42 % de los participantes no mejoró con un programa estándar de 20 semanas, así que hay que monitorizar a cada persona <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</li>
+        </ul>
+
+        <h4>Riesgo cardiometabólico</h4>
+        <ul>
+          <li>Presión sistólica: entre −3,9 y −5,2 mmHg con fuerza supervisada. Colesterol total: −20 a −22 mg/dL con aeróbico o fuerza supervisados. Triglicéridos: −37,2 mg/dL con el combinado <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">(Pan et al., 2018)</a>.</li>
+          <li>Para mejorar la HbA1c, los lípidos y la presión arterial parece necesaria una pérdida de peso de más del 5 % <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Perder alrededor del 5 % del peso puede reducir la grasa visceral un 25 % o más <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</li>
+        </ul>
+        <div class="caveat"><strong>Limitaciones:</strong> el metaanálisis de Pan et al. (2018) tiene incoherencias internas (algunos intervalos de confianza y la cifra de presión sistólica difieren entre el resumen y los resultados), así que conviene apoyarse en sus conclusiones cualitativas. En Jansson et al. (2022) ningún ECA tenía riesgo de sesgo bajo y la heterogeneidad es alta.</div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- FITT -->
+<section class="block" id="fitt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Qué hacer, cuánto y cómo</span>
+      <h2>Recomendaciones FITT</h2>
+      <p class="lead">FITT-VP son las siglas de <strong>F</strong>recuencia, <strong>I</strong>ntensidad, <strong>T</strong>iempo, <strong>T</strong>ipo, <strong>V</strong>olumen y <strong>P</strong>rogresión. Lo ideal es combinar los cuatro tipos de ejercicio a lo largo de la semana <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tipos de ejercicio">
+      <button class="tab" role="tab" id="t-aer" aria-controls="p-aer" aria-selected="true"><span data-pic="walk"></span>Aeróbico</button>
+      <button class="tab" role="tab" id="t-fue" aria-controls="p-fue" aria-selected="false" tabindex="-1"><span data-pic="press"></span>Fuerza</button>
+      <button class="tab" role="tab" id="t-fle" aria-controls="p-fle" aria-selected="false" tabindex="-1"><span data-pic="stretch"></span>Flexibilidad</button>
+      <button class="tab" role="tab" id="t-equ" aria-controls="p-equ" aria-selected="false" tabindex="-1"><span data-pic="balance"></span>Equilibrio</button>
+    </div>
+
+    <!-- AERÓBICO -->
+    <div class="panel" role="tabpanel" id="p-aer" aria-labelledby="t-aer">
+      <div class="panel-intro"><div class="panel-hero"><span data-pic="bike"></span><p>Actividades rítmicas y continuas que mueven grandes grupos musculares. Mejoran la glucosa, el corazón y la capacidad para cansarte menos.</p></div><span class="pill">150–300 min por semana</span></div>
+      <div class="fitt">
+        <div class="f-item"><div class="f-letter"><b>F</b><span>Frecuencia</span></div><div class="f-plain">De 3 a 7 días por semana, sin pasar más de 2 días seguidos sin ejercicio</div><div class="f-tech">3–7 d/sem; máximo 2 días consecutivos sin ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>I</b><span>Intensidad</span></div><div class="f-plain">Moderada o vigorosa. Para saber en cuál estás, usa la escala de esfuerzo que tienes más abajo</div><div class="f-tech">Moderada: 40–59 % VO2R/FCR, RPE 11–12. Vigorosa: 60–89 % VO2R/FCR, RPE 14–17 <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tiempo</span></div><div class="f-plain">Si empiezas desde cero, 5–10 minutos, y ve subiendo poco a poco. Puedes repartirlo en varios ratos al día</div><div class="f-tech">Inicio 5–10 min → 15–30 min; 20–60 min/sesión; se admiten bloques fraccionados <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tipo</span></div><div class="f-plain">Caminar a paso ligero, bicicleta, nadar, aquagym, remo o bailar</div><div class="f-tech">Continuo o por intervalos <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>V</b><span>Volumen</span></div><div class="f-plain">Entre 150 y 300 minutos a la semana a ritmo moderado, o entre 75 y 150 si es vigoroso</div><div class="f-tech">150–300 min/sem moderado, 75–150 min/sem vigoroso o combinación equivalente <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>P</b><span>Progresión</span></div><div class="f-plain">Sube poco a poco: primero el tiempo y después la intensidad. Para cansarte más sin aumentar el impacto, prueba cuestas, mueve los brazos o entrena en el agua</div><div class="f-tech">Aumento gradual según forma física, edad, peso y salud <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>; progresión sin impacto <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+      </div>
+      <div class="older">
+        <h4>Para ir un paso más allá: intervalos (HIIT)</h4>
+        <ul>
+          <li>El HIIT cuenta como ejercicio aeróbico vigoroso <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Unos 20 minutos de esfuerzos cortos casi máximos mejoran la acción de la insulina durante 24 horas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li>Propuesta para mayores: intervalos de 1–4 minutos al 85–95 % de la FC pico, por ejemplo 4 × 4 min, 3 días por semana <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>. <strong>Pide antes una valoración médica</strong>: la prueba de esfuerzo puede estar indicada en mayores de 40 años antes de hacer ejercicio vigoroso <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- FUERZA -->
+    <div class="panel" role="tabpanel" id="p-fue" aria-labelledby="t-fue" hidden>
+      <div class="panel-intro"><div class="panel-hero"><span data-pic="sit"></span><p>Ejercicios contra una resistencia (pesas, máquinas, gomas o tu propio peso). Bajan la HbA1c tanto como el aeróbico y te ayudan a mantener la autonomía.</p></div><span class="pill">2–3 días no seguidos</span></div>
+      <div class="fitt">
+        <div class="f-item"><div class="f-letter"><b>F</b><span>Frecuencia</span></div><div class="f-plain">2 o 3 días por semana, dejando al menos un día de descanso entre sesiones</div><div class="f-tech">2–3 d/sem no consecutivos <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>; mínimo 2, preferible 3 <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>I</b><span>Intensidad</span></div><div class="f-plain">Empieza con un peso ligero y ve subiendo hasta que las últimas repeticiones te cuesten de verdad</div><div class="f-tech">Moderada 50–69 % 1RM; vigorosa 70–85 % 1RM <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. En mayores: inicio 30–40 % 1RM → 70–80 % 1RM (Borg 15–18) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tiempo</span></div><div class="f-plain">Descansa de 1 a 3 minutos entre series</div><div class="f-tech">Recuperación de 1–3 min entre series <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tipo</span></div><div class="f-plain">De 8 a 10 ejercicios para piernas, espalda, pecho, brazos y tronco. Incluye levantarte de la silla y subir escalones</div><div class="f-tech">Máquinas, peso libre, bandas o autocargas; 8–10 ejercicios de grandes grupos musculares <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>; ejercicios funcionales <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>V</b><span>Volumen</span></div><div class="f-plain">De 1 a 3 series de 10–15 repeticiones por ejercicio</div><div class="f-tech">1–3 series × 10–15 repeticiones <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>; en mayores, progresar a 2–3 series × 8–12 <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>P</b><span>Progresión</span></div><div class="f-plain">Cuando hagas con facilidad más repeticiones de las previstas, sube el peso. Después añade series y, por último, más días</div><div class="f-tech">Superar las repeticiones objetivo → subir la carga (bajando a 8–10 repeticiones) → series → frecuencia <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></div></div>
+      </div>
+      <div class="older">
+        <h4>Por qué merece la pena ganar fuerza</h4>
+        <ul>
+          <li>Cuanto más fuerza ganas, más baja tu HbA1c <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35273011/" target="_blank" rel="noopener">(Jansson et al., 2022)</a>. La fuerza de alta intensidad mejora la glucosa más que la de intensidad baja o moderada <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li><strong>Potencia:</strong> sube el peso rápido y bájalo despacio, con cargas del 40–60 % de 1RM y sin llegar al fallo. Ayuda a mantener la agilidad. Antes de empezar, hay que descartar lesiones de hombro o de menisco <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</li>
+          <li>No aguantes la respiración al hacer fuerza (maniobra de Valsalva), sobre todo si tienes hipertensión <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- FLEXIBILIDAD -->
+    <div class="panel" role="tabpanel" id="p-fle" aria-labelledby="t-fle" hidden>
+      <div class="panel-intro"><div class="panel-hero"><span data-pic="stretch"></span><p>Estiramientos para conservar la movilidad de las articulaciones. Son especialmente importantes en personas mayores con diabetes <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div><span class="pill">2–3 días por semana</span></div>
+      <div class="fitt">
+        <div class="f-item"><div class="f-letter"><b>F</b><span>Frecuencia</span></div><div class="f-plain">Al menos 2 o 3 días por semana</div><div class="f-tech">≥ 2–3 d/sem <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>I</b><span>Intensidad</span></div><div class="f-plain">Hasta notar tensión o una ligera molestia, nunca dolor</div><div class="f-tech">Hasta tensión o ligera molestia <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tiempo</span></div><div class="f-plain">Mantén cada estiramiento entre 10 y 30 segundos</div><div class="f-tech">10–30 s por estiramiento <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tipo</span></div><div class="f-plain">Estiramientos suaves mantenidos o en movimiento, yoga o taichí</div><div class="f-tech">Estático, dinámico, FNP; yoga, taichí <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>V</b><span>Volumen</span></div><div class="f-plain">Repite cada estiramiento de 2 a 4 veces</div><div class="f-tech">2–4 repeticiones por ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>P</b><span>Progresión</span></div><div class="f-plain">Amplía el recorrido poco a poco y solo si no duele</div><div class="f-tech">Según tolerancia; ampliar el rango solo si no hay dolor <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+      </div>
+      <div class="older">
+        <h4>¿Cuándo estirar?</h4>
+        <ul><li>Mejor al final de la sesión, en la vuelta a la calma. Estirar antes de entrenar no previene lesiones y puede restar rendimiento. Para calentar, haz la misma actividad que vas a practicar pero más suave <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</li></ul>
+      </div>
+    </div>
+
+    <!-- EQUILIBRIO -->
+    <div class="panel" role="tabpanel" id="p-equ" aria-labelledby="t-equ" hidden>
+      <div class="panel-intro"><div class="panel-hero"><span data-pic="balance"></span><p>Ejercicios para mantenerte estable y prevenir caídas. Se recomiendan a partir de los 50 años, sobre todo si tienes neuropatía periférica <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div><span class="pill">2–3 días por semana</span></div>
+      <div class="fitt">
+        <div class="f-item"><div class="f-letter"><b>F</b><span>Frecuencia</span></div><div class="f-plain">Al menos 2 o 3 días por semana, o a diario si quieres</div><div class="f-tech">≥ 2–3 d/sem <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>; 1–7 d/sem <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>I</b><span>Intensidad</span></div><div class="f-plain">Que suponga un reto, pero siempre con un apoyo cerca para no caerte</div><div class="f-tech">Ligera a moderada <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>; minimizar el riesgo de caída <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tiempo</span></div><div class="f-plain">No hay un tiempo fijo: cualquier práctica suma</div><div class="f-tech">Sin duración establecida <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>T</b><span>Tipo</span></div><div class="f-plain">Mantenerte sobre una pierna, caminar en línea, fortalecer piernas y tronco, yoga o taichí</div><div class="f-tech">Apoyo monopodal, material de equilibrio, fuerza de tren inferior y core, taichí <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>V</b><span>Volumen</span></div><div class="f-plain">De 4 a 10 posturas distintas, quietas y en movimiento, 1 o 2 veces cada una</div><div class="f-tech">1–2 series de 4–10 posturas estáticas y dinámicas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+        <div class="f-item"><div class="f-letter"><b>P</b><span>Progresión</span></div><div class="f-plain">Junta los pies, cierra los ojos, ponte sobre una superficie blanda o haz otra tarea a la vez (por ejemplo, contar hacia atrás)</div><div class="f-tech">Reducir la base de apoyo, desplazar el centro de masas, reducir la información sensorial, doble tarea <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></div></div>
+      </div>
+      <div class="older">
+        <h4>Equilibrio y caídas</h4>
+        <ul>
+          <li>Combinar fuerza y equilibrio es lo que mejor previene las caídas. El ejercicio aeróbico por sí solo no las previene <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</li>
+          <li>El entrenamiento del equilibrio reduce el riesgo de caídas incluso si tienes neuropatía periférica <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SESIÓN -->
+    <h3 style="margin:56px 0 22px">Cómo organizar una sesión</h3>
+    <div class="session">
+      <div class="s-step"><span data-pic="walk"></span><h4>Calentamiento</h4><p>La actividad que vas a hacer, pero más suave <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></p></div>
+      <div class="s-step"><span data-pic="press"></span><h4>Fuerza y potencia</h4><p>Primero, cuando estás más fresco <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>. Hacerla antes que el aeróbico también produce menos hipoglucemias <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></p></div>
+      <div class="s-step"><span data-pic="balance"></span><h4>Equilibrio</h4><p>Después de la fuerza <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></p></div>
+      <div class="s-step"><span data-pic="bike"></span><h4>Aeróbico</h4><p>Al final del bloque principal <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></p></div>
+      <div class="s-step"><span data-pic="stretch"></span><h4>Estiramientos</h4><p>En la vuelta a la calma <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></p></div>
+    </div>
+
+    <!-- SEDENTARISMO Y COMIDAS -->
+    <div class="grid-2" style="margin-top:44px">
+      <div class="card">
+        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>Rompe el tiempo sentado cada 30 minutos</h3>
+        <p>Además de entrenar, reduce el tiempo que pasas sentado y levántate a moverte un poco cada 30 minutos <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>. Basta con 3 minutos de caminata suave y algún ejercicio sencillo, como levantarte de la silla <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+        <p style="font-size:.92rem;color:var(--muted)">Estas pausas se suman al ejercicio, no lo sustituyen <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="card">
+        <div class="icon coral"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M17 3c-2 2-2 6 0 8v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Muévete después de comer</h3>
+        <p>El ejercicio después de las comidas baja la glucosa, sea cual sea su tipo o intensidad. Las sesiones de 45 minutos o más dan el beneficio más constante <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+        <p>Un <strong>paseo de 15 minutos después de cada comida</strong> ya ayuda a controlar la glucosa <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+    </div>
+
+    <!-- RPE -->
+    <div class="card" style="margin-top:22px">
+      <h3>¿Cómo sé si voy a la intensidad correcta? Escala de esfuerzo percibido (RPE, 6–20)</h3>
+      <p>Puntúa del 6 al 20 lo duro que te resulta el ejercicio. Es útil si tomas betabloqueantes o no conoces tu frecuencia cardiaca máxima, porque en esos casos el pulso no es fiable <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+      <div class="rpe" aria-hidden="true" id="rpe"></div>
+      <div class="rpe-legend">
+        <div><span class="sw" style="background:#BFE3DC"></span><span><strong>10–12 · Precaución:</strong> intensidad recomendada si tienes retinopatía o hipertensión y no te han medido la FC máxima <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></span></div>
+        <div><span class="sw" style="background:#6FB8AE"></span><span><strong>11–12 · Moderado:</strong> intensidad moderada <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></span></div>
+        <div><span class="sw" style="background:#E07A5F"></span><span><strong>14–17 · Vigoroso:</strong> intensidad vigorosa <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIONES PENDIENTES -->
+<section class="block alt" id="generador">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Herramienta</span>
+      <h2>Generador de programa personalizado</h2>
+      <p class="lead">Rellena tus datos y obtendrás un programa que siempre combina aeróbico y fuerza, adaptado a tu nivel, tu tratamiento y tus complicaciones. Junto a cada recomendación verás un «¿Por qué?» con la evidencia que la respalda.</p>
+    </div>
+
+    <form id="genForm" class="gen-form" novalidate>
+      <fieldset class="fs">
+        <legend><span class="step-n">1</span> Sobre ti</legend>
+        <div class="row4">
+          <label>Edad (años)<input type="number" id="edad" min="40" max="90" inputmode="numeric" required placeholder="p. ej. 62"></label>
+          <label>Sexo<select id="sexo"><option value="Mujer">Mujer</option><option value="Hombre">Hombre</option><option value="No indicado">Prefiero no decirlo</option></select></label>
+          <label>Peso (kg)<input type="number" id="peso" min="35" max="250" step="0.1" inputmode="decimal" required placeholder="p. ej. 82"></label>
+          <label>Talla (cm)<input type="number" id="talla" min="130" max="220" inputmode="numeric" required placeholder="p. ej. 168"></label>
+        </div>
+        <p class="imc-live" id="imcLive" aria-live="polite">Tu IMC aparecerá aquí cuando introduzcas el peso y la talla.</p>
+      </fieldset>
+
+      <fieldset class="fs">
+        <legend><span class="step-n">2</span> Tu actividad física actual</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="nivel" value="sedentario" required><span><b>Sedentario</b><small>Casi no hago ejercicio y paso mucho tiempo sentado</small></span></label>
+          <label class="choice"><input type="radio" name="nivel" value="algo"><span><b>Algo activo</b><small>Camino o hago algo de ejercicio de vez en cuando</small></span></label>
+          <label class="choice"><input type="radio" name="nivel" value="activo"><span><b>Activo</b><small>Hago ejercicio de forma regular varios días por semana</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fs">
+        <legend><span class="step-n">3</span> Tratamiento para la diabetes <small>(marca todos los que uses)</small></legend>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" name="trat" value="dieta"> Solo dieta</label>
+          <label class="chk"><input type="checkbox" name="trat" value="metformina"> Metformina</label>
+          <label class="chk"><input type="checkbox" name="trat" value="sulfonilureas"> Sulfonilureas (p. ej. glimepirida, gliclazida)</label>
+          <label class="chk"><input type="checkbox" name="trat" value="insulina"> Insulina</label>
+          <label class="chk"><input type="checkbox" name="trat" value="otros"> Otros</label>
+        </div>
+        <label class="chk chk-extra"><input type="checkbox" id="betabloq"> Además tomo <b>betabloqueantes</b> (p. ej. bisoprolol, atenolol), para la tensión o el corazón</label>
+      </fieldset>
+
+      <fieldset class="fs">
+        <legend><span class="step-n">4</span> Complicaciones o problemas asociados</legend>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" name="comp" value="ninguna"> Ninguna</label>
+          <label class="chk"><input type="checkbox" name="comp" value="neuropatia"> Neuropatía periférica (hormigueo o pérdida de sensibilidad en los pies)</label>
+          <label class="chk"><input type="checkbox" name="comp" value="retinopatia"> Retinopatía</label>
+          <label class="chk"><input type="checkbox" name="comp" value="nefropatia"> Nefropatía (afectación del riñón)</label>
+          <label class="chk"><input type="checkbox" name="comp" value="hta"> Hipertensión</label>
+          <label class="chk"><input type="checkbox" name="comp" value="cardiopatia"> Cardiopatía</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fs">
+        <legend><span class="step-n">5</span> Tu disponibilidad</legend>
+        <div class="row3">
+          <label>Días disponibles por semana<select id="dias"><option value="2">2 días</option><option value="3" selected>3 días</option><option value="4">4 días</option><option value="5">5 días</option><option value="6">6 días</option><option value="7">7 días</option></select></label>
+        </div>
+        <p class="mini-label">¿Dónde vas a entrenar?</p>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="material" value="gimnasio" required><span><b>Gimnasio</b><small>Máquinas, pesas, bici estática</small></span></label>
+          <label class="choice"><input type="radio" name="material" value="casa"><span><b>En casa</b><small>Silla, bandas elásticas, peso corporal</small></span></label>
+          <label class="choice"><input type="radio" name="material" value="aire"><span><b>Al aire libre</b><small>Parque, caminos, bancos, bandas</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fs">
+        <legend><span class="step-n">6</span> Horario habitual de las comidas</legend>
+        <div class="row3">
+          <label>Desayuno<input type="time" id="hDes" value="08:30"></label>
+          <label>Comida<input type="time" id="hCom" value="14:00"></label>
+          <label>Cena<input type="time" id="hCen" value="21:00"></label>
+        </div>
+      </fieldset>
+
+      <details class="fs opt">
+        <summary><span class="step-n">+</span> Datos opcionales: frecuencia cardiaca</summary>
+        <p class="hint">Rellénalo solo si conoces tu frecuencia cardiaca máxima <b>medida en una prueba de esfuerzo</b>. Si no la tienes, el programa usará la escala de esfuerzo percibido (RPE), que es lo que se recomienda en ese caso <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+        <div class="row3">
+          <label>FC en reposo (lpm)<input type="number" id="fcRep" min="35" max="120" inputmode="numeric" placeholder="p. ej. 70"></label>
+          <label>FC máxima medida (lpm)<input type="number" id="fcMax" min="90" max="220" inputmode="numeric" placeholder="p. ej. 155"></label>
+        </div>
+      </details>
+
+      <div class="form-err" id="formErr" role="alert" hidden></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">Generar mi programa
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="reset" class="btn btn-ghost">Borrar</button>
+      </div>
+    </form>
+
+    <div id="genOut" class="gen-out" hidden tabindex="-1" aria-live="polite"></div>
+  </div>
+</section>
+
+
+<section class="block" id="semaforo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Antes de cada sesión</span>
+      <h2>Semáforo: ¿puedo entrenar hoy?</h2>
+      <p class="lead">Mide tu glucosa justo antes de empezar y responde a estas preguntas. Te diremos si puedes entrenar, si debes hacerlo con precaución o si hoy es mejor no hacerlo.</p>
+    </div>
+    <div class="sem-grid">
+      <form id="semForm" class="fs sem-form" novalidate>
+        <label>Glucemia ahora (mg/dL)<input type="number" id="sGlu" min="20" max="600" inputmode="numeric" placeholder="p. ej. 135" required></label>
+        <p class="mini-label">¿Te has puesto insulina (o has tomado sulfonilureas) en las últimas 2–3 horas?</p>
+        <div class="seg"><label><input type="radio" name="sIns" value="si"><span>Sí</span></label><label><input type="radio" name="sIns" value="no" checked><span>No</span></label></div>
+        <p class="mini-label">¿Tienes cetonas en sangre u orina?</p>
+        <div class="seg"><label><input type="radio" name="sCet" value="si"><span>Sí</span></label><label><input type="radio" name="sCet" value="no"><span>No</span></label><label><input type="radio" name="sCet" value="nose" checked><span>No lo sé</span></label></div>
+        <p class="mini-label">¿Cómo te encuentras?</p>
+        <div class="seg seg3"><label><input type="radio" name="sFeel" value="bien" checked><span>Bien</span></label><label><input type="radio" name="sFeel" value="regular"><span>Regular<small>cansado, algo flojo</small></span></label><label><input type="radio" name="sFeel" value="mal"><span>Mal<small>mareo, dolor, malestar</small></span></label></div>
+        <div class="form-err" id="semErr" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary btn-lg" style="margin-top:18px">Ver mi semáforo</button>
+      </form>
+
+      <div class="sem-side">
+        <div class="lights" aria-hidden="true"><span class="l r" id="lR"></span><span class="l y" id="lY"></span><span class="l g" id="lG"></span></div>
+        <div id="semOut" class="sem-out" aria-live="polite">
+          <p class="sem-wait">Introduce tu glucemia y pulsa <b>Ver mi semáforo</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:48px 0 16px">Los rangos en los que se basa el semáforo</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Glucemia antes del ejercicio</th><th>Qué hacer</th><th>Fuente</th></tr></thead>
+      <tbody>
+        <tr><td class="n">&lt; 90 mg/dL</td><td>Toma 15–30 g de hidratos de acción rápida antes de empezar.</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></td></tr>
+        <tr><td class="n">90–150 mg/dL</td><td>Empieza. Si usas insulina, empieza a tomar hidratos al comenzar la mayoría de los ejercicios (≈ 0,5–1 g/kg de peso por hora, según el ejercicio y la insulina activa).</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></td></tr>
+        <tr><td class="n">150–250 mg/dL</td><td>Empieza y retrasa la toma de hidratos hasta que la glucosa baje de 150 mg/dL.</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></td></tr>
+        <tr><td class="n">250–350 mg/dL</td><td>Mide cetonas. Con cetonas moderadas o altas, no entrenes. Sin cetonas, haz solo ejercicio suave o moderado y deja el intenso para cuando baje de 250 mg/dL.</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>; <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></td></tr>
+        <tr><td class="n">≥ 350 mg/dL</td><td>Mide cetonas. Con cetonas moderadas o altas, no entrenes. Sin cetonas, solo ejercicio suave o moderado, bien hidratado y únicamente si te encuentras bien, hasta que la glucosa baje.</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>; <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></td></tr>
+        <tr><td class="n">Cetonas en sangre ≥ 1,5 mmol/L</td><td>Aplaza o detén el ejercicio.</td><td><a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a></td></tr>
+      </tbody>
+    </table></div>
+    <p class="out-note">La tabla de Colberg et al. (2016), adaptada de Zaharieva y Riddell, está pensada sobre todo para personas que usan insulina. En la diabetes tipo 2, el riesgo de hipoglucemia con el ejercicio afecta sobre todo a quienes usan insulina o secretagogos, como las sulfonilureas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p>
+
+    <div class="hypo-box" id="hipo15">
+      <div class="hypo-head">
+        <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div><h3>Si te da una hipoglucemia durante la sesión: la regla 15/15</h3><p>Si notas síntomas de bajada de azúcar (temblor, sudor frío, hambre brusca, mareo, confusión) o tu medidor marca <b>menos de 70 mg/dL</b>:</p></div>
+      </div>
+      <ol class="rule">
+        <li><span class="rn">1</span><div><b>Para el ejercicio</b> y siéntate.</div></li>
+        <li><span class="rn">15 g</span><div><b>Toma 15 g de hidratos de acción rápida</b>: por ejemplo, 150 ml de zumo o de refresco con azúcar, 3 o 4 tabletas de glucosa, o 1 cucharada de azúcar disuelta en agua.</div></li>
+        <li><span class="rn">15′</span><div><b>Espera 15 minutos</b> y vuelve a medir la glucosa.</div></li>
+        <li><span class="rn">↻</span><div>Si sigue <b>por debajo de 70 mg/dL</b>, repite los pasos 2 y 3.</div></li>
+        <li><span class="rn">✓</span><div>Cuando se normalice, toma un tentempié con hidratos si falta más de una hora para la siguiente comida. Hoy <b>no vuelvas al ejercicio intenso</b> y avisa a tu equipo sanitario.</div></li>
+      </ol>
+      <p class="src-note">La regla 15/15 es una pauta clínica habitual para tratar la hipoglucemia, pero no aparece en los artículos científicos de esta web.</p>
+      <div class="grid-2" style="margin-top:18px">
+        <div class="card"><h3>Para prevenirla</h3><ul class="ex">
+          <li>Lleva siempre hidratos de acción rápida. Si tienes tendencia a hipoglucemias graves, ten glucagón a mano <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li>Con tu endocrino, valora tomar hidratos extra o reducir la insulina <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. En 30–60 min de actividad suave o moderada, unos 10–15 g de hidratos pueden prevenir la hipoglucemia <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li>Haz la fuerza antes que el aeróbico: así hay menos hipoglucemias <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li></ul></div>
+        <div class="card"><h3>Ojo también después</h3><ul class="ex">
+          <li>La hipoglucemia puede aparecer horas después: por la noche suele darse 6–15 h tras el ejercicio, y el riesgo dura hasta 48 h <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li>Si tomas betabloqueantes, puede que no notes los síntomas de la hipoglucemia. Mide más a menudo y trátala con glucosa <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="block alt" id="seguridad">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Entrena con cabeza</span>
+      <h2>Seguridad: señales de alarma y contraindicaciones</h2>
+      <p class="lead">El ejercicio es seguro para la gran mayoría de personas con diabetes tipo 2 si se adapta bien. Aquí tienes qué revisar antes de empezar, cuándo parar y qué llevar siempre encima.</p>
+      <p class="legend-note"><span class="pg">Pauta general</span> marca las recomendaciones prácticas de seguridad que no proceden de los artículos científicos de esta web.</p>
+    </div>
+
+    <!-- 1. VALORACIÓN PREVIA -->
+    <h3 class="sg-h"><span class="sg-ic teal"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>1. Antes de empezar: valoración previa</h3>
+    <div class="grid-3">
+      <div class="card sg-card">
+        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h4>Cuestionario de cribado (PAR-Q+)</h4>
+        <p>Antes de empezar, rellena un cuestionario de salud como el PAR-Q+. Si contestas «sí» a alguna pregunta, consulta con tu médico. <span class="pg">Pauta general</span></p>
+        <p class="sg-note">El PAR-Q+ es una herramienta de cribado muy usada, pero no aparece en los artículos de esta web.</p>
+      </div>
+      <div class="card sg-card">
+        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c2-4 4-8 8-8s6 4 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="2" fill="currentColor"/></svg></div>
+        <h4>Intensidad baja o moderada</h4>
+        <p>Si no tienes síntomas, <b>no suele hacer falta autorización médica</b> para empezar con actividad de intensidad baja o moderada, que no supere caminar a paso ligero o las tareas del día a día <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+        <p class="sg-note">Si vas a entrenar a más intensidad o tienes más riesgo, puede ser útil una revisión médica y quizá una prueba de esfuerzo <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+      </div>
+      <div class="card sg-card warn-card">
+        <div class="icon coral"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>¿Cuándo puede hacer falta una prueba de esfuerzo?</h4>
+        <p>Antes de hacer ejercicio más intenso que caminar a paso ligero <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>, si:</p>
+        <ul class="ex">
+          <li>Tienes <b>más de 40 años</b>, con o sin otros factores de riesgo.</li>
+          <li>Tienes más de 30 años y además diabetes de más de 10 años de evolución, hipertensión, tabaquismo, colesterol alto, retinopatía o afectación renal.</li>
+          <li>A cualquier edad, si tienes enfermedad cardiaca o vascular, neuropatía autonómica o enfermedad renal avanzada.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="alert info" style="margin-top:16px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><div><h4>Qué significa para ti si tienes entre 50 y 70 años</h4><p>Puedes empezar a caminar o hacer ejercicio suave sin autorización si no tienes síntomas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>. Pero como tienes más de 40 años, pide una valoración médica antes de pasar a ejercicio vigoroso, como el HIIT o las cargas altas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. La ADA y el ACSM no coinciden del todo en este punto. Lo más prudente es seguir las dos.</p></div></div>
+
+    <!-- 2. SEÑALES DE ALARMA -->
+    <h3 class="sg-h"><span class="sg-ic red"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></span>2. Señales de alarma: para la sesión si notas…</h3>
+    <div class="alarm-grid">
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 14h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h4>Síntomas de hipoglucemia</h4><p>Temblor, sudor frío, hambre brusca, confusión. Para, mide la glucosa y aplica la <a href="#hipo15">regla 15/15</a>. <span class="pg">Pauta general</span></p><p class="sg-note">El riesgo es mayor si usas insulina o sulfonilureas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Con betabloqueantes puede que no notes los síntomas <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h2l1-2 2 4 1-2h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Dolor u opresión en el pecho</h4><p>Dolor, presión u opresión en el pecho, el brazo, el cuello o la mandíbula. Para de inmediato y pide ayuda médica. <span class="pg">Pauta general</span></p><p class="sg-note">Si tienes angina de esfuerzo diagnosticada, mantén el pulso al menos 10 lpm por debajo del punto en que aparece <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h4>Mareo o sensación de desmayo</h4><p>Mareo, visión borrosa o sensación de que te vas a caer. Para, siéntate y mide la glucosa. <span class="pg">Pauta general</span></p><p class="sg-note">Con neuropatía autonómica e hipotensión al ponerte de pie, evita los cambios bruscos de postura <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h11a3 3 0 1 0-3-3M4 15h14a3 3 0 1 1-3 3M4 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h4>Falta de aire desproporcionada</h4><p>Te ahogas mucho más de lo normal para ese esfuerzo, o no recuperas el aliento al parar. <span class="pg">Pauta general</span></p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v3M12 15v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><h4>Cambios bruscos en la visión</h4><p>Si tienes retinopatía y notas «moscas», manchas o pérdida de visión, para y consulta. <span class="pg">Pauta general</span></p><p class="sg-note">Con una hemorragia vítrea no se debe hacer ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20c-1-3 0-6 2-8l1-6c0-1 2-1 2 0l1 5 3 2c2 1 2 4 0 6l-2 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><h4>Dolor, herida o rozadura en el pie</h4><p>Para, quítate el calzado y revisa el pie. No sigas cargando peso sobre una herida <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h4>Mucho calor, náuseas o dolor de cabeza</h4><p>Pueden ser signos de golpe de calor o de deshidratación. Busca la sombra, bebe y para. <span class="pg">Pauta general</span></p><p class="sg-note">Con calor hay que extremar la hidratación y evitar las horas centrales del día <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p></div>
+      <div class="alarm"><div class="al-ic"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><h4>Dolor articular agudo o malestar general</h4><p>Un dolor que aparece de golpe o la sensación de que «algo va mal». Para y no reanudes la sesión ese día. <span class="pg">Pauta general</span></p></div>
+    </div>
+
+    <!-- 3. CONTRAINDICACIONES -->
+    <h3 class="sg-h"><span class="sg-ic amber"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6l12 12" stroke="currentColor" stroke-width="2"/></svg></span>3. Contraindicaciones</h3>
+    <div class="grid-2">
+      <div class="card ci-abs">
+        <span class="ci-tag red">Absolutas · No hagas ejercicio</span>
+        <ul class="ci">
+          <li><b>Retinopatía proliferativa inestable o sin tratar</b>, fotocoagulación con láser reciente o cirugía ocular reciente <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li><b>Hemorragia vítrea</b> <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Glucosa por encima de 250 mg/dL con cetonas moderadas o altas</b> <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>, o cetonas en sangre ≥ 1,5 mmol/L <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Úlcera en el pie sin curar:</b> no hagas ejercicio con carga sobre ella <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a> ni ejercicio en el agua <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li><b>Hipoglucemia sin tratar</b> (menos de 70 mg/dL): trátala antes con la regla 15/15. <span class="pg">Pauta general</span></li>
+        </ul>
+      </div>
+      <div class="card ci-rel">
+        <span class="ci-tag amber">Relativas · Adapta y consulta</span>
+        <ul class="ci">
+          <li><b>Retinopatía no proliferativa grave:</b> evita el ejercicio vigoroso, aguantar la respiración, levantar peso por encima de la cabeza, la cabeza abajo y los saltos <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Hipertensión:</b> evita las cargas pesadas y la maniobra de Valsalva. Intensidad baja o moderada (RPE 10–12) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li><b>Nefropatía:</b> empieza con poca intensidad y volumen, y evita los picos de presión <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. No hagas ejercicio vigoroso el día antes de un análisis de proteínas en orina <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Cardiopatía:</b> tras un infarto o un ictus, empieza en rehabilitación cardiaca supervisada. Con insuficiencia cardiaca, intensidad baja o moderada <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Neuropatía autonómica:</b> pide antes la aprobación del médico. Usa la RPE y evita el calor <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Glucosa de 250–350 mg/dL sin cetonas:</b> solo ejercicio suave o moderado <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+          <li><b>Osteoporosis vertebral:</b> evita los saltos de alto impacto. Antes del entrenamiento de potencia, descarta lesiones de hombro o de menisco <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 4. PIE DIABÉTICO -->
+    <h3 class="sg-h"><span class="sg-ic teal"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20c-1-3 0-6 2-8l1-6c0-1 2-1 2 0l1 5 3 2c2 1 2 4 0 6l-2 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>4. Cuidado del pie diabético y calzado</h3>
+    <p class="sg-intro">Con neuropatía periférica, cuidar los pies es imprescindible para prevenir úlceras y amputaciones <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p>
+    <div class="foot-grid">
+      <div class="foot"><div class="ft-ic">👀</div><h4>Revisa tus pies a diario</h4><p>Busca heridas, ampollas, rojeces o callos, sobre todo después de entrenar <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p></div>
+      <div class="foot"><div class="ft-ic">👟</div><h4>Calzado adecuado</h4><p>Usa zapatillas que se ajusten bien, sin roces ni presiones <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Antes de ponértelas, mira por dentro por si hay piedrecitas o costuras. <span class="pg">Pauta general</span></p></div>
+      <div class="foot"><div class="ft-ic">🧦</div><h4>Pies y calcetines secos</h4><p>Mantén los pies secos y cambia de calcetines si se mojan de sudor <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</p></div>
+      <div class="foot"><div class="ft-ic">🚲</div><h4>Ejercicio sin impacto</h4><p>Prefiere la bicicleta, la natación o el ejercicio en silla. Limita correr, las caminatas largas y el terreno irregular <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p></div>
+      <div class="foot"><div class="ft-ic">🩹</div><h4>Con una herida, sin carga</h4><p>No cargues peso sobre una úlcera sin curar <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a> y no hagas ejercicio en el agua hasta que se cure <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p></div>
+      <div class="foot"><div class="ft-ic">⚖️</div><h4>Equilibrio con apoyo</h4><p>Entrenar el equilibrio reduce el riesgo de caídas incluso con neuropatía <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>, pero evita las tareas muy exigentes sin apoyo <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</p></div>
+    </div>
+
+    <!-- 5. HIDRATACIÓN, HORARIO, MOCHILA -->
+    <h3 class="sg-h"><span class="sg-ic teal"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>5. Hidratación, horario y qué llevar encima</h3>
+    <div class="grid-3">
+      <div class="card sg-card">
+        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 4v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h6" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h4>Hidratación y calor</h4>
+        <ul class="ex">
+          <li>Bebe agua antes, durante y después del ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li>Evita las horas de más calor y el sol directo <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li>En días muy calurosos o húmedos, entrena bajo techo, sobre todo si eres mayor o tienes neuropatía autonómica o problemas de corazón <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+        </ul>
+      </div>
+      <div class="card sg-card">
+        <div class="icon coral"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M17 3c-2 2-2 6 0 8v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>Horario: comidas y medicación</h4>
+        <ul class="ex">
+          <li><b>Mejor después de comer:</b> el ejercicio después de las comidas baja la glucosa, y las sesiones de 45 min o más dan el beneficio más constante <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>.</li>
+          <li><b>Insulina o sulfonilureas:</b> el riesgo de hipoglucemia es mayor si las tomaste en las 2–3 horas anteriores <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>. Pacta los ajustes con tu endocrino.</li>
+          <li><b>Si entrenas por la tarde:</b> vigila la noche, porque la hipoglucemia nocturna suele aparecer 6–15 h después del ejercicio <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>.</li>
+        </ul>
+      </div>
+      <div class="card sg-card bag">
+        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h4>Qué llevar siempre encima</h4>
+        <ul class="bag-list">
+          <li><span>🍬</span>Hidratos de acción rápida (zumo, tabletas de glucosa) <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></li>
+          <li><span>💉</span>Glucagón, si tienes tendencia a hipoglucemias graves <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></li>
+          <li><span>🩸</span>Glucómetro, para medir antes y después si tu control es irregular <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">(Izquierdo et al., 2021)</a></li>
+          <li><span>💧</span>Agua <a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a></li>
+          <li><span>🪪</span>Identificación de que tienes diabetes y el móvil <span class="pg">Pauta general</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="block" id="evidencia">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Fuentes</span>
+      <h2>Evidencia científica</h2>
+      <p class="lead">Todo el contenido de esta web se basa en estos 5 artículos de acceso libre.</p>
+    </div>
+    <div class="ev-grid">
+      <article class="ev"><span class="ev-type">Consenso ACSM</span><h4>Kanaley et al., 2022</h4><p class="ev-j">Med Sci Sports Exerc · 54(2):353–368</p><p>Guía principal: recomendaciones FITT, valoración previa, seguridad con la glucosa y complicaciones. El aeróbico baja la HbA1c un 0,5–0,7 %.</p><div class="ev-links"><a href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">PubMed</a><a href="https://doi.org/10.1249/MSS.0000000000002800" target="_blank" rel="noopener">DOI</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8802999/" target="_blank" rel="noopener">PDF gratis</a></div></article>
+      <article class="ev"><span class="ev-type">Posicionamiento ADA</span><h4>Colberg et al., 2016</h4><p class="ev-j">Diabetes Care · 39(11):2065–2079</p><p>Recomendaciones con grado de evidencia: pausas activas cada 30 min, rangos de glucemia antes del ejercicio y precauciones según cada complicación.</p><div class="ev-links"><a href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">PubMed</a><a href="https://doi.org/10.2337/dc16-1728" target="_blank" rel="noopener">DOI</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6908414/" target="_blank" rel="noopener">PDF gratis</a></div></article>
+      <article class="ev"><span class="ev-type">Metaanálisis en red</span><h4>Pan et al., 2018</h4><p class="ev-j">Int J Behav Nutr Phys Act · 15:72</p><p>37 ECA (n = 2.208, edad media 55–72 años). El ejercicio combinado es el que más baja la HbA1c (−0,53 %), y el supervisado funciona mejor que el no supervisado.</p><div class="ev-links"><a href="https://pubmed.ncbi.nlm.nih.gov/30045740/" target="_blank" rel="noopener">PubMed</a><a href="https://doi.org/10.1186/s12966-018-0703-3" target="_blank" rel="noopener">DOI</a><a href="https://ijbnpa.biomedcentral.com/track/pdf/10.1186/s12966-018-0703-3" target="_blank" rel="noopener">PDF gratis</a></div></article>
+      <article class="ev"><span class="ev-type">Metaanálisis</span><h4>Jansson et al., 2022</h4><p class="ev-j">BMJ Open Diabetes Res Care · 10:e002595</p><p>20 ECA (n = 1.172). La fuerza baja la HbA1c un 0,39 %, y cuanto más fuerza se gana, más baja. Sin diferencias frente al aeróbico.</p><div class="ev-links"><a href="https://pubmed.ncbi.nlm.nih.gov/35273011/" target="_blank" rel="noopener">PubMed</a><a href="https://doi.org/10.1136/bmjdrc-2021-002595" target="_blank" rel="noopener">DOI</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8915309/" target="_blank" rel="noopener">PDF gratis</a></div></article>
+      <article class="ev"><span class="ev-type">Consenso internacional</span><h4>Izquierdo et al., 2021</h4><p class="ev-j">J Nutr Health Aging · 25(7):824–853</p><p>Ejercicio en personas mayores: fuerza progresiva del 30–40 % al 70–80 % de 1RM, potencia, equilibrio y entrenamiento multicomponente para prevenir caídas.</p><div class="ev-links"><a href="https://pubmed.ncbi.nlm.nih.gov/34409961/" target="_blank" rel="noopener">PubMed</a><a href="https://doi.org/10.1007/s12603-021-1665-8" target="_blank" rel="noopener">DOI y PDF gratis</a></div></article>
+    </div>
+    <p class="out-note">Las recomendaciones marcadas como «Pauta general», como la regla 15/15 o el PAR-Q+, son prácticas habituales de seguridad que no proceden de estos artículos.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong style="color:#fff;font-family:var(--serif);font-size:1.1rem">Muévete con DM2</strong></p>
+      <p>Trabajo académico de 4.º del Grado en Ciencias de la Actividad Física y del Deporte. Contenido basado en evidencia científica y elaborado desde el ejercicio y la salud, en colaboración con endocrinología.</p>
+      <p>La información de esta web es divulgativa y no sustituye la valoración ni el tratamiento de tu equipo sanitario.</p>
+    </div>
+    <div>
+      <p><strong style="color:#fff">Secciones</strong></p>
+      <p><a href="#que-es">La DM2 y el ejercicio</a><br><a href="#fitt">Recomendaciones FITT</a><br><a href="#generador">Tu programa</a><br><a href="#semaforo">Semáforo</a><br><a href="#seguridad">Seguridad</a><br><a href="#evidencia">Evidencia</a></p>
+    </div>
+    <p class="foot-disclaimer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Esta web es un trabajo académico y no sustituye la valoración médica.</p>
+  </div>
+</footer>
+
+<script>
+// ===== PICTOGRAMAS (SVG propios) =====
+const PICS=(()=>{
+  const H=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" class="hd"/>`;
+  const f=d=>`<path class="fg" d="${d}"/>`, q=d=>`<path class="eq" d="${d}"/>`;
+  const svg=c=>`<svg viewBox="0 0 64 64" aria-hidden="true">${c}</svg>`;
+  return {
+    walk:svg(q('M12 58h40')+H(32,9)+f('M31 15 29 34M30 20l-9 9M30 20l9 7M29 34l-8 18M29 34l9 10-2 10')),
+    bike:svg(q('M16 46m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M48 46m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M16 46 28 32h12l8 14M28 32l6 14H16M40 32l2-6')+H(34,10)+f('M33 16 29 30M31 20l11 6M29 30l6 8 0 8')),
+    swim:svg(q('M4 46c6-4 10-4 16 0s10 4 16 0 10-4 16 0 8 4 12 2')+H(14,32)+f('M20 34l26 3M24 34l10-11 11 3M46 37l10-4M46 37l10 4')),
+    sit:svg(q('M10 26v32M10 42h16v16M8 58h48')+H(36,12)+f('M35 18l-5 18 10 5-2 15M33 23l13 5')),
+    push:svg(q('M54 6v52M8 58h48')+H(29,13)+f('M31 19l-8 19-8 18M31 21l11 9 12-6')),
+    row:svg(q('M6 18v40M6 30h30M4 58h56')+H(42,10)+f('M42 16l1 20M42 21l7 9-11 0M43 36l-6 20M43 36l6 20')),
+    bridge:svg(q('M4 55h56')+H(9,48)+f('M14 50 34 37l12 5 4 12M16 51l8 3')),
+    step:svg(q('M34 44h22v14H34zM6 58h28')+H(24,8)+f('M24 14v18M24 18l-8 10M24 18l9 8M24 32l12 4 2 8M24 32l-3 26')),
+    knee:svg(q('M8 24v34M8 40h22v18M6 58h50')+H(16,12)+f('M16 18l2 20h14l18-4M17 23l10 8')),
+    press:svg(q('M14 6h12M38 6h12')+H(32,15)+f('M32 21v17l-8 18M32 38l8 18M32 25l-12-6V7M32 25l12-6V7')),
+    calf:svg(q('M12 58h30M50 30V12M45 17l5-5 5 5')+H(30,8)+f('M30 14v20l-4 16 2 5M30 34l4 16 2 5M30 18l-8 12M30 18l8 12')),
+    curl:svg(q('M35 18h10M17 33h10')+H(30,8)+f('M30 14v20l-6 22M30 34l6 22M30 18l-8 15M30 18l8 12 2-11')),
+    abd:svg(q('M20 42q12 6 24 0M10 58h44')+H(32,10)+f('M32 16v20M32 36l-12 6v14M32 36l12 6v14M32 22l-9 12M32 22l9 12')),
+    legpress:svg(q('M50 8l6 34M4 50l22-8')+H(14,34)+f('M18 38l12 2 10-12 10-4M18 39l10 0 12 4 11-6')),
+    balance:svg(q('M46 20v38M56 20v38M44 20h14M10 58h40')+H(26,8)+f('M26 14v20l0 22M26 34l8 8-4 6M26 18l18 6M26 18l-9 9')),
+    stretch:svg(q('M54 6v52M8 58h46')+H(36,12)+f('M38 18l-8 18-16 20M30 36l12 8 2 12M37 20l17 2')),
+    dance:svg(q('M12 58h40')+H(30,8)+f('M30 14l2 20M31 18l-9-10M31 18l11 8M32 34l-8 20M32 34l12 4-2 12')),
+    yoga:svg(q('M8 58h48')+H(32,8)+f('M32 14v22M32 20l-12-12M32 20l12-12M32 36l-2 20M32 36l8 6-6 2'))
+  };
+})();
+function picFor(n){n=n.toLowerCase();
+  const m=[[/bicicleta|pedale|ergómetro de brazos/,'bike'],[/nata|aquagym|agua/,'swim'],[/bail/,'dance'],[/remo|jalón/,'row'],[/prensa/,'legpress'],[/puente/,'bridge'],[/escal|bordillo|zancada/,'step'],[/extensión de rodilla|curl femoral/,'knee'],[/hombros/,'press'],[/talones/,'calf'],[/bíceps/,'curl'],[/abducción/,'abd'],[/flexiones|aperturas|press de pecho/,'push'],[/sentarse|silla/,'sit'],[/una pierna|línea|peso de un pie/,'balance'],[/taichí|yoga/,'yoga'],[/gemelos|isquio|cuádriceps|pecho y hombros|cadera \(/,'stretch'],[/camin|marcha|cinta|elíptica/,'walk']];
+  for(const [r,k] of m) if(r.test(n)) return k; return 'walk';}
+const pic=(k,cls='')=>`<span class="pic ${cls}">${PICS[k]||PICS.walk}</span>`;
+document.querySelectorAll('[data-pic]').forEach(el=>{el.innerHTML=PICS[el.dataset.pic]||'';el.classList.add('pic');});
+
+// Menú móvil
+const btn=document.querySelector('.menu-btn'), menu=document.getElementById('menu');
+btn.addEventListener('click',()=>{const o=menu.classList.toggle('open');btn.setAttribute('aria-expanded',o)});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');btn.setAttribute('aria-expanded','false')}));
+
+// Pestañas FITT
+const tabs=[...document.querySelectorAll('.tab')];
+function selectTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>selectTab(t));
+  t.addEventListener('keydown',e=>{let j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;if(j!==null){e.preventDefault();tabs[j].focus();selectTab(tabs[j]);}});
+});
+
+// Escala RPE 6-20
+const rpe=document.getElementById('rpe');
+for(let v=6;v<=20;v++){const d=document.createElement('div');d.textContent=v;
+  d.style.background= v>=14&&v<=17?'#E07A5F': v>=11&&v<=12?'#6FB8AE': v===10?'#BFE3DC': v===13?'#F2C9B9': v>=18?'#C4603F':'#EEF1EF';
+  if(v>=14||v===18)d.style.color='#fff'; if(v===13)d.style.color='#1E2A3A'; rpe.appendChild(d);}
+
+// Pulido: aparición, progreso, volver arriba
+const revealEls=document.querySelectorAll('.card,.f-item,.alarm,.foot,.ev,.s-step,.tl-step,.stat,.timeline,.alert,.tbl-wrap,.key');
+if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  revealEls.forEach(el=>el.classList.add('reveal'));
+  const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+}
+const prog=document.getElementById('progress'), toTop=document.getElementById('toTop'), navEl=document.querySelector('header.nav');
+function onScroll(){const h=document.documentElement;const pct=h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100;prog.style.width=pct+'%';toTop.classList.toggle('show',h.scrollTop>700);navEl.classList.toggle('scrolled',h.scrollTop>10);}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+
+// Menú activo
+const links=[...menu.querySelectorAll('a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id&&!l.classList.contains('cta-mini')));}})},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+// ===== GENERADOR DE PROGRAMA =====
+(function(){
+const REF={
+  K:['Kanaley et al., 2022','https://pubmed.ncbi.nlm.nih.gov/35029593/'],
+  C:['Colberg et al., 2016','https://pubmed.ncbi.nlm.nih.gov/27926890/'],
+  P:['Pan et al., 2018','https://pubmed.ncbi.nlm.nih.gov/30045740/'],
+  J:['Jansson et al., 2022','https://pubmed.ncbi.nlm.nih.gov/35273011/'],
+  I:['Izquierdo et al., 2021','https://pubmed.ncbi.nlm.nih.gov/34409961/']
+};
+const ci=(...ks)=>ks.map(k=>`<a class="cite" href="${REF[k][1]}" target="_blank" rel="noopener">(${REF[k][0]})</a>`).join(' ');
+const why=(txt)=>`<details class="why"><summary>¿Por qué?</summary><div class="wbody">${txt}</div></details>`;
+const $=id=>document.getElementById(id);
+const form=$('genForm'), out=$('genOut'), err=$('formErr');
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const fmt=n=>String(n).replace('.',',');
+
+// IMC en directo
+function imc(){const p=parseFloat($('peso').value), t=parseFloat($('talla').value)/100;
+  if(p>0&&t>0){const v=p/(t*t);$('imcLive').innerHTML=`Tu IMC: <b>${fmt(v.toFixed(1))} kg/m²</b> (peso ÷ talla²)`;return v;}
+  $('imcLive').textContent='Tu IMC aparecerá aquí cuando introduzcas el peso y la talla.';return null;}
+['peso','talla'].forEach(i=>$(i).addEventListener('input',imc));
+
+// "Ninguna" excluye al resto de complicaciones
+const compBoxes=[...form.querySelectorAll('input[name=comp]')];
+compBoxes.forEach(b=>b.addEventListener('change',()=>{
+  if(b.value==='ninguna'&&b.checked) compBoxes.forEach(o=>{if(o!==b)o.checked=false});
+  if(b.value!=='ninguna'&&b.checked) compBoxes.find(o=>o.value==='ninguna').checked=false;
+}));
+// "Solo dieta" excluye fármacos
+const tratBoxes=[...form.querySelectorAll('input[name=trat]')];
+tratBoxes.forEach(b=>b.addEventListener('change',()=>{
+  if(b.value==='dieta'&&b.checked) tratBoxes.forEach(o=>{if(o!==b)o.checked=false});
+  if(b.value!=='dieta'&&b.checked) tratBoxes.find(o=>o.value==='dieta').checked=false;
+}));
+form.addEventListener('reset',()=>{setTimeout(()=>{imc();out.hidden=true;err.hidden=true;},0)});
+
+// Distribución semanal: ningún hueco de más de 2 días; fuerza en días no consecutivos
+const PLAN={
+  2:{s:[0,3],f:[0,3],w:[5]},
+  3:{s:[0,2,4],f:[0,2,4],w:[]},
+  4:{s:[0,1,3,5],f:[0,3,5],w:[]},
+  5:{s:[0,1,2,4,5],f:[0,2,4],w:[]},
+  6:{s:[0,1,2,3,4,5],f:[0,2,4],w:[]},
+  7:{s:[0,1,2,3,4,5,6],f:[0,2,4],w:[]}
+};
+
+function addMin(hhmm,m){if(!hhmm)return '';const[h,mi]=hhmm.split(':').map(Number);const t=(h*60+mi+m)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const edad=parseInt($('edad').value), peso=parseFloat($('peso').value), talla=parseFloat($('talla').value);
+  const nivel=(form.querySelector('input[name=nivel]:checked')||{}).value;
+  const material=(form.querySelector('input[name=material]:checked')||{}).value;
+  const trat=tratBoxes.filter(b=>b.checked).map(b=>b.value);
+  const comp=compBoxes.filter(b=>b.checked).map(b=>b.value).filter(v=>v!=='ninguna');
+  const errs=[];
+  if(!(edad>=40&&edad<=90))errs.push('la edad (entre 40 y 90 años)');
+  if(!(peso>=35&&peso<=250))errs.push('el peso');
+  if(!(talla>=130&&talla<=220))errs.push('la talla');
+  if(!nivel)errs.push('tu nivel de actividad');
+  if(!trat.length)errs.push('tu tratamiento');
+  if(!compBoxes.some(b=>b.checked))errs.push('las complicaciones (marca «Ninguna» si no tienes)');
+  if(!material)errs.push('dónde vas a entrenar');
+  if(errs.length){err.hidden=false;err.textContent='Revisa: '+errs.join(', ')+'.';err.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  err.hidden=true;
+  render({edad,sexo:$('sexo').value,peso,talla,nivel,material,trat,comp,beta:$('betabloq').checked,
+    dias:parseInt($('dias').value),hDes:$('hDes').value,hCom:$('hCom').value,hCen:$('hCen').value,
+    fcRep:parseInt($('fcRep').value)||null,fcMax:parseInt($('fcMax').value)||null});
+});
+
+function render(d){
+  const has=c=>d.comp.includes(c);
+  const neuro=has('neuropatia'), retino=has('retinopatia'), nefro=has('nefropatia'), hta=has('hta'), cardio=has('cardiopatia');
+  const hipo=d.trat.includes('insulina')||d.trat.includes('sulfonilureas');
+  const restr=retino||hta||nefro||cardio; // sin vigoroso, fuerza moderada
+  const imcV=d.peso/((d.talla/100)**2);
+  const p=PLAN[d.dias]; const nAer=p.s.length+p.w.length;
+
+  // ---- Progresión de 12 semanas
+  const W=buildWeeks(d,p,restr,nAer);
+  const w1=W[0], w12=W[11];
+
+  // ---- Intensidad aeróbica
+  let rpe='11–12 (moderada)', fcrTxt='40–59 % de la FC de reserva (moderada)';
+  if(restr){rpe='10–12';}
+  const fcrRange=[0.40,0.59];
+  let fcLine='';
+  if(d.beta){
+    fcLine=`<b>No uses la frecuencia cardiaca:</b> con betabloqueantes el pulso no refleja bien el esfuerzo. Guíate solo por la RPE. ${why('Los betabloqueantes atenúan la frecuencia cardiaca, así que se recomienda controlar la intensidad con la escala de esfuerzo percibido '+ci('K','I')+'.')}`;
+  }else if(d.fcRep&&d.fcMax&&d.fcMax>d.fcRep){
+    const lo=Math.round(d.fcRep+fcrRange[0]*(d.fcMax-d.fcRep)), hi=Math.round(d.fcRep+fcrRange[1]*(d.fcMax-d.fcRep));
+    fcLine=`${fcrTxt}: <b>${lo}–${hi} lpm</b> según tus datos (FC reposo + % × [FC máx − FC reposo]). ${why('Intensidad moderada definida como el 40–59 % de la FC de reserva '+ci('K')+'.')}`;
+  }else{
+    fcLine=`${fcrTxt}. Sin una FC máxima medida en una prueba de esfuerzo, guíate por la RPE. ${why('Si no hay FC máxima medida, se recomienda usar la RPE '+ci('K')+'.')}`;
+  }
+
+  // ---- Tipos de aeróbico
+  let aerTipos={
+    gimnasio:['Bicicleta estática','Elíptica','Caminar en cinta','Remo ergómetro'],
+    casa:['Bicicleta estática (si tienes)','Marcha en el sitio con braceo','Bailar','Subir y bajar un escalón'],
+    aire:['Caminar a paso ligero','Bicicleta','Natación o aquagym en piscina']
+  }[d.material];
+  if(neuro){aerTipos={gimnasio:['Bicicleta estática','Remo ergómetro','Natación (si tu centro tiene piscina)','Ergómetro de brazos'],casa:['Bicicleta estática','Ejercicio aeróbico sentado en silla (braceo, pedaleo sentado)'],aire:['Bicicleta en terreno llano','Natación o aquagym en piscina']}[d.material];}
+
+  // ---- Ejercicios de fuerza
+  const F={
+    gimnasio:[['Prensa de piernas','piernas'],['Remo sentado en máquina','espalda'],['Press de pecho en máquina','pecho'],['Jalón al pecho','espalda'],['Extensión de rodilla en máquina','cuádriceps'],['Curl femoral en máquina','isquiotibiales'],['Press de hombros en máquina','hombros','over'],['Elevación de talones','gemelos','imp'],['Abducción de cadera en máquina','cadera']],
+    casa:[['Sentarse y levantarse de la silla','piernas'],['Flexiones apoyando las manos en la pared','pecho'],['Remo con banda elástica','espalda'],['Puente de glúteo en el suelo o la cama','glúteos'],['Subir un escalón alternando piernas','piernas','imp'],['Extensión de rodilla sentado con banda','cuádriceps'],['Press de hombros con banda','hombros','over'],['Elevación de talones con apoyo en una silla','gemelos','imp'],['Aperturas con banda elástica','pecho'],['Curl de bíceps con banda','brazos'],['Abducción de cadera sentado con banda','cadera']],
+    aire:[['Sentarse y levantarse de un banco','piernas'],['Flexiones inclinadas apoyando las manos en un banco','pecho'],['Remo con banda elástica atada a un poste','espalda'],['Subir un escalón o un bordillo bajo','piernas','imp'],['Zancada corta con apoyo','piernas','imp'],['Extensión de rodilla sentado en el banco con banda','cuádriceps'],['Press de hombros con banda','hombros','over'],['Aperturas con banda','pecho'],['Curl de bíceps con banda','brazos'],['Abducción de cadera sentado con banda','cadera']]
+  }[d.material];
+  const excl=[];
+  const fuerzaEx=F.filter(x=>{
+    if(retino&&x[2]==='over'){excl.push(x[0]+' (levantar peso por encima de la cabeza; retinopatía)');return false;}
+    if(neuro&&x[2]==='imp'){excl.push(x[0]+' (carga repetida sobre los pies; neuropatía)');return false;}
+    return true;}).slice(0,8);
+
+  // ---- Equilibrio y flexibilidad
+  const eq=['Mantenerte sobre una pierna sujeto al respaldo de una silla (10–30 s por pierna)','Caminar en línea recta poniendo un pie delante del otro (talón con punta)','Pasar el peso de un pie a otro y de delante atrás','Taichí o yoga suave, si te gusta'];
+  const fl=['Gemelos contra la pared','Isquiotibiales sentado en el borde de una silla','Cuádriceps de pie con apoyo','Pecho y hombros (manos detrás de la espalda)','Cadera (rodilla al pecho, tumbado)'];
+
+  // ---- Semana
+  let week='';
+  for(let i=0;i<7;i++){
+    let cls='day',c='';
+    if(p.s.includes(i)){cls+=' on';c+=`<span class="day-pics">${p.f.includes(i)?pic('press'):''}${pic(neuro?'bike':'walk')}${pic('balance')}</span>`;
+      if(p.f.includes(i))c+=`<span class="tagx tg-f">Fuerza</span>`;
+      c+=`<span class="tagx tg-a">Aeróbico</span><span class="tagx tg-e">Equilibrio + estiramientos</span>`;
+      c+=`<small>${p.f.includes(i)?'Fuerza → equilibrio → aeróbico → estiramientos':'Equilibrio → aeróbico → estiramientos'}</small>`;
+    }else if(p.w.includes(i)){cls+=' walk';c=`<span class="day-pics">${pic(neuro?'bike':'walk')}</span><span class="tagx tg-w">Aeróbico corto</span><small>${neuro?'Bici o natación suave':'Caminata'} de 20–30 min para no pasar más de 2 días sin ejercicio</small>`;}
+    else{c=`<span class="tagx tg-r">Descanso activo</span><small>Pausas activas y paseo tras las comidas</small>`;}
+    week+=`<div class="${cls}"><span class="dn">${DAYS[i]}</span>${c}</div>`;
+  }
+
+  // ---- Alertas
+  let alerts='';
+  // Valoración previa
+  const evalItems=[];
+  evalItems.push(`Para empezar con ejercicio de intensidad baja o moderada (como caminar a paso ligero), si no tienes síntomas, no suele hacer falta autorización médica ${ci('C')}.`);
+  evalItems.push(`Antes de hacer ejercicio <b>vigoroso</b> (HIIT, cargas altas), pide una valoración médica: a partir de los 40 años puede estar indicada una prueba de esfuerzo ${ci('K')}.`);
+  if(d.comp.length)evalItems.push(`Con complicaciones de la diabetes, consulta con tu médico antes de empezar: puede hacer falta adaptar el ejercicio o hacer una prueba de esfuerzo ${ci('K')}.`);
+  if(cardio)evalItems.push(`<b>Cardiopatía:</b> la prueba de esfuerzo puede estar indicada a cualquier edad ${ci('K')}. Si has tenido un infarto o un ictus, empieza en un programa de rehabilitación cardiaca supervisado ${ci('C')}.`);
+  if(d.edad<50||d.edad>70)evalItems.push(`Este programa está pensado para personas de 50 a 70 años. Comenta los resultados con tu equipo sanitario.`);
+  alerts+=`<div class="alert ${d.comp.length?'danger':'info'}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><div><h4>Antes de empezar</h4><ul>${evalItems.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+  if(hipo){
+    const f=[d.trat.includes('insulina')?'insulina':'',d.trat.includes('sulfonilureas')?'sulfonilureas':''].filter(Boolean).join(' y ');
+    alerts+=`<div class="alert warn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><div><h4>Riesgo de hipoglucemia (tomas ${f})</h4><ul>
+      <li>Puedes tener una bajada de azúcar durante el ejercicio o después. Con tu endocrino, valora tomar hidratos de carbono extra o reducir la dosis ${ci('K')}.</li>
+      <li>Lleva siempre hidratos de carbono de acción rápida. Si tienes tendencia a hipoglucemias graves, ten glucagón a mano. El riesgo es mayor si tomaste la medicación en las 2–3 horas anteriores ${ci('K')}.</li>
+      <li>Mide la glucosa antes de entrenar y consulta el <a href="#semaforo">semáforo</a>. Antes de 90 mg/dL, toma 15–30 g de hidratos ${ci('C')}.</li>
+      <li>La hipoglucemia puede aparecer tarde: por la noche suele darse 6–15 h después del ejercicio, y el riesgo dura hasta 48 h ${ci('C')}.</li>
+      <li>Si en la misma sesión haces fuerza y aeróbico, empieza por la fuerza: así hay menos hipoglucemias ${ci('C')}.</li></ul></div></div>`;
+  }
+  if(d.beta){
+    alerts+=`<div class="alert info"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><div><h4>Betabloqueantes: usa la RPE en lugar del pulsómetro</h4><p>Los betabloqueantes atenúan la frecuencia cardiaca, así que el pulso no sirve para controlar la intensidad. Usa la escala de esfuerzo percibido ${ci('K','I')}.</p></div></div>`;
+  }
+
+  // ---- Tarjetas de recomendación
+  const aerCard=`<div class="rec"><div class="rec-top a">${pic(neuro?'bike':'walk')}Ejercicio aeróbico</div><dl>
+    <dt>Tipo</dt><dd><div class="ex-grid">${aerTipos.map(t=>`<div class="ex-card">${pic(picFor(t))}<b>${t}</b></div>`).join('')}</div>${why(neuro?'Con neuropatía periférica se recomiendan actividades sin carga sobre los pies, como la bicicleta, el ejercicio en silla o la natación. Hay que limitar las caminatas largas, correr y el terreno irregular '+ci('K','C')+'. No hagas ejercicio en el agua si tienes úlceras sin curar '+ci('K')+'.':'Cualquier actividad rítmica y continua con grandes grupos musculares sirve: caminar, bici, natación, remo, baile… '+ci('K')+'.')}</dd>
+    <dt>Frecuencia</dt><dd>${nAer} días por semana${p.w.length?' (incluida una sesión corta extra)':''}, sin pasar nunca más de 2 días seguidos sin ejercicio.${why('La sensibilidad a la insulina mejora durante 2–72 h tras el ejercicio, por eso no deben pasar más de 2 días consecutivos sin ejercicio '+ci('K','C')+'.')}</dd>
+    <dt>Intensidad</dt><dd>RPE <b>${rpe}</b> en la escala de Borg 6–20.${why(restr?'Con retinopatía, hipertensión o afectación renal se recomienda una intensidad baja-moderada, RPE 10–12, y evitar los esfuerzos que disparan la presión arterial '+ci('K')+'. Con cardiopatía, intensidad baja-moderada al principio '+ci('C')+'.':'La intensidad moderada corresponde a una RPE de 11–12 '+ci('K')+'. Si eres sedentario, empieza por aquí '+ci('I')+'.')}<br>${fcLine}</dd>
+    <dt>Duración</dt><dd>Semana 1: <b>${w1.aer} min/semana</b> (≈${w1.ses} min/sesión). Semana 12: <b>${w12.aer} min/semana</b> (≈${w12.ses} min/sesión). Sube como máximo un 10&nbsp;% por semana, y si te cuesta, divide cada sesión en bloques de 5–10 min.${why('El objetivo es llegar a 150–300 min/semana a intensidad moderada '+ci('K')+'. En personas desentrenadas, empezar con 5–10 min, progresar poco a poco y admitir bloques fraccionados '+ci('I')+'. El límite del 10&nbsp;% semanal es un criterio de diseño de este programa para que la progresión sea gradual.')}</dd>
+    ${(!d.comp.length)?`<dt>Opción avanzada (fase 3)</dt><dd>A partir de la semana 9 puedes cambiar una sesión aeróbica por intervalos (HIIT): 4 × 4 min a RPE 15–17${d.beta?'':' o al 85–95 % de la FC pico'}, con recuperación suave entre intervalos. Solo con autorización médica.${why('El HIIT cuenta como aeróbico vigoroso '+ci('K')+'. Pauta propuesta para mayores '+ci('I')+'. En mayores de 40 años puede estar indicada una prueba de esfuerzo antes de hacer ejercicio vigoroso '+ci('K')+'.')}</dd>`:''}
+  </dl></div>`;
+
+  const fuerCard=`<div class="rec"><div class="rec-top f">${pic('press')}Fuerza</div><dl>
+    <dt>Frecuencia</dt><dd>${p.f.length} días por semana, nunca en días seguidos (${p.f.map(i=>DAYS[i]).join(', ')})${(d.nivel==='sedentario'&&p.f.length>2)?'. Durante las 4 primeras semanas, solo 2 de esos días':''}.${why('Fuerza 2–3 días por semana no consecutivos '+ci('K')+'. Mínimo 2 y preferiblemente 3 '+ci('C')+'.')}</dd>
+    <dt>Intensidad</dt><dd>Semana 1: ${w1.load} de 1RM. Semana 12: ${w12.load} de 1RM.${why((restr?'Con retinopatía, hipertensión, afectación renal o cardiopatía, evita las cargas máximas y aguantar la respiración: usa cargas moderadas '+ci('K','C')+'. ':'')+'En mayores, empezar al 30–40 % de 1RM y progresar al 70–80 % '+ci('I')+'. La fuerza de alta intensidad mejora más la glucosa '+ci('K')+', y cuanto más fuerza ganas, más baja la HbA1c '+ci('J')+'.')}<br><small>Truco práctico: un peso «moderado» es uno que puedes levantar unas 15 veces; uno «vigoroso», solo 6–8 veces ${ci('C')}.</small></dd>
+    <dt>Series y descanso</dt><dd>Semana 1: ${w1.fd} días × ${w1.sets}. Semana 12: ${w12.fd} días × ${w12.sets}. Descansa 1–3 min entre series.${why('1–3 series de 10–15 repeticiones '+ci('K')+'. En mayores, progresar a 2–3 series de 8–12 con 1–3 min de descanso '+ci('I')+'.')}</dd>
+    <dt>Ejercicios</dt><dd><div class="ex-grid">${fuerzaEx.map(x=>`<div class="ex-card">${pic(picFor(x[0]))}<span><b>${x[0]}</b><small>${x[1]}</small></span></div>`).join('')}</div>
+      ${excl.length?`<p class="excluded">He quitado: ${excl.join('; ')}.</p>`:''}
+      ${why('Conviene hacer 8–10 ejercicios para los grandes grupos musculares '+ci('K')+', incluidos ejercicios funcionales como levantarse de la silla '+ci('I')+'.'+(retino?' Con retinopatía, evita levantar peso por encima de la cabeza '+ci('K')+'.':'')+(neuro?' Con neuropatía, limita lo que machaca los pies '+ci('K')+'.':''))}</dd>
+    <dt>Respiración</dt><dd>Suelta el aire al hacer el esfuerzo. <b>No aguantes la respiración</b> (maniobra de Valsalva).${why('Hay que evitar la maniobra de Valsalva, sobre todo con hipertensión '+ci('C')+' y con retinopatía '+ci('K')+'.')}</dd>
+    <dt>Progresión</dt><dd>Cuando hagas con facilidad más repeticiones de las previstas, sube el peso. Después añade series y, por último, más días.${why('Orden de progresión: carga → series → frecuencia '+ci('C','K')+'.')}</dd>
+  </dl></div>`;
+
+  const eqCard=`<div class="rec"><div class="rec-top e">${pic('balance')}Equilibrio y flexibilidad</div><dl>
+    <dt>Equilibrio</dt><dd>En cada sesión, 4–10 posturas, 1–2 veces cada una, <b>siempre con un apoyo cerca</b>:<div class="ex-grid">${eq.map(x=>`<div class="ex-card">${pic(picFor(x))}<b>${x}</b></div>`).join('')}</div>${why('Equilibrio al menos 2–3 días por semana '+ci('K')+', recomendado a partir de los 50 años y sobre todo con neuropatía '+ci('C')+'. 1–2 series de 4–10 posturas, progresando poco a poco '+ci('I')+'. Combinar fuerza y equilibrio es lo que mejor previene las caídas '+ci('I')+'.'+(neuro?' Con neuropatía, evita las tareas que exijan mucho equilibrio sin apoyo '+ci('K')+'.':''))}</dd>
+    <dt>Estiramientos</dt><dd>Al final de cada sesión, mantén cada estiramiento 10–30 s y repítelo 2–4 veces, hasta notar tensión pero sin dolor:<div class="ex-grid">${fl.map(x=>`<div class="ex-card">${pic('stretch')}<b>${x}</b></div>`).join('')}</div>${why('Flexibilidad al menos 2–3 días por semana, 10–30 s y 2–4 repeticiones '+ci('K','C')+'. Mejor en la vuelta a la calma '+ci('I')+'.'+(retino?' Con retinopatía, evita las posiciones con la cabeza por debajo del cuerpo '+ci('K')+'.':''))}</dd>
+  </dl></div>`;
+
+  const walkTxt=neuro?'Caminata corta en terreno llano con buen calzado, o pedaleo suave':'Paseo';
+  const diaCard=`<div class="rec"><div class="rec-top d">${pic('dance')}Cada día: muévete más y siéntate menos</div><dl>
+    <dt>Pausas activas</dt><dd><b>3 minutos cada 30 minutos sentado:</b> camina un poco y haz algún ejercicio sencillo, como levantarte de la silla o elevar los talones.${why('Interrumpir el tiempo sentado cada 30 min con actividad ligera (grado C). En DM2 han funcionado 3 min de caminata ligera con ejercicios sencillos de peso corporal cada 30 min '+ci('C')+'. Las pausas activas breves reducen la glucosa y la insulina después de comer '+ci('K')+'.')}</dd>
+    <dt>Después de comer</dt><dd>${walkTxt} de <b>15 minutos</b> después de cada comida:<ul class="ex">
+      <li>Desayuno ${d.hDes||'—'} → a partir de las ${addMin(d.hDes,15)||'—'}</li>
+      <li>Comida ${d.hCom||'—'} → a partir de las ${addMin(d.hCom,15)||'—'}</li>
+      <li>Cena ${d.hCen||'—'} → a partir de las ${addMin(d.hCen,15)||'—'}</li></ul>
+      ${why('Un paseo de 15 min tras las comidas mejora la glucemia en la DM2 '+ci('C')+'.')}</dd>
+    <dt>Tu sesión principal</dt><dd>Siempre que puedas, entrena <b>después de una comida</b>, por ejemplo después de la comida de las ${d.hCom||'14:00'}.${why('El ejercicio después de comer baja la glucosa, sea cual sea su tipo o intensidad. Las sesiones de 45 min o más dan el beneficio más constante '+ci('K')+'.')}</dd>
+    <dt>Peso</dt><dd>Tu IMC es de ${fmt(imcV.toFixed(1))} kg/m². Si tu objetivo es perder peso, una pérdida de más del 5 % (unos ${fmt((d.peso*0.05).toFixed(1))} kg en tu caso) mejora la HbA1c, los lípidos y la presión arterial, siempre combinando ejercicio y dieta.${why('Parece necesaria una pérdida de peso de más del 5 % '+ci('K')+'. Para reducir la grasa visceral, unas 500 kcal por sesión, 4–5 días por semana '+ci('K')+'.')}</dd>
+  </dl></div>`;
+
+  // ---- Precauciones específicas
+  const prec=[];
+  if(neuro)prec.push(`<b>Neuropatía periférica y cuidado de los pies.</b> Revísate los pies a diario y usa calzado adecuado y calcetines secos. No cargues peso sobre una úlcera sin curar y evita correr, saltar, las caminatas largas y el terreno irregular ${ci('K','C')}. Evita los ejercicios de impacto ${ci('I')}.`);
+  if(retino)prec.push(`<b>Retinopatía.</b> Evita la maniobra de Valsalva, las cargas máximas, los isométricos, levantar peso por encima de la cabeza, las posiciones con la cabeza abajo, los saltos y los movimientos bruscos de cabeza. Usa RPE 10–12. El ejercicio está contraindicado si tienes retinopatía proliferativa inestable o sin tratar, o una fotocoagulación o cirugía ocular recientes. Consulta a tu oftalmólogo ${ci('K','C')}.`);
+  if(nefro)prec.push(`<b>Nefropatía.</b> El ejercicio no acelera la enfermedad renal. Empieza con poca intensidad y volumen, evita los esfuerzos que disparan la presión arterial y no hagas ejercicio vigoroso el día antes de un análisis de proteínas en orina ${ci('K','C')}.`);
+  if(hta)prec.push(`<b>Hipertensión.</b> Evita las cargas pesadas y aguantar la respiración. Prefiere ejercicio de intensidad baja o moderada con grandes grupos musculares, como caminar o la bici, y usa RPE 10–12 ${ci('K','C')}.`);
+  if(cardio)prec.push(`<b>Cardiopatía.</b> La actividad es segura con precauciones. Si tienes angina de esfuerzo, mantén el pulso al menos 10 lpm por debajo del punto en que aparece. Con insuficiencia cardiaca, intensidad baja o moderada. Si tienes arteriopatía periférica, camina o usa ergómetros ${ci('C')}.`);
+  if(d.material==='aire')prec.push(`<b>Calor.</b> Hidrátate antes, durante y después, y evita las horas centrales del día y el sol directo ${ci('K')}. Las personas mayores y con complicaciones cardiovasculares deben evitar el ejercicio al aire libre en días muy calurosos o húmedos ${ci('C')}.`);
+  const precHtml=prec.length?`<h3 class="out-h">Precauciones para tu caso</h3><div class="alert danger" style="display:block"><ul style="margin:0;padding-left:20px">${prec.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ul></div>`:'';
+
+  // ---- Tabla de 12 semanas
+  const PH=[['Fase 1 · Adaptación (semanas 1–4)','Acostumbrar el cuerpo al ejercicio: cargas ligeras, técnica correcta e intensidad suave.'],
+            ['Fase 2 · Desarrollo (semanas 5–8)','Aumentar poco a poco el volumen de aeróbico y añadir series y carga a la fuerza.'],
+            ['Fase 3 · Consolidación (semanas 9–12)','Llegar a más de 150 min/semana de aeróbico y a la carga objetivo de fuerza.']];
+  let rows='';
+  W.forEach((w,i)=>{
+    if(i%4===0){const ph=PH[i/4];rows+=`<tr class="ph-row"><td colspan="6"><b>${ph[0]}</b> · ${ph[1]}</td></tr>`;}
+    rows+=`<tr><td class="n">${w.n}</td><td><b>${w.aer} min</b>${i?` <small class="delta">+${w.pct}&nbsp;%</small>`:''}<br><small>≈${w.ses} min × ${nAer} sesiones</small></td><td>RPE ${w.rpe}<br><small>${w.fcr}</small></td><td>${w.fd} días × ${w.sets}</td><td>${w.load} de 1RM</td><td>${w.hiit?`<span class="tagx tg-f">HIIT opcional</span>`:'—'}</td></tr>`;
+  });
+  const phaseHtml=`<div class="tbl-wrap"><table class="phase-tbl wk-tbl"><thead><tr><th>Semana</th><th>Aeróbico (min/semana)</th><th>Intensidad aeróbica</th><th>Fuerza (días × series × repeticiones)</th><th>Carga orientativa</th><th>Extra</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${d.comp.length?`<p class="out-note">El HIIT no se incluye porque has indicado complicaciones de la diabetes. Con retinopatía, hipertensión, nefropatía o cardiopatía conviene evitar los esfuerzos vigorosos que disparan la presión arterial ${ci('K','C')}.</p>`:`<p class="out-note"><b>HIIT opcional en la fase 3:</b> sustituye una sesión aeróbica por 4 × 4 min a RPE 15–17${d.beta?'':' (85–95 % de la FC pico)'}, con recuperación suave entre intervalos ${ci('I')}. Es ejercicio vigoroso, así que necesitas valoración médica previa ${ci('K')}.</p>`}`;
+
+  const tratTxt=d.trat.map(t=>({dieta:'solo dieta',metformina:'metformina',sulfonilureas:'sulfonilureas',insulina:'insulina',otros:'otros'}[t])).join(', ')+(d.beta?' + betabloqueantes':'');
+  const compTxt=d.comp.length?d.comp.map(c=>({neuropatia:'neuropatía',retinopatia:'retinopatía',nefropatia:'nefropatía',hta:'hipertensión',cardiopatia:'cardiopatía'}[c])).join(', '):'sin complicaciones';
+  const nivTxt={sedentario:'sedentario',algo:'algo activo',activo:'activo'}[d.nivel];
+  const matTxt={gimnasio:'gimnasio',casa:'en casa',aire:'al aire libre'}[d.material];
+
+  out.innerHTML=`
+    <div class="out-head"><div><h3>Tu programa combinado de 12 semanas</h3><p>Aeróbico + fuerza + equilibrio + flexibilidad, adaptado a tu perfil.</p>
+      <div class="chips"><span class="chip">${d.edad} años · ${d.sexo}</span><span class="chip">IMC ${fmt(imcV.toFixed(1))}</span><span class="chip">${nivTxt}</span><span class="chip">${tratTxt}</span><span class="chip">${compTxt}</span><span class="chip">${d.dias} días · ${matTxt}</span></div></div>
+      <div class="out-btns"><button type="button" class="btn-copy" id="pdfBtn">Guardar en PDF</button><button type="button" class="btn-copy alt" id="printBtn">Imprimir</button><button type="button" class="btn-copy alt" id="copyBtn">Copiar</button></div><p class="out-msg" id="outMsg" role="status"></p></div>
+    ${alerts}
+    <h3 class="out-h">Tu semana tipo</h3>
+    <div class="week">${week}</div>
+    ${d.dias===2?`<p class="out-note">Con solo 2 días quedarían más de 2 días seguidos sin ejercicio, así que he añadido una sesión corta de aeróbico el sábado ${ci('K')}.</p>`:''}
+    <h3 class="out-h">Qué hacer en cada parte</h3>
+    <div class="rec-grid">${aerCard}${fuerCard}${eqCard}${diaCard}</div>
+    ${precHtml}
+    <h3 class="out-h">Tu progresión de 12 semanas</h3>
+    ${phaseHtml}
+    <p class="out-note">Esta progresión es una aplicación práctica de las guías, no un protocolo publicado. Se basa en: progresión de la fuerza del 30–40 % al 70–80 % de 1RM y del aeróbico desde 5–10 min ${ci('I')}; objetivo de 150–300 min/semana ${ci('K')}; orden de progresión carga → series → frecuencia ${ci('C')}. El aeróbico nunca sube más de un 10 % de una semana a otra y termina por encima de 150 min/semana. La fuerza progresa sobre todo por intensidad y series, así que no sigue la regla del 10 % al pie de la letra. Cómo responde la glucosa varía mucho de una persona a otra, así que revisa el plan con tu equipo sanitario ${ci('I')}. Las fuentes usadas no diferencian las recomendaciones por sexo.</p>
+    <p class="out-note"><b>Aviso:</b> este programa es orientativo y no sustituye la valoración de tu médico o endocrino. Antes de cada sesión, consulta el <a href="#semaforo">semáforo</a>.</p>`;
+  out.hidden=false;
+  out.focus({preventScroll:true});
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+  const cb=$('copyBtn');
+  cb.addEventListener('click',async()=>{
+    const clone=out.cloneNode(true);clone.querySelectorAll('details.why,.out-btns,.out-msg').forEach(n=>n.remove());
+    const txt=clone.innerText.replace(/\n{3,}/g,'\n\n');
+    try{await navigator.clipboard.writeText(txt);cb.textContent='¡Copiado!';}
+    catch(e){cb.textContent='No se pudo copiar: selecciona el texto';}
+    setTimeout(()=>cb.textContent='Copiar',2500);
+  });
+  $('printBtn').addEventListener('click',()=>{document.body.classList.add('printing');try{window.print();}catch(e){msg('Tu navegador no permite imprimir desde esta vista. Usa «Guardar en PDF».');}setTimeout(()=>document.body.classList.remove('printing'),1000);});
+  $('pdfBtn').addEventListener('click',()=>savePdf(d,W,nAer,p,{aerTipos,fuerzaEx,eq,fl,prec,hipo,neuro,restr}));
+}
+function msg(t){const m=$('outMsg');if(m){m.textContent=t;}}
+
+// ===== Modelo de 12 semanas =====
+const STR={
+ sedentario:[[1,'15','30'],[1,'15','30–35'],[1,'15','35–40'],[1,'12–15','40'],[2,'12–15','40–45'],[2,'12–15','45–50'],[2,'12','50'],[2,'12','50–55'],[2,'10–12','55–60'],[3,'10–12','55–60'],[3,'10–12','60–65'],[3,'10–12','60–69']],
+ algo:[[1,'15','40'],[1,'12–15','40–45'],[2,'12–15','45'],[2,'12–15','50'],[2,'12','50–55'],[2,'10–12','55–60'],[2,'10–12','60'],[3,'10–12','60'],[3,'10–12','60–65'],[3,'8–12','65–70'],[3,'8–10','70'],[3,'8–10','70–75']],
+ activo:[[2,'12','50'],[2,'12','50–55'],[2,'10–12','55–60'],[2,'10–12','60'],[3,'10–12','60'],[3,'10–12','60–65'],[3,'10','65–70'],[3,'8–10','70'],[3,'8–10','70–75'],[3,'8–10','75'],[3,'8','75–80'],[3,'8','75–80']]
+};
+function buildWeeks(d,p,restr,nAer){
+  let S={sedentario:55,algo:75,activo:100}[d.nivel];
+  if(d.comp.includes('nefropatia'))S=Math.min(S,55);
+  const CAP={sedentario:200,algo:220,activo:250}[d.nivel];
+  let arr;
+  for(;;){arr=[S];for(let i=1;i<12;i++)arr.push(Math.min(CAP,Math.floor(arr[i-1]*1.10)));if(arr[11]>150)break;S++;}
+  const phRpe=restr?['10–11','10–12','10–12']:['11','11–12','12'];
+  const phF=restr?[[0.40,0.45],[0.40,0.50],[0.45,0.55]]:[[0.40,0.49],[0.45,0.54],[0.50,0.59]];
+  return arr.map((a,i)=>{
+    const ph=Math.floor(i/4); const st=STR[d.nivel][i];
+    let reps=st[1], load=st[2];
+    if(restr){const up=parseInt(load.split('–').pop());if(up>65){load='60–69';} if(/^8/.test(reps))reps='10–12';}
+    const fr=phF[ph]; let fcr;
+    if(d.beta)fcr='Solo RPE (betabloqueantes)';
+    else if(d.fcRep&&d.fcMax&&d.fcMax>d.fcRep)fcr=`${Math.round(fr[0]*100)}–${Math.round(fr[1]*100)} % FCR · ${Math.round(d.fcRep+fr[0]*(d.fcMax-d.fcRep))}–${Math.round(d.fcRep+fr[1]*(d.fcMax-d.fcRep))} lpm`;
+    else fcr=`${Math.round(fr[0]*100)}–${Math.round(fr[1]*100)} % FCR (si conoces tu FC máx.)`;
+    const fd=(d.nivel==='sedentario'&&i<4)?Math.min(2,p.f.length):p.f.length;
+    return {n:i+1,ph,aer:a,pct:i?Math.round((a/arr[i-1]-1)*100):0,ses:Math.round(a/nAer),rpe:phRpe[ph],fcr,fd,sets:`${st[0]} × ${reps}`,load:load+' %',hiit:ph===2&&!d.comp.length};
+  });
+}
+
+// ===== PDF =====
+const PDF_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
+async function ensurePdf(){if(!(window.jspdf&&window.jspdf.jsPDF)){await loadScript(PDF_LIBS[0]);}
+  const probe=new window.jspdf.jsPDF();if(typeof probe.autoTable!=='function'){await loadScript(PDF_LIBS[1]);}return window.jspdf.jsPDF;}
+const clean=t=>String(t).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/→/g,'->').replace(/≈/g,'aprox. ').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/β/g,'beta').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
+async function savePdf(d,W,nAer,p,x){
+  const b=$('pdfBtn');b.disabled=true;b.textContent='Preparando…';msg('');
+  try{
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    const JS=await ensurePdf();
+    const doc=new JS({unit:'mm',format:'a4'}); const M=14; let y=18; const PW=210-2*M;
+    const teal=[31,111,107], ink=[30,42,58], grey=[85,96,110];
+    const h=(t,sz=13)=>{if(y>270){doc.addPage();y=18;}doc.setFont('helvetica','bold');doc.setFontSize(sz);doc.setTextColor(...ink);doc.text(clean(t),M,y);y+=sz*0.5+2;};
+    const para=(t,sz=9.5,col=ink)=>{doc.setFont('helvetica','normal');doc.setFontSize(sz);doc.setTextColor(...col);const L=doc.splitTextToSize(clean(t),PW);L.forEach(l=>{if(y>283){doc.addPage();y=18;}doc.text(l,M,y);y+=sz*0.45;});y+=1.5;};
+    const bullets=(arr)=>arr.forEach(t=>para('• '+t));
+    doc.setFillColor(...teal);doc.rect(0,0,210,30,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Mi programa de ejercicio · 12 semanas',M,14);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+    const imcV=(d.peso/((d.talla/100)**2)).toFixed(1).replace('.',',');
+    doc.text(clean(`${d.edad} años · ${d.sexo} · IMC ${imcV} · Nivel: ${{sedentario:'sedentario',algo:'algo activo',activo:'activo'}[d.nivel]} · ${d.dias} días/sem · ${{gimnasio:'gimnasio',casa:'en casa',aire:'al aire libre'}[d.material]}`),M,22);
+    y=40;
+    h('Antes de empezar',12);
+    bullets(['Para intensidad baja o moderada sin síntomas no suele hacer falta autorización médica (Colberg et al., 2016). Antes de hacer ejercicio vigoroso, pide una valoración médica (Kanaley et al., 2022).',
+      ...(d.comp.length?['Tienes complicaciones: consulta con tu médico antes de empezar (Kanaley et al., 2022).']:[]),
+      ...(x.hipo?['Riesgo de hipoglucemia (insulina o sulfonilureas): lleva hidratos de acción rápida, mide la glucosa antes y después, y recuerda que puede aparecer hasta 48 h más tarde (Kanaley et al., 2022; Colberg et al., 2016).']:[]),
+      ...(d.beta?['Betabloqueantes: controla la intensidad con la RPE, no con el pulso (Kanaley et al., 2022).']:[])]);
+    h('Semana tipo',12);
+    const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+    const wk=DN.map((n,i)=>[n,p.s.includes(i)?((p.f.includes(i)?'Fuerza + ':'')+'Aeróbico + Equilibrio + Estiramientos'):p.w.includes(i)?'Aeróbico corto 20-30 min':'Descanso activo: pausas y paseo tras las comidas']);
+    doc.autoTable({startY:y,head:[['Día','Sesión']],body:wk,margin:{left:M,right:M},styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:teal}});y=doc.lastAutoTable.finalY+7;
+    h('Progresión de 12 semanas',12);
+    const body=[];const PHN=['FASE 1 · ADAPTACIÓN','FASE 2 · DESARROLLO','FASE 3 · CONSOLIDACIÓN'];
+    W.forEach((w,i)=>{if(i%4===0)body.push([{content:PHN[i/4],colSpan:5,styles:{fillColor:[227,240,238],fontStyle:'bold',textColor:ink}}]);
+      body.push([String(w.n),clean(`${w.aer} min (aprox. ${w.ses} x ${nAer})${i?' +'+w.pct+'%':''}`),clean(`RPE ${w.rpe} · ${w.fcr}`),clean(`${w.fd} días x ${w.sets.replace('×','x')}`),clean(w.load+' 1RM'+(w.hiit?' · HIIT opcional':''))]);});
+    doc.autoTable({startY:y,head:[['Sem.','Aeróbico/semana','Intensidad aeróbica','Fuerza','Carga']],body,margin:{left:M,right:M},styles:{fontSize:8.5,cellPadding:1.8},headStyles:{fillColor:teal}});y=doc.lastAutoTable.finalY+7;
+    h('Ejercicios',12);
+    para('Aeróbico: '+x.aerTipos.join(', ')+'.');
+    para('Fuerza: '+x.fuerzaEx.map(e=>e[0]).join(', ')+'. Sin aguantar la respiración (Valsalva).');
+    para('Equilibrio (siempre con un apoyo cerca): '+x.eq.join('; ')+'.');
+    para('Estiramientos (10-30 s, 2-4 repeticiones): '+x.fl.join(', ')+'.');
+    h('Cada día',12);
+    bullets(['Pausa activa de 3 minutos cada 30 minutos sentado (Colberg et al., 2016).',`Paseo de 15 minutos después del desayuno (${d.hDes}), la comida (${d.hCom}) y la cena (${d.hCen}) (Colberg et al., 2016).`,'Si puedes, haz la sesión principal después de comer (Kanaley et al., 2022).']);
+    if(x.prec.length){h('Precauciones para tu caso',12);bullets(x.prec);}
+    if(!d.comp.length){h('HIIT opcional (fase 3)',12);para('Sustituye una sesión aeróbica por 4 x 4 min a RPE 15-17, con recuperación suave entre intervalos (Izquierdo et al., 2021). Solo con valoración médica previa (Kanaley et al., 2022).');}
+    y+=2;para('Programa orientativo generado por la web "Muévete con DM2" (trabajo académico de CAFyD). No sustituye la valoración de tu médico o endocrino. Fuentes: Kanaley et al., 2022 (PMID 35029593); Colberg et al., 2016 (PMID 27926890); Pan et al., 2018 (PMID 30045740); Jansson et al., 2022 (PMID 35273011); Izquierdo et al., 2021 (PMID 34409961).',8,grey);
+    const blob=doc.output('blob');
+    if(dl){await dl.save({filename:'programa-ejercicio-DM2.pdf',data:blob});msg('PDF listo.');}
+    else{msg('Esta vista no permite descargar archivos. Abre la web en claude.ai o usa «Imprimir».');}
+  }catch(e){
+    if(e&&e.code==='declined')msg('Descarga cancelada.');
+    else if(e&&(e.code==='unavailable'||e.code==='not_granted'||e.code==='capability_disabled'))msg('Esta vista no permite descargar archivos. Usa «Imprimir» o «Copiar».');
+    else msg('No se pudo generar el PDF. Usa «Imprimir» o «Copiar».');
+    console.log('[pdf]',e);
+  }finally{b.disabled=false;b.textContent='Guardar en PDF';}
+}
+})();
+
+// ===== SEMÁFORO =====
+(function(){
+const K='<a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/35029593/" target="_blank" rel="noopener">(Kanaley et al., 2022)</a>';
+const C='<a class="cite" href="https://pubmed.ncbi.nlm.nih.gov/27926890/" target="_blank" rel="noopener">(Colberg et al., 2016)</a>';
+const f=document.getElementById('semForm'), out=document.getElementById('semOut'), er=document.getElementById('semErr');
+const L={red:'lR',yellow:'lY',green:'lG'};
+const rank={green:0,yellow:1,red:2};
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=parseFloat(document.getElementById('sGlu').value);
+  if(!(g>=20&&g<=600)){er.hidden=false;er.textContent='Introduce tu glucemia en mg/dL (entre 20 y 600).';return;}
+  er.hidden=true;
+  const ins=f.sIns.value==='si', cet=f.sCet.value, feel=f.sFeel.value;
+  let c='green', t='', items=[];
+  if(g<70){c='red';t='Hipoglucemia: hoy no empieces todavía';
+    items.push('Tu glucosa está por debajo de 70 mg/dL. Trátala con la <a href="#hipo15">regla 15/15</a> (más abajo) y no empieces a entrenar hasta que se normalice.');
+    items.push('Comenta con tu equipo sanitario si estas bajadas se repiten.');}
+  else if(g<90){c='yellow';t='Entrena con precaución: toma hidratos antes';
+    items.push(`Toma 15–30 g de hidratos de acción rápida antes de empezar ${C}.`);
+    items.push('Vuelve a medir antes de subir la intensidad y lleva hidratos encima.');}
+  else if(g<150){
+    if(ins){c='yellow';t='Puedes entrenar, con hidratos a mano';
+      items.push(`Te has puesto insulina hace poco: empieza a tomar hidratos al comenzar el ejercicio (≈ 0,5–1 g por kg de peso y hora, según el ejercicio y la insulina activa) ${C}.`);}
+    else{t='Puedes entrenar';items.push(`Tu glucosa está en un buen rango para empezar ${C}.`);}
+  }
+  else if(g<250){t='Puedes entrenar';
+    items.push(`Empieza. Si necesitas hidratos, espera a que tu glucosa baje de 150 mg/dL ${C}.`);}
+  else if(g<350){
+    if(cet==='si'){c='red';t='No entrenes hoy y consulta';items.push(`Con glucosa alta y cetonas no se recomienda hacer ejercicio ${C}.`);}
+    else if(cet==='nose'){c='yellow';t='Mide tus cetonas antes de empezar';items.push(`Con más de 250 mg/dL hay que medir las cetonas. Si son moderadas o altas, no entrenes ${C}. Si no puedes medirlas, hoy limita la sesión a algo muy suave o consulta.`);}
+    else{c='yellow';t='Entrena con precaución: sesión suave';items.push(`Haz solo ejercicio suave o moderado y deja el intenso para cuando baje de 250 mg/dL ${C}.`);items.push(`Bebe agua antes, durante y después ${K}.`);}
+  }
+  else{
+    if(cet==='si'||cet==='nose'){c='red';t=cet==='si'?'No entrenes hoy y consulta':'No entrenes sin medir tus cetonas';
+      items.push(`Con más de 350 mg/dL hay que medir las cetonas. Si son moderadas o altas, no entrenes ${C}.`);
+      items.push('Consulta con tu equipo sanitario cómo corregir la glucosa.');}
+    else{c='yellow';t='Precaución: solo ejercicio suave';
+      items.push(`Sin cetonas, haz solo ejercicio suave o moderado hasta que la glucosa baje ${C}.`);
+      items.push(`Con más de 300 mg/dL: precaución, buena hidratación y empieza solo si te encuentras bien ${K}.`);}
+  }
+  if(cet==='si'&&g<250){c='red';t='No entrenes hoy y consulta';items.unshift('Tener cetonas no es lo esperado. Consulta con tu equipo sanitario antes de hacer ejercicio.');}
+  if(feel==='mal'){c='red';t='No entrenes hoy y consulta';items.unshift('Hoy no te encuentras bien. No entrenes y, si los síntomas son intensos o hay dolor en el pecho, busca atención médica.');}
+  else if(feel==='regular'&&rank[c]<1){c='yellow';t='Entrena con precaución: sesión suave';items.push('No te encuentras del todo bien: haz una sesión más suave y corta, y vuelve a medir a mitad de la sesión.');}
+  if(ins&&c!=='red')items.push(`Lleva hidratos de acción rápida. Con insulina o sulfonilureas, el riesgo de hipoglucemia es mayor durante el ejercicio y después ${K}, y puede durar hasta 48 h ${C}.`);
+  const emoji={green:'🟢 Verde',yellow:'🟡 Amarillo',red:'🔴 Rojo'}[c];
+  out.className='sem-out '+c;
+  out.innerHTML=`<span class="sem-badge">${emoji}</span><h3>${t}</h3><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul><p class="out-note">Orientación general. Sigue siempre las indicaciones de tu equipo sanitario.</p>`;
+  Object.values(L).forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById(L[c]).classList.add('on');
+});
+})();
+
+</script>
+</body>
+</html>
