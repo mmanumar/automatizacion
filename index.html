@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatización aplicada a la actividad física y el deporte</title>
+<style>
+:root{--red:#9e1b32;--ink:#1f2933;--mute:#5b6b7a;--bg:#f3f5f8;--gold:#f4b860}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+header{background:linear-gradient(135deg,#7d1327,var(--red));color:#fff;padding:34px 20px 30px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.wrap{max-width:960px;margin:0 auto}
+h1{margin:0 0 10px;font-size:clamp(1.5rem,5.2vw,2.3rem);line-height:1.2}
+.prof{font-size:1.1rem;font-weight:600;margin:0}
+.sub{margin:4px 0 0;opacity:.9}
+main{max-width:960px;margin:0 auto;padding:24px 20px 40px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+a.card{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:inherit;background:#fff;border:1px solid #dde3ea;border-radius:20px;padding:20px 16px 22px;box-shadow:0 6px 18px rgba(20,40,60,.08);transition:transform .15s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:var(--red);box-shadow:0 12px 26px rgba(20,40,60,.16);outline:none}
+a.card:active{transform:scale(.98)}
+.tag{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:800}
+.art{width:140px;height:140px;margin:12px 0 4px}
+.name{font-size:1.15rem;font-weight:700;margin-top:8px}
+.go{margin-top:14px;padding:10px 22px;border-radius:999px;background:var(--gold);color:#2a1d05;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Automatización aplicada a la actividad física y el deporte</h1>
+<p class="prof">Manuel Alfonso Martínez Marín</p>
+<p class="sub">Páginas HTML de los alumnos, curso 2026-27</p>
+</div></header>
+<main id="grid"></main>
+<script>
+// Para añadir un alumno: copiar una línea de esta lista (tipo, alumno, carpeta con su index.html).
+var TRABAJOS=[
+ {tipo:"Escape Room",alumno:"Raúl Guerrero Ramos",url:"escape-room-raul/",dibujo:"puerta"}
+];
+var ART={
+ puerta:'<svg viewBox="0 0 160 160" role="img" aria-label="Puerta de escape room">'+
+ '<circle cx="80" cy="80" r="74" fill="#fbeef0" stroke="#9e1b32" stroke-width="3"/>'+
+ '<rect x="42" y="30" width="76" height="102" rx="6" fill="#7a4a24" stroke="#4a2c14" stroke-width="4"/>'+
+ '<rect x="52" y="42" width="24" height="34" rx="3" fill="#a06a38"/><rect x="84" y="42" width="24" height="34" rx="3" fill="#a06a38"/>'+
+ '<rect x="52" y="84" width="24" height="36" rx="3" fill="#a06a38"/><rect x="84" y="84" width="24" height="36" rx="3" fill="#a06a38"/>'+
+ '<circle cx="104" cy="90" r="0" fill="#f4b860"/>'+
+ '<rect x="96" y="74" width="16" height="14" rx="3" fill="#f4b860" stroke="#7a5a10" stroke-width="2"/>'+
+ '<path d="M99 74v-5a5 5 0 0 1 10 0v5" fill="none" stroke="#7a5a10" stroke-width="2.5"/>'+
+ '<circle cx="80" cy="14" r="0"/>'+
+ '<circle cx="124" cy="36" r="14" fill="#fff" stroke="#9e1b32" stroke-width="3"/><path d="M124 28v8l6 4" fill="none" stroke="#9e1b32" stroke-width="3" stroke-linecap="round"/>'+
+ '</svg>'
+};
+var g=document.getElementById("grid");
+TRABAJOS.forEach(function(t){
+ var a=document.createElement("a");a.className="card";a.href=t.url;
+ var tag=document.createElement("div");tag.className="tag";tag.textContent=t.tipo;
+ var art=document.createElement("div");art.className="art";art.innerHTML=ART[t.dibujo]||"";
+ var n=document.createElement("div");n.className="name";n.textContent=t.alumno;
+ var go=document.createElement("div");go.className="go";go.textContent="Abrir";
+ a.appendChild(tag);a.appendChild(art);a.appendChild(n);a.appendChild(go);g.appendChild(a);
+});
+</script>
+</body>
+</html>
